@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
+import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
 
 /// SCR-19 — Gói Stampa Pro (Paywall Freemium).
@@ -18,6 +20,20 @@ class PaywallScreen extends ConsumerStatefulWidget {
 }
 
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
+  /// GET_MY_SUBSCRIPTION — kiểm tra gói Pro đã gắn với tài khoản (VERIFY_PURCHASE với store chưa có trên backend).
+  Future<void> _restore() async {
+    if (!ref.read(useApiProvider)) return _snack('Không tìm thấy giao dịch trước đó cho tài khoản này (giả lập).');
+    try {
+      final d = await ref.read(repoProvider).send('GET_MY_SUBSCRIPTION') as Map;
+      final sub = d['subscription'] as Map? ?? const {};
+      _snack(d['is_pro'] == true
+          ? 'Đã khôi phục Stampa Pro (${sub['plan'] ?? 'gói'} · ${sub['status']}).'
+          : 'Không tìm thấy gói Pro nào trên tài khoản này.');
+    } catch (e) {
+      _snack(e is ApiException ? e.message : 'Chưa kiểm tra được. Thử lại sau.');
+    }
+  }
+
   String _plan = 'yearly';
 
   void _close() => context.canPop() ? context.pop() : context.go('/passport');
@@ -47,6 +63,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ),
           Expanded(
             child: AsyncView(
+              skeleton: const SkeletonList(count: 5),
               data,
               builder: (d) {
                 final plans = d.plans;
@@ -79,7 +96,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     Center(
                       child: TextButton(
                         style: TextButton.styleFrom(foregroundColor: c.brandAccent, minimumSize: const Size(44, 44)),
-                        onPressed: () => _snack('Không tìm thấy giao dịch trước đó cho tài khoản này (giả lập).'),
+                        onPressed: _restore,
                         child: const Text('Khôi phục giao dịch'),
                       ),
                     ),

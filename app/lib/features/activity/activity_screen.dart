@@ -8,6 +8,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
 import '../../widgets/trip_card.dart';
 
@@ -91,8 +92,14 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           const _CommunityTab(),
           _NotificationsTab(
             isRead: _isRead,
-            onRead: (id) => setState(() => _readIds.add(id)),
-            onReadAll: (ids) => setState(() => _readIds.addAll(ids)),
+            onRead: (id) {
+              setState(() => _readIds.add(id));
+              markNotificationsRead(ref, [id]);
+            },
+            onReadAll: (ids) {
+              setState(() => _readIds.addAll(ids));
+              markNotificationsRead(ref, ids.toList(), all: true);
+            },
           ),
         ]),
       ),
@@ -133,6 +140,8 @@ class _CommunityTab extends ConsumerWidget {
           const OfflineBanner(),
           const _ComingSoonRow(),
           AsyncView(
+            skeleton: const SkeletonFeed(),
+            onRetry: () => ref.invalidate(feedProvider),
             feed,
             builder: (items) => items.isEmpty
                 ? EmptyState(
@@ -242,7 +251,7 @@ class _FeedEntry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.sc;
     final f = item;
-    void openAuthor() => context.push('/user/${f.authorSeed}');
+    void openAuthor() => context.push('/user/${f.authorId.isNotEmpty ? f.authorId : f.authorSeed}');
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.screen, Space.xl, Space.screen, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -376,6 +385,24 @@ class _ActionButton extends StatelessWidget {
   }
 }
 
+/// ADD_TRIP_COMMENT — trả false nếu server từ chối (bình luận bị gỡ khỏi danh sách tạm).
+Future<bool> postComment(WidgetRef ref, String tripId, String text) async {
+  if (!ref.read(useApiProvider)) return true;
+  try {
+    await ref.read(repoProvider).send('ADD_TRIP_COMMENT', {'trip_id': tripId, 'text': text, 'client_comment_id': newClientId()});
+    ref.invalidate(commentsProvider(tripId));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// MARK_NOTIFICATIONS_READ — gửi nền, lỗi thì bỏ qua (lần tải sau server vẫn đúng).
+void markNotificationsRead(WidgetRef ref, List<String> ids, {bool all = false}) {
+  if (!ref.read(useApiProvider)) return;
+  ref.read(repoProvider).send('MARK_NOTIFICATIONS_READ', all ? {'all': true} : {'notification_ids': ids}).catchError((_) => null);
+}
+
 void _showComments(BuildContext context, FeedItem item) {
   showModalBottomSheet<void>(
     context: context,
@@ -406,9 +433,13 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     final me = ref.read(meProvider).value;
+    final c = Comment('local_${_added.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 3, text, DateTime.now());
     setState(() {
-      _added.add(Comment('local_${_added.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 3, text, DateTime.now()));
+      _added.add(c);
       _ctrl.clear();
+    });
+    postComment(ref, widget.item.tripId, text).then((ok) {
+      if (!ok && mounted) setState(() => _added.remove(c));
     });
   }
 
@@ -418,7 +449,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     // Mock: chỉ trp_dalat có bình luận thật — các hành trình khác mượn danh sách mẫu.
     final own = ref.watch(commentsProvider(widget.item.tripId));
     final sample = ref.watch(commentsProvider('trp_dalat'));
-    final AsyncValue<List<Comment>> value = (own.value?.isEmpty ?? false) ? sample : own;
+    final AsyncValue<List<Comment>> value = (own.value?.isEmpty ?? false) && !ref.watch(useApiProvider) ? sample : own;
     final me = ref.watch(meProvider).value;
 
     return Padding(
@@ -436,6 +467,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
           Divider(height: 1, color: c.borderSubtle),
           Flexible(
             child: AsyncView(
+              skeleton: const SkeletonList(count: 4, circle: true),
               value,
               builder: (list) {
                 final all = [...list, ..._added];
@@ -553,6 +585,8 @@ class _NotificationsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.sc;
     return AsyncView(
+      skeleton: const SkeletonList(count: 6, circle: true),
+      onRetry: () => ref.invalidate(notificationsProvider),
       ref.watch(notificationsProvider),
       builder: (items) {
         if (items.isEmpty) {

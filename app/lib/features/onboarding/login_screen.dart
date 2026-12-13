@@ -3,22 +3,32 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/api/api_client.dart';
+import '../../data/providers.dart';
 
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 
-/// SCR-02 — Đăng nhập / Tạo Hộ chiếu. Mọi đường đăng nhập là mock → /passport.
-class LoginScreen extends StatefulWidget {
+/// SCR-02 — Đăng nhập / Tạo Hộ chiếu. Email OTP gọi api-center thật (AUTH_EMAIL_REQUEST_OTP → AUTH_EMAIL_VERIFY_OTP).
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _busy; // 'apple' | 'google'
 
   Future<void> _signIn(String provider) async {
+    if (ref.read(useApiProvider)) {
+      // AUTH_LOGIN_APPLE / AUTH_LOGIN_GOOGLE cần identity token từ SDK của Apple / Google (chưa cấu hình client ID).
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Đăng nhập ${provider == 'apple' ? 'Apple' : 'Google'} sẽ mở khi cấu hình xong OAuth client. Tạm thời dùng Email nhé.')));
+      return;
+    }
     setState(() => _busy = provider);
     await Future<void>.delayed(const Duration(milliseconds: 600)); // giả lập OAuth
     if (!mounted) return;
@@ -185,18 +195,19 @@ class _AuthButton extends StatelessWidget {
 
 // ---------------------------------------------------------------- Email + OTP (giả lập)
 
-class _EmailSheet extends StatefulWidget {
+class _EmailSheet extends ConsumerStatefulWidget {
   const _EmailSheet();
 
   @override
-  State<_EmailSheet> createState() => _EmailSheetState();
+  ConsumerState<_EmailSheet> createState() => _EmailSheetState();
 }
 
-class _EmailSheetState extends State<_EmailSheet> {
+class _EmailSheetState extends ConsumerState<_EmailSheet> {
   final _email = TextEditingController();
   final _otp = TextEditingController();
   bool _codeSent = false;
   bool _sending = false;
+  String? _error;
 
   static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -207,14 +218,43 @@ class _EmailSheetState extends State<_EmailSheet> {
     super.dispose();
   }
 
+  bool get _api => ref.read(useApiProvider);
+
   Future<void> _send() async {
-    setState(() => _sending = true);
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    if (!mounted) return;
     setState(() {
-      _sending = false;
-      _codeSent = true;
+      _sending = true;
+      _error = null;
     });
+    try {
+      if (_api) {
+        await ref.read(authProvider.notifier).requestOtp(_email.text);
+      } else {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      if (!mounted) return;
+      setState(() => _codeSent = true);
+    } on ApiException catch (e) {
+      // STAMPA_OTP_TOO_SOON: mã trước vẫn còn hiệu lực → cho nhập mã luôn.
+      if (mounted) setState(() => e.code == 'STAMPA_OTP_TOO_SOON' ? (_codeSent = true, _error = e.message) : _error = e.message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _verify() async {
+    if (!_api) return Navigator.of(context).pop(true);
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authProvider.notifier).verifyOtp(_email.text, _otp.text);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
   }
 
   @override
@@ -235,9 +275,15 @@ class _EmailSheetState extends State<_EmailSheet> {
         Text(_codeSent ? 'Nhập mã xác minh' : 'Tiếp tục bằng Email', style: context.tt.headlineMedium),
         const SizedBox(height: Space.sm),
         Text(
-          _codeSent ? 'Mã 6 số đã được gửi tới ${_email.text.trim()}. (Bản demo: nhập 6 số bất kỳ.)' : 'Chúng tôi sẽ gửi mã đăng nhập một lần — không cần mật khẩu.',
+          _codeSent
+              ? 'Mã 6 số đã được gửi tới ${_email.text.trim()} — có hiệu lực 10 phút.${_api ? '' : ' (Bản demo: nhập 6 số bất kỳ.)'}'
+              : 'Chúng tôi sẽ gửi mã đăng nhập một lần — không cần mật khẩu.',
           style: context.tt.bodyMedium?.copyWith(color: c.textSecondary),
         ),
+        if (_error != null) ...[
+          const SizedBox(height: Space.md),
+          Text(_error!, style: context.tt.bodyMedium?.copyWith(color: StampaColors.inkRed)),
+        ],
         const SizedBox(height: Space.xl),
         if (!_codeSent)
           TextField(
@@ -265,7 +311,7 @@ class _EmailSheetState extends State<_EmailSheet> {
           ),
         const SizedBox(height: Space.xl),
         FilledButton(
-          onPressed: _codeSent ? (validOtp ? () => Navigator.of(context).pop(true) : null) : (validEmail && !_sending ? _send : null),
+          onPressed: _sending ? null : (_codeSent ? (validOtp ? _verify : null) : (validEmail ? _send : null)),
           child: _sending
               ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF2F2EE)))
               : Text(_codeSent ? 'Xác nhận' : 'Gửi mã'),

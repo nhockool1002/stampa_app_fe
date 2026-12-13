@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../data/api/api_client.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
 import '../../widgets/trip_card.dart';
 
@@ -42,6 +44,8 @@ class _ProfileView {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _following = false;
+  bool? _serverFollowing; // is_following từ GET_PUBLIC_PROFILE
+  int _followDelta = 0;
   String? _name, _bio; // chỉnh sửa cục bộ (mock UPDATE_PROFILE)
 
   bool get _mine => widget.userId == null;
@@ -72,17 +76,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
       body: _mine
-          ? AsyncView(me, builder: (p) => _body(_fromMe(p)))
-          : AsyncView(feed, builder: (items) => _body(_fromFeed(items))),
+          ? AsyncView(me, builder: (p) => _body(_fromMe(p)), onRetry: () => ref.invalidate(meProvider), skeleton: const SkeletonProfile())
+          : ref.watch(useApiProvider)
+              ? AsyncView(ref.watch(publicProfileProvider(widget.userId!)), builder: (p) {
+                  if (_serverFollowing == null) {
+                    _serverFollowing = p.isFollowing;
+                    _following = p.isFollowing;
+                  }
+                  return _body(_fromMe(p));
+                }, onRetry: () => ref.invalidate(publicProfileProvider(widget.userId!)), skeleton: const SkeletonProfile())
+              : AsyncView(feed, builder: (items) => _body(_fromFeed(items)), skeleton: const SkeletonProfile()),
     );
   }
 
   _ProfileView _fromMe(Profile p) => _ProfileView(
-        name: _name ?? p.displayName,
+        name: _mine ? (_name ?? p.displayName) : p.displayName,
         username: p.username,
         bio: _bio ?? p.bio,
         seed: p.avatarSeed,
-        followers: p.followers,
+        followers: p.followers + _followDelta,
         following: p.following,
         vnStamped: p.vnStamped,
         vnTotal: p.vnTotal,
@@ -175,18 +187,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
       ]);
 
+  /// FOLLOW_USER / UNFOLLOW_USER — đổi ngay trên giao diện, hoàn tác nếu lỗi.
+  Future<void> _setFollow(bool on) async {
+    final before = (_following, _followDelta);
+    setState(() {
+      _following = on;
+      if (ref.read(useApiProvider)) _followDelta += on ? 1 : -1;
+    });
+    if (!ref.read(useApiProvider)) return;
+    try {
+      await ref.read(repoProvider).send(on ? 'FOLLOW_USER' : 'UNFOLLOW_USER', {'user_id': widget.userId});
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _following = before.$1;
+        _followDelta = before.$2;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : 'Chưa thực hiện được. Thử lại sau.')));
+    }
+  }
+
   Widget _publicActions(_ProfileView p) {
     final reduce = MediaQuery.disableAnimationsOf(context);
     final button = _following
         ? OutlinedButton.icon(
             key: const ValueKey('following'),
-            onPressed: () => setState(() => _following = false),
+            onPressed: () => _setFollow(false),
             icon: const Icon(Icons.check, size: 18),
             label: const Text('Đang theo dõi'),
           )
         : FilledButton.icon(
             key: const ValueKey('follow'),
-            onPressed: () => setState(() => _following = true),
+            onPressed: () => _setFollow(true),
             icon: const Icon(Icons.person_add_alt_1, size: 18),
             label: const Text('Theo dõi'),
           );
@@ -202,6 +234,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget _myTrips() {
     final c = context.sc;
     return AsyncView(
+      skeleton: const SkeletonFeed(count: 2),
       ref.watch(myTripsProvider),
       builder: (trips) {
         if (trips.isEmpty) {
@@ -302,13 +335,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () {
-                    setState(() {
-                      _name = nameCtrl.text.trim().isEmpty ? null : nameCtrl.text.trim();
-                      _bio = bioCtrl.text.trim();
-                    });
+                  onPressed: () async {
+                    final name = nameCtrl.text.trim(), bio = bioCtrl.text.trim();
                     Navigator.of(ctx).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã lưu hồ sơ.')));
+                    if (ref.read(useApiProvider)) {
+                      // UPDATE_MY_PROFILE
+                      final err = await _call('UPDATE_MY_PROFILE', {if (name.isNotEmpty) 'display_name': name, 'bio': bio});
+                      if (err != null || !mounted) return;
+                      ref.invalidate(meProvider);
+                    }
+                    setState(() {
+                      _name = name.isEmpty ? null : name;
+                      _bio = bio;
+                    });
+                    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã lưu hồ sơ.')));
                   },
                   child: const Text('Lưu thay đổi'),
                 ),
@@ -338,6 +378,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
     if (ok == true && mounted) {
+      if (ref.read(useApiProvider)) {
+        // BLOCK_USER
+        final err = await _call('BLOCK_USER', {'user_id': widget.userId, 'blocked': true});
+        if (err != null || !mounted) return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã chặn. Bạn có thể bỏ chặn trong Cài đặt.')));
       if (context.canPop()) context.pop();
     }
@@ -345,6 +390,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   Future<void> _report() async {
     const reasons = ['Spam hoặc quảng cáo', 'Nội dung không phù hợp', 'Lộ vị trí / thông tin cá nhân', 'Mạo danh'];
+    const codes = ['spam', 'inappropriate', 'privacy', 'other'];
     final picked = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
@@ -361,7 +407,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ),
     );
     if (picked != null && mounted) {
+      if (ref.read(useApiProvider)) {
+        // REPORT_CONTENT
+        final err = await _call('REPORT_CONTENT', {'target_type': 'user', 'target_id': widget.userId, 'reason': codes[reasons.indexOf(picked)], 'detail': picked});
+        if (err != null || !mounted) return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Cảm ơn bạn. Chúng tôi sẽ xem xét báo cáo "$picked".')));
+    }
+  }
+
+  /// Gọi API, hiện lỗi bằng SnackBar. Trả về thông báo lỗi (null = thành công).
+  Future<String?> _call(String code, Map<String, Object?> body) async {
+    try {
+      await ref.read(repoProvider).send(code, body);
+      return null;
+    } catch (e) {
+      final msg = e is ApiException ? e.message : 'Chưa thực hiện được. Thử lại sau.';
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      return msg;
     }
   }
 }

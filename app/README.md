@@ -39,14 +39,55 @@ assets/
 | SCR-19 | Stampa Pro | `features/pro/paywall_screen.dart` |
 | SCR-20 | Empty / Offline / GPS states | `features/system/system_states_screen.dart` |
 
-## Phần đang giả lập (mock)
+## Kết nối API (dev1002-api-center)
 
-- **Bản đồ:** `RouteMap` tự vẽ. Bước tiếp: thêm `mapbox_maps_flutter` + access token, 2 style `stampa-dark-atlas` / `stampa-light-paper` (đủ Hoàng Sa, Trường Sa).
-- **GPS nền:** `trackingProvider` sinh điểm giả mỗi giây nhưng **lưu thật vào SQLite** (lô 10 điểm, khôi phục chuyến khi app bị tắt giữa chừng). Bước tiếp: module native (iOS Core Location / Android Fused Location + foreground service).
-- **Đồng bộ:** mọi thay đổi (START_TRIP, SYNC_TRIP_POINTS, FINISH_TRIP, CLAIM_STAMP, UPDATE_STAMP_STYLE, TOGGLE_WISHLIST, UPDATE_SETTINGS) vào bảng `SyncQueue` theo đúng thứ tự; `SyncNotifier` gửi khi có mạng (hiện giả lập, chờ `ApiStampaRepository`). Trạng thái hiển thị ở Cài đặt › Dữ liệu trên máy.
-- **Web preview:** dùng `MemoryOfflineStore` (drift trên web cần thêm sqlite3.wasm).
-- **Đăng nhập, mua Pro, chia sẻ, xuất video:** giao diện đầy đủ, hành động hiện SnackBar.
-- **Ảnh:** `PhotoBox` vẽ ảnh giả theo seed (không tải ảnh mạng).
+App gọi 63 endpoint của workspace `stampaapp` (bảng mã → path ở `lib/data/api/endpoints.dart`).
+
+```bash
+cp env/example.json env/dev.json   # điền STAMPA_APP_ID / STAMPA_APP_SECRET từ Admin Dashboard
+flutter run --dart-define-from-file=env/dev.json
+```
+
+- `env/*.json` **không bao giờ commit** (đã chặn trong `.gitignore`). Build không có file này sẽ chạy bản demo, dùng `MockStampaRepository`.
+- **Ký request** (`lib/data/api/api_client.dart`):
+  - `X-Signature = HMAC_SHA256(secret, METHOD\nPATH\nSORTED_QUERY\nTIMESTAMP\nNONCE\nSHA256(body))`.
+  - Query được mã hoá theo RFC 3986; test đối chiếu từng byte với bản đã gọi server thật.
+- **Phiên đăng nhập:**
+  - Bearer JWT 1 giờ, lưu trong Keychain / Keystore (`flutter_secure_storage`).
+  - Khi gần hết hạn hoặc gặp `AUTH_USER_TOKEN_INVALID`, app tự gọi `AUTH_REFRESH_TOKEN` (xoay vòng refresh token) rồi gửi lại request.
+- **Đăng nhập:** Email OTP là thật. Apple / Google cần cấu hình OAuth client ID và SDK, chưa bật.
+- **Khách** (chưa đăng nhập):
+  - Hộ chiếu, hành trình và dấu được lưu trên máy.
+  - Màn cộng đồng, hồ sơ, khám phá hiện nút “Đăng nhập”.
+  - Hàng đợi chỉ được đẩy lên tài khoản sau khi đăng nhập.
+- **Danh mục:**
+  - `GET_DESTINATIONS` và `GET_REGIONS_CATALOG` được cache theo `catalog_version`: app gửi `?version=`, server trả `unchanged: true` nếu không đổi.
+  - Khi server chưa có dữ liệu thì app dùng bộ dấu đóng gói sẵn.
+- **Ảnh con dấu:**
+  - URL = `stamp_cdn_base + svg[frame][variant]`, ảnh nằm trên R2 và được cache trên máy.
+  - Biến thể do client chọn: `unvisited`, `dark` hoặc `primary`.
+  - Ngày đóng được thay vào `#stamp-date`. Lỗi tải thì dùng template đóng gói.
+- **Đồng bộ:**
+  - `SyncQueue` gửi tuần tự, tự chạy 2 giây sau mỗi thay đổi.
+  - `client_trip_id` được ánh xạ sang `trip_id` do server cấp.
+  - Yêu cầu bị từ chối vĩnh viễn (4xx) sẽ bị bỏ để không chặn cả hàng đợi.
+- **Loading:** mọi màn đều dùng skeleton shimmer (`lib/widgets/skeleton.dart`) đúng hình nội dung thật, có tôn trọng Giảm chuyển động. Lỗi hiện `ErrorState` kèm nút Thử lại hoặc Đăng nhập.
+- **Kiểm thử với server thật** (chỉ gọi các endpoint App Sign, chỉ đọc):
+
+  ```bash
+  flutter test test/live_api_test.dart --dart-define-from-file=env/dev.json
+  ```
+
+## Phần còn giả lập / chờ backend
+
+- **Bản đồ:** `RouteMap` tự vẽ. Bước tiếp: `mapbox_maps_flutter` + access token.
+- **GPS nền:** điểm GPS giả, nhưng lưu thật vào SQLite và đồng bộ thật. Bước tiếp: module native lấy vị trí nền.
+- **Ảnh:** API hiện chỉ trả media id, chưa có URL ảnh. `PhotoBox` vẽ ảnh giữ chỗ theo seed.
+- **Chưa có trên backend:**
+  - `VERIFY_PURCHASE` / webhook store: "Khôi phục mua hàng" chỉ đọc `GET_MY_SUBSCRIPTION`.
+  - `IMPORT_TRIP_FROM_PHOTOS`.
+- **Push:** `REGISTER_PUSH_TOKEN` đã nằm trong bảng endpoint, nhưng app chờ tích hợp FCM / APNs.
+- **Web preview:** dùng `MemoryOfflineStore`.
 
 ## Tài nguyên thương hiệu
 

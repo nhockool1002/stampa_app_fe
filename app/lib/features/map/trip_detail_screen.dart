@@ -9,7 +9,9 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../activity/activity_screen.dart' show postComment;
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/stamp_view.dart';
 import '../share/share_sheet.dart';
@@ -45,9 +47,16 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final text = _comment.text.trim();
     if (text.isEmpty) return;
     final me = ref.read(meProvider).value;
+    final c = Comment('local_${_mine.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 1, text, DateTime.now());
     setState(() {
-      _mine.add(Comment('local_${_mine.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 1, text, DateTime.now()));
+      _mine.add(c);
       _comment.clear();
+    });
+    postComment(ref, widget.tripId, text).then((ok) {
+      if (!ok && mounted) {
+        setState(() => _mine.remove(c));
+        _toast('Chưa gửi được bình luận. Thử lại sau nhé.');
+      }
     });
     FocusScope.of(context).unfocus();
   }
@@ -124,7 +133,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           const SizedBox(width: Space.xs),
         ],
       ),
-      body: AsyncView(trip, builder: _content),
+      body: AsyncView(trip, builder: _content, skeleton: const SkeletonDetail(heroHeight: 300), onRetry: () => ref.invalidate(tripProvider(widget.tripId))),
     );
   }
 
@@ -414,7 +423,7 @@ class _Comments extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('Bình luận${async.hasValue ? ' (${async.value!.length + extra.length})' : ''}', style: context.tt.headlineMedium?.copyWith(fontFeatures: _tab)),
       const SizedBox(height: Space.md),
-      AsyncView(async, builder: (list) {
+      AsyncView(async, skeleton: const SkeletonList(count: 2, circle: true, padding: EdgeInsets.zero), builder: (list) {
         final all = [...list, ...extra];
         if (all.isEmpty) {
           return Padding(

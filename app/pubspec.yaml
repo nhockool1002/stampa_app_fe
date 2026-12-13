@@ -1,7 +1,7 @@
 name: stampa
 description: "Stampa — Your E-Passport Memories. Hộ chiếu du lịch số: tự ghi hành trình, đóng dấu tỉnh / quốc gia."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.9.0
@@ -18,6 +18,9 @@ dependencies:
   material_ui: ^1.13.0
   drift: ^2.36.0
   drift_flutter: ^0.3.1
+  http: ^1.7.0
+  crypto: ^3.0.8
+  flutter_secure_storage: ^11.2.0
 
 dev_dependencies:
   flutter_test:

@@ -10,6 +10,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import 'map_screen.dart' show TripCluster, tripClusters;
 
@@ -98,7 +99,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> with SingleTickerPr
           backgroundColor: c.canvas,
           body: SafeArea(
             child: trip.when(
-              loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              loading: () => const SkeletonDetail(heroHeight: 420, rows: 1),
               error: (e, _) => Center(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text('Không tải được chuyến đi', style: context.tt.titleMedium),

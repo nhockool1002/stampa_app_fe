@@ -7,8 +7,10 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
+import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 
 /// SCR-14 — Chi tiết Địa điểm.
 class PlaceDetailScreen extends ConsumerStatefulWidget {
@@ -39,13 +41,20 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
     return Scaffold(
       backgroundColor: c.canvas,
       body: place.when(
-        loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-        error: (_, _) => const SafeArea(
+        loading: () => const SkeletonDetail(heroHeight: 240, rows: 2),
+        error: (e, _) => e is ApiException && (e.isAuth || e.isNetwork)
+            ? SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            BackButton(),
-            EmptyState(icon: Icons.place_outlined, title: 'Không tìm thấy địa điểm'),
+            const BackButton(),
+            ErrorState(error: e, onRetry: () => ref.invalidate(placeProvider(widget.placeId))),
           ]),
-        ),
+        )
+            : const SafeArea(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  BackButton(),
+                  EmptyState(icon: Icons.place_outlined, title: 'Không tìm thấy địa điểm'),
+                ]),
+              ),
         data: (p) => _content(context, p),
       ),
     );
@@ -193,6 +202,12 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
                 onPressed: () {
                   setState(() => _extraVisits++);
                   HapticFeedback.lightImpact();
+                  // CREATE_CHECKIN — xếp hàng, gửi khi có mạng.
+                  final store = ref.read(offlineStoreProvider);
+                  store.enqueue('CREATE_CHECKIN', {
+                    'client_checkin_id': newClientId(), 'place_id': p.id, 'lat': p.lat, 'lng': p.lng, 'accuracy_m': 30,
+                    'at': DateTime.now().toUtc().toIso8601String(),
+                  }).then((_) => ref.invalidate(syncProvider));
                   _snack('Đã ghi nhận check-in tại ${p.name} (lần ${p.visits + _extraVisits})');
                 },
               ),

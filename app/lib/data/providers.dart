@@ -5,14 +5,125 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, debugPrint;
 
+import 'api/api_client.dart';
+import 'api/api_repository.dart';
+import 'api/session_store.dart';
 import 'local/database.dart';
 import 'local/offline_store.dart';
 import 'models.dart';
 import 'repository.dart';
 
-final repoProvider = Provider<MockStampaRepository>((ref) => MockStampaRepository());
+/// Phiên bản app gửi kèm header X-App-Version (đồng bộ với pubspec).
+const appVersion = '0.3.0';
+String get apiPlatform => defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android';
+
+/// true khi build có cấu hình api-center (`--dart-define-from-file=env/dev.json`).
+final useApiProvider = Provider<bool>((ref) => ApiConfig.configured);
+
+final sessionStoreProvider = Provider<SessionStore>((ref) => SessionStore(ref.watch(offlineStoreProvider)));
+
+/// device_id cố định cho máy (dùng cho refresh token, push, rate-limit).
+final deviceIdProvider = FutureProvider<String>((ref) async {
+  final kv = ref.watch(offlineStoreProvider);
+  final v = await kv.kvGet('device_id');
+  if (v != null && v.isNotEmpty) return v;
+  final id = newClientId();
+  await kv.kvSet('device_id', id);
+  return id;
+});
+
+String _deviceIdSync = '';
+
+final apiClientProvider = Provider<ApiClient>((ref) {
+  final sessions = ref.watch(sessionStoreProvider);
+  ref.listen(deviceIdProvider, (_, v) => _deviceIdSync = v.value ?? _deviceIdSync, fireImmediately: true);
+  final c = ApiClient(
+    deviceId: _deviceIdSync,
+    platform: apiPlatform,
+    appVersion: appVersion,
+    loadSession: sessions.load,
+    saveSession: sessions.save,
+  );
+  c.deviceIdOf = () => _deviceIdSync;
+  c.onSessionExpired = () => ref.invalidate(authProvider);
+  return c;
+});
+
+/// Nguồn dữ liệu: API thật khi có cấu hình, ngược lại dữ liệu mẫu đóng gói.
+final repoProvider = Provider<StampaRepository>((ref) {
+  final bundled = MockStampaRepository();
+  if (!ref.watch(useApiProvider)) return bundled;
+  final sessions = ref.watch(sessionStoreProvider);
+  ref.watch(authProvider.select((a) => a.value?.signedIn)); // đăng nhập/đăng xuất → tạo lại repo, mọi màn tải lại
+  return ApiStampaRepository(ref.watch(apiClientProvider), ref.watch(offlineStoreProvider), bundled, signedIn: () async => await sessions.load() != null);
+});
+
+// ---------- Đăng nhập ----------
+class AuthState {
+  const AuthState({this.signedIn = false, this.user});
+  final bool signedIn;
+  final Map<String, dynamic>? user;
+}
+
+class AuthNotifier extends AsyncNotifier<AuthState> {
+  @override
+  Future<AuthState> build() async {
+    if (!ref.read(useApiProvider)) return const AuthState(signedIn: true); // bản demo: coi như đã đăng nhập
+    final s = await ref.read(sessionStoreProvider).load();
+    final raw = await ref.read(offlineStoreProvider).kvGet('auth_user');
+    return AuthState(signedIn: s != null, user: s == null || raw == null || raw.isEmpty ? null : jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  ApiClient get _api => ref.read(apiClientProvider);
+  Future<String> get _device => ref.read(deviceIdProvider.future);
+
+  /// AUTH_EMAIL_REQUEST_OTP — trả về số giây phải chờ trước khi gửi lại.
+  Future<int> requestOtp(String email) async {
+    final d = await _api.post('/auth/email/otp', auth: false, body: {'email': email.trim(), 'locale': 'vi', 'device_id': await _device}) as Map;
+    return (d['resend_after'] as num?)?.toInt() ?? 60;
+  }
+
+  /// AUTH_EMAIL_VERIFY_OTP
+  Future<bool> verifyOtp(String email, String otp) => _login('/auth/email/verify', {'email': email.trim(), 'otp': otp.trim()});
+
+  /// AUTH_LOGIN_GOOGLE (id_token từ Google Sign-In) / AUTH_LOGIN_APPLE (identity_token từ Sign in with Apple).
+  Future<bool> loginGoogle(String idToken) => _login('/auth/google', {'id_token': idToken});
+  Future<bool> loginApple(String identityToken, {String? fullName}) => _login('/auth/apple', {'identity_token': identityToken, 'full_name': ?fullName});
+
+  Future<bool> _login(String path, Map<String, Object?> body) async {
+    final d = await _api.post(path, auth: false, body: {...body, 'device_id': await _device, 'platform': apiPlatform, 'app_version': appVersion, 'locale': 'vi'}) as Map<String, dynamic>;
+    await ref.read(sessionStoreProvider).save(Session.fromAuthData(d));
+    final user = (d['user'] as Map?)?.cast<String, dynamic>();
+    await ref.read(offlineStoreProvider).kvSet('auth_user', user == null ? '' : jsonEncode(user));
+    state = AsyncData(AuthState(signedIn: true, user: user));
+    unawaited(ref.read(syncProvider.notifier).syncNow()); // đẩy dữ liệu ghi khi chưa đăng nhập lên tài khoản
+    return d['is_new_user'] == true;
+  }
+
+  /// AUTH_LOGOUT — thu hồi refresh token của máy này; xoá phiên kể cả khi mất mạng.
+  Future<void> logout() async {
+    try {
+      await _api.post('/auth/logout', body: {'device_id': await _device});
+    } on ApiException catch (e) {
+      debugPrint('logout: $e');
+    }
+    await ref.read(sessionStoreProvider).save(null);
+    await ref.read(offlineStoreProvider).kvSet('auth_user', '');
+    state = const AsyncData(AuthState());
+  }
+
+  /// DELETE_ACCOUNT — xoá sau 30 ngày; đăng xuất ngay.
+  Future<DateTime?> deleteAccount(String confirmText) async {
+    final d = await ref.read(repoProvider).send('DELETE_ACCOUNT', {'confirm_text': confirmText}) as Map?;
+    await ref.read(sessionStoreProvider).save(null);
+    state = const AsyncData(AuthState());
+    return DateTime.tryParse('${d?['delete_after']}');
+  }
+}
+
+final authProvider = AsyncNotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
 
 /// Lưu trữ trên máy (SQLite/drift). Web preview dùng bản trong bộ nhớ.
 final offlineStoreProvider = Provider<OfflineStore>((ref) {
@@ -68,9 +179,12 @@ final visitedPlacesProvider = FutureProvider((ref) => ref.watch(repoProvider).vi
 final badgesProvider = FutureProvider((ref) => ref.watch(repoProvider).badges());
 final placeTypesProvider = FutureProvider((ref) => ref.watch(repoProvider).placeTypes());
 final myTripsProvider = FutureProvider<List<Trip>>((ref) async {
-  final local = await ref.watch(offlineStoreProvider).finishedTrips();
+  final store = ref.watch(offlineStoreProvider);
+  final local = await store.finishedTrips();
   final server = await ref.watch(repoProvider).myTrips();
-  return [for (final l in local) _tripFromLocal(l.trip, l.points), ...server];
+  // Chuyến ghi trên máy đã đồng bộ thì server có bản trùng (trip_id do server cấp) → chỉ giữ bản trên máy.
+  final synced = <String>{for (final l in local) (await store.kvGet('trip_map:${l.trip.id}')) ?? ''};
+  return [for (final l in local) _tripFromLocal(l.trip, l.points), ...server.where((t) => !synced.contains(t.id))];
 });
 
 /// Chuyển chuyến ghi trên máy (SQLite) sang model Trip để các màn hình dùng chung.
@@ -103,7 +217,11 @@ Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts) {
     coverSeed: t.id.hashCode % 50,
   );
 }
-final tripProvider = FutureProvider.family<Trip, String>((ref, id) async => (await ref.watch(myTripsProvider.future)).firstWhere((t) => t.id == id));
+final tripProvider = FutureProvider.family<Trip, String>((ref, id) async {
+  final hit = (await ref.watch(myTripsProvider.future)).where((t) => t.id == id).firstOrNull;
+  if (hit != null && (hit.dayDetails.isNotEmpty || !ref.watch(useApiProvider))) return hit;
+  return ref.watch(repoProvider).trip(id); // GET_TRIP_DETAIL (chuyến của mình hoặc từ bảng tin)
+});
 final commentsProvider = FutureProvider.family<List<Comment>, String>((ref, id) => ref.watch(repoProvider).comments(id));
 final destinationPageProvider = FutureProvider.family<DestinationPage, String>((ref, s) => ref.watch(repoProvider).destinationPage(s));
 final guideProvider = FutureProvider.family<Guide, String>((ref, s) => ref.watch(repoProvider).guide(s));
@@ -116,8 +234,10 @@ final featuredTripsProvider = FutureProvider((ref) => ref.watch(repoProvider).fe
 final popularDestinationsProvider = FutureProvider((ref) => ref.watch(repoProvider).popularDestinations());
 final notificationsProvider = FutureProvider((ref) => ref.watch(repoProvider).notifications());
 final proPlansProvider = FutureProvider((ref) => ref.watch(repoProvider).proPlans());
-final stampSvgProvider = FutureProvider.family<String, ({String country, String slug, String frame})>(
-    (ref, k) => ref.watch(repoProvider).stampSvgTemplate(k.country, k.slug, k.frame));
+final stampSvgProvider = FutureProvider.family<StampSvg, ({String country, String slug, String frame, String variant})>(
+    (ref, k) => ref.watch(repoProvider).stampSvg(country: k.country, slug: k.slug, frame: k.frame, variant: k.variant));
+final searchProvider = FutureProvider.family<SearchResult, String>((ref, q) => ref.watch(repoProvider).search(q));
+final publicProfileProvider = FutureProvider.family<Profile, String>((ref, id) => ref.watch(repoProvider).publicProfile(id));
 
 /// Con dấu của user = dữ liệu server (mock) + con dấu đóng trên máy (SQLite), khuôn user chọn lưu tại máy.
 class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
@@ -149,10 +269,16 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
     final now = DateTime.now();
     final id = newClientId();
     final tripId = ref.read(trackingProvider).tripId;
+    if (lat == null || lng == null) {
+      // Đóng dấu thủ công không có GPS: dùng toạ độ trung tâm tỉnh (CLAIM_STAMP bắt buộc lat/lng).
+      final p = (await ref.read(vnRegionsProvider.future)).expand((r) => r.provinces).where((p) => p.slug == slug).firstOrNull;
+      lat = p?.pos.lat;
+      lng = p?.pos.lng;
+    }
     await _store.saveClaim(StampClaim(clientClaimId: id, country: 'VN', slug: slug, stampedAt: now, method: method, lat: lat, lng: lng, frame: 'C', tripId: tripId));
     await _store.enqueue('CLAIM_STAMP', {
-      'client_claim_id': id, 'destination_slug': slug, 'country': 'VN', 'stamped_at': now.toIso8601String(),
-      'lat': lat, 'lng': lng, 'accuracy_m': 20, 'method': method, 'trip_id': tripId,
+      'client_claim_id': id, 'destination_slug': slug, 'country': 'VN', 'stamped_at': now.toUtc().toIso8601String(),
+      'lat': lat ?? 16.0, 'lng': lng ?? 107.5, 'accuracy_m': method == 'manual_checkin' ? 500 : 20, 'method': method, 'trip_id': ?tripId,
     });
     ref.invalidate(syncProvider);
     list.add(MyStamp(slug: slug, stampedAt: now, method: method, frame: 'C', tripsCount: tripId == null ? 0 : 1));
@@ -180,8 +306,21 @@ final myStampsProvider = AsyncNotifierProvider<MyStampsNotifier, List<MyStamp>>(
 class FeedNotifier extends AsyncNotifier<List<FeedItem>> {
   @override
   Future<List<FeedItem>> build() => ref.watch(repoProvider).feed();
-  void toggleLike(String tripId) =>
-      state = AsyncData([for (final f in state.value ?? <FeedItem>[]) f.tripId == tripId ? f.toggleLike() : f]);
+  /// LIKE_TRIP — cập nhật ngay trên giao diện, hoàn tác nếu server từ chối.
+  Future<void> toggleLike(String tripId) async {
+    final before = state.value ?? <FeedItem>[];
+    final f = before.where((f) => f.tripId == tripId).firstOrNull;
+    if (f == null) return;
+    state = AsyncData([for (final x in before) x.tripId == tripId ? x.toggleLike() : x]);
+    try {
+      final d = await ref.read(repoProvider).send('LIKE_TRIP', {'trip_id': tripId, 'liked': !f.likedByMe});
+      if (d is Map) {
+        state = AsyncData([for (final x in state.value ?? before) x.tripId == tripId ? x.withLike(d['liked'] == true, (d['likes_count'] as num?)?.toInt() ?? x.likes) : x]);
+      }
+    } catch (_) {
+      state = AsyncData(before);
+    }
+  }
 }
 
 final feedProvider = AsyncNotifierProvider<FeedNotifier, List<FeedItem>>(FeedNotifier.new);
@@ -193,14 +332,27 @@ class WishlistNotifier extends Notifier<Set<String>> {
   @override
   Set<String> build() {
     final store = ref.read(offlineStoreProvider);
+    final api = ref.watch(useApiProvider);
+    final signedIn = ref.watch(authProvider.select((a) => a.value?.signedIn ?? false));
     store.wishlist().then((saved) async {
       if (saved == null) {
-        await store.seedWishlist(_seed);
+        await store.seedWishlist(api ? const {} : _seed);
       } else {
         state = saved;
       }
+      if (api && signedIn) {
+        // LIST_WISHLIST — server là nguồn chuẩn khi đã đăng nhập.
+        try {
+          final d = await ref.read(repoProvider).send('LIST_WISHLIST', {'limit': 50}) as Map;
+          final ids = {for (final i in (d['items'] as List? ?? const [])) '${i['place_id']}'};
+          for (final id in ids.difference(state)) {
+            await store.setWishlisted(id, true);
+          }
+          state = {...state, ...ids};
+        } catch (_) {}
+      }
     });
-    return _seed;
+    return api ? const {} : _seed;
   }
 
   Future<void> toggle(String id) async {
@@ -243,7 +395,26 @@ class SettingsNotifier extends Notifier<SettingsState> {
           homeZone: j['homeZone'], homeRadius: j['homeRadius'], publishDelay: j['publishDelay'], stripExif: j['stripExif'],
           sound: j['sound'], haptic: j['haptic'], reduceMotion: j['reduceMotion'], language: j['language']);
     });
+    if (ref.watch(useApiProvider) && ref.watch(authProvider.select((a) => a.value?.signedIn ?? false))) _pull();
     return const SettingsState();
+  }
+
+  /// GET_SETTINGS — lấy cài đặt đã lưu trên tài khoản (khi không còn thay đổi chờ gửi).
+  Future<void> _pull() async {
+    try {
+      final d = await ref.read(repoProvider).send('GET_SETTINGS') as Map;
+      final p = d['privacy'] as Map? ?? const {}, a = d['appearance'] as Map? ?? const {};
+      state = SettingsState(
+        homeZone: p['home_zone_enabled'] ?? state.homeZone,
+        homeRadius: (p['home_zone_radius_m'] as num?)?.toInt() ?? state.homeRadius,
+        publishDelay: (p['publish_delay_hours'] as num?)?.toInt() ?? state.publishDelay,
+        stripExif: p['strip_exif_on_public'] ?? state.stripExif,
+        sound: a['stamp_sound'] ?? state.sound,
+        haptic: a['haptic'] ?? state.haptic,
+        reduceMotion: a['reduce_motion'] ?? state.reduceMotion,
+        language: '${a['language'] ?? state.language}',
+      );
+    } catch (_) {}
   }
 
   /// UPDATE_SETTINGS: lưu máy + xếp hàng đồng bộ.
@@ -255,7 +426,15 @@ class SettingsNotifier extends Notifier<SettingsState> {
     };
     final store = ref.read(offlineStoreProvider);
     store.kvSet('settings', jsonEncode(j));
-    store.enqueue('UPDATE_SETTINGS', j).then((_) => ref.invalidate(syncProvider));
+    store.enqueue('UPDATE_SETTINGS', {
+      'privacy': {
+        'home_zone_enabled': state.homeZone,
+        'home_zone_radius_m': state.homeRadius,
+        'publish_delay_hours': state.publishDelay,
+        'strip_exif_on_public': state.stripExif,
+      },
+      'appearance': {'language': state.language, 'stamp_sound': state.sound, 'haptic': state.haptic, 'reduce_motion': state.reduceMotion},
+    }).then((_) => ref.invalidate(syncProvider));
   }
 }
 
@@ -338,7 +517,7 @@ class TrackingNotifier extends Notifier<TrackingState> {
     state = TrackingState(status: TrackingStatus.recording, tripId: id, points: const [first]);
     await _store.startTrip(id: id, title: 'Hành trình ${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}', startedAt: now);
     _buffer.add((t: now, lat: first.lat, lng: first.lng, alt: state.altitudeM));
-    await _store.enqueue('START_TRIP', {'client_trip_id': id, 'started_at': now.toIso8601String(), 'transport': 'motorbike'});
+    await _store.enqueue('START_TRIP', {'client_trip_id': id, 'started_at': now.toUtc().toIso8601String(), 'transport': 'motorbike'});
     ref.invalidate(syncProvider);
     _tick();
   }
@@ -407,7 +586,7 @@ class TrackingNotifier extends Notifier<TrackingState> {
       final end = DateTime.now();
       await _store.updateTrip(id,
           status: 'finished', endedAt: end, distanceM: s.distanceM, movingSeconds: s.elapsed.inSeconds, altitudeM: s.altitudeM, photos: s.photos, lastSeq: _seq);
-      await _store.enqueue('FINISH_TRIP', {'trip_id': id, 'ended_at': end.toIso8601String(), 'last_seq': _seq, 'timezone': 'Asia/Ho_Chi_Minh'});
+      await _store.enqueue('FINISH_TRIP', {'trip_id': id, 'ended_at': end.toUtc().toIso8601String(), 'last_seq': _seq, 'timezone': 'Asia/Ho_Chi_Minh'});
       ref.invalidate(myTripsProvider);
       ref.invalidate(syncProvider);
     }();
@@ -434,19 +613,56 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
   Future<SyncStatus> build() async {
     ref.onDispose(() => _auto?.cancel());
     final n = await ref.read(offlineStoreProvider).pendingCount();
+    // API thật: tự gửi hàng đợi ngay sau khi có thay đổi (gom các thay đổi liên tiếp trong 2 giây).
+    if (n > 0 && ref.read(useApiProvider)) _auto = Timer(const Duration(seconds: 2), syncNow);
     return SyncStatus(pending: n, lastSyncAt: _last);
   }
 
+  static bool _running = false;
+
+  /// Gửi lần lượt từng yêu cầu trong hàng đợi (đúng thứ tự). Dừng khi mất mạng / chưa đăng nhập,
+  /// bỏ yêu cầu bị server từ chối vĩnh viễn (4xx nghiệp vụ) để không chặn cả hàng đợi.
   Future<void> syncNow() async {
-    if (ref.read(offlineProvider)) return; // offline: giữ nguyên hàng đợi
+    if (_running || ref.read(offlineProvider)) return; // offline: giữ nguyên hàng đợi
+    if (ref.read(useApiProvider) && !(ref.read(authProvider).value?.signedIn ?? false)) return; // khách: giữ trên máy tới khi đăng nhập
+    _running = true;
     final store = ref.read(offlineStoreProvider);
+    final repo = ref.read(repoProvider);
     state = AsyncData(SyncStatus(pending: state.value?.pending ?? 0, syncing: true, lastSyncAt: _last));
-    for (final q in await store.pending(limit: 200)) {
-      await Future<void>.delayed(const Duration(milliseconds: 150)); // TODO: ApiStampaRepository.send(q.endpoint, q.payload)
-      await store.markSynced(q.id);
+    try {
+      for (final q in await store.pending(limit: 200)) {
+        final body = await _translate(store, q.endpoint, (jsonDecode(q.payload) as Map).cast<String, Object?>());
+        try {
+          final d = body == null ? null : await repo.send(q.endpoint, body);
+          if (q.endpoint == 'START_TRIP' && d is Map && d['trip_id'] != null) {
+            await store.kvSet('trip_map:${body!['client_trip_id']}', '${d['trip_id']}');
+          }
+          await store.markSynced(q.id);
+        } on ApiException catch (e) {
+          if (e.isPermanent) {
+            debugPrint('sync: bỏ ${q.endpoint} — $e');
+            await store.markSynced(q.id);
+            continue;
+          }
+          await store.markFailed(q.id, e.toString());
+          break; // mạng / phiên / rate-limit: thử lại lần sau, giữ thứ tự
+        }
+      }
+      _last = DateTime.now();
+    } finally {
+      _running = false;
+      state = AsyncData(SyncStatus(pending: await store.pendingCount(), lastSyncAt: _last));
     }
-    _last = DateTime.now();
-    state = AsyncData(SyncStatus(pending: await store.pendingCount(), lastSyncAt: _last));
+  }
+
+  /// Đổi id chuyến trên máy (client_trip_id) sang trip_id server đã cấp. null = chưa thể gửi.
+  Future<Map<String, Object?>?> _translate(OfflineStore store, String endpoint, Map<String, Object?> p) async {
+    final local = p['trip_id'];
+    if (endpoint == 'START_TRIP' || local == null) return p;
+    final server = await store.kvGet('trip_map:$local');
+    if (server != null && server.isNotEmpty) return {...p, 'trip_id': server};
+    if (endpoint == 'CLAIM_STAMP') return {...p}..remove('trip_id');
+    return p; // chưa có ánh xạ (START_TRIP lỗi) → server trả 404, yêu cầu bị bỏ
   }
 }
 

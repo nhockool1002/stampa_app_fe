@@ -1,11 +1,14 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/theme.dart';
 import '../core/tokens.dart';
+import '../data/api/api_client.dart';
 import '../data/providers.dart';
+import 'skeleton.dart';
 
 /// Ảnh giả (mock) — gradient + đường đồi theo seed, có chế độ đen trắng cho nơi "Chưa đến".
 class PhotoBox extends StatelessWidget {
@@ -237,16 +240,50 @@ class OfflineBanner extends ConsumerWidget {
 }
 
 /// Hiển thị AsyncValue gọn: loading / lỗi / dữ liệu.
+/// Hiển thị AsyncValue: đang tải → skeleton (luôn có, theo yêu cầu), lỗi → thẻ lỗi có nút Thử lại.
 class AsyncView<T> extends StatelessWidget {
-  const AsyncView(this.value, {super.key, required this.builder});
+  const AsyncView(this.value, {super.key, required this.builder, this.skeleton, this.onRetry});
   final AsyncValue<T> value;
   final Widget Function(T data) builder;
+
+  /// Bố cục giả đúng hình nội dung thật; mặc định [SkeletonPage].
+  final Widget? skeleton;
+  final VoidCallback? onRetry;
   @override
   Widget build(BuildContext context) => value.when(
+        skipLoadingOnRefresh: true,
         data: builder,
-        loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
-        error: (e, _) => Padding(padding: const EdgeInsets.all(24), child: Text('Không tải được dữ liệu: $e')),
+        loading: () => skeleton ?? const SkeletonPage(),
+        error: (e, _) => ErrorState(error: e, onRetry: onRetry),
       );
+}
+
+/// Trạng thái lỗi thân thiện (mất mạng / lỗi máy chủ) — không dùng màu đỏ gây lo lắng.
+class ErrorState extends StatelessWidget {
+  const ErrorState({super.key, required this.error, this.onRetry});
+  final Object error;
+  final VoidCallback? onRetry;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sc;
+    final net = error is ApiException && (error as ApiException).isNetwork;
+    final auth = error is ApiException && (error as ApiException).isAuth;
+    final msg = error is ApiException ? (error as ApiException).message : 'Đã có lỗi xảy ra.';
+    return Padding(
+      padding: const EdgeInsets.all(Space.xxxl),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(auth ? Icons.badge_outlined : (net ? Icons.cloud_off_outlined : Icons.error_outline), size: 40, color: c.textSecondary),
+        const SizedBox(height: Space.md),
+        Text(auth ? 'Tạo hộ chiếu để tiếp tục' : (net ? 'Không có sóng? Không sao.' : 'Chưa tải được dữ liệu'), style: context.tt.titleMedium, textAlign: TextAlign.center),
+        const SizedBox(height: 4),
+        Text(msg, style: context.tt.bodyMedium?.copyWith(color: c.textSecondary), textAlign: TextAlign.center),
+        if (auth) ...[
+          const SizedBox(height: Space.lg),
+          FilledButton.icon(onPressed: () => GoRouter.of(context).push('/login'), icon: const Icon(Icons.login), label: const Text('Đăng nhập')),
+        ] else if (onRetry != null) ...[const SizedBox(height: Space.lg), OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text('Thử lại'))],
+      ]),
+    );
+  }
 }
 
 /// Empty State §SCR-20

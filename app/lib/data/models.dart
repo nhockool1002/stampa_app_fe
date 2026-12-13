@@ -2,7 +2,16 @@
 
 typedef Json = Map<String, dynamic>;
 
-DateTime? _dt(Object? v) => v == null ? null : DateTime.parse(v as String);
+DateTime? _dt(Object? v) => v == null || v == '' ? null : DateTime.tryParse(v as String)?.toLocal();
+int _i(Object? v) => (v as num?)?.toInt() ?? 0;
+double _d(Object? v) => (v as num?)?.toDouble() ?? 0;
+String _s(Object? v) => v?.toString() ?? '';
+
+/// Seed ổn định từ id — dùng cho ảnh giữ chỗ (API chưa có URL ảnh thật, chỉ trả media id).
+int seedOf(String? id) => (id ?? '').codeUnits.fold(7, (a, c) => (a * 31 + c) & 0x7fffffff) % 50;
+
+/// route_preview / polyline của API: mảng [[lat,lng],...] (bản import có thể là {"encoded":...}).
+List<LatLng> routeOf(Object? v) => v is List ? [for (final p in v) if (p is List && p.length >= 2) LatLng.fromList(p)] : const [];
 
 class LatLng {
   const LatLng(this.lat, this.lng);
@@ -12,10 +21,25 @@ class LatLng {
 
 /// Danh mục con dấu (assets/stamps/index.json ⇐ GET_DESTINATIONS / GET_REGIONS_CATALOG).
 class Destination {
-  const Destination({required this.slug, required this.name, required this.recommendedFrame, required this.icon, required this.landmarkVi, required this.landmarkEn});
+  const Destination({required this.slug, required this.name, required this.recommendedFrame, required this.icon, required this.landmarkVi, required this.landmarkEn, this.svg = const {}});
   final String slug, name, recommendedFrame, icon, landmarkVi, landmarkEn;
+
+  /// Đường dẫn SVG trên R2 theo khuôn → biến thể (GET_DESTINATIONS `svg[frame][variant]`). Rỗng = dùng dấu đóng gói sẵn.
+  final Map<String, Map<String, String>> svg;
   factory Destination.fromJson(Json j) => Destination(
       slug: j['slug'], name: j['name'], recommendedFrame: j['frame'], icon: j['icon'], landmarkVi: j['landmark_vi'], landmarkEn: j['landmark_en']);
+  factory Destination.fromApi(Json j) => Destination(
+        slug: _s(j['slug']),
+        name: _s(j['name']),
+        recommendedFrame: (j['recommended_frame'] ?? j['frame'] ?? 'C') as String,
+        icon: _s(j['icon']),
+        landmarkVi: _s(j['landmark_vi']),
+        landmarkEn: _s(j['landmark_en']),
+        svg: svgMap(j['svg']),
+      );
+  static Map<String, Map<String, String>> svgMap(Object? v) => v is Map
+      ? {for (final f in v.entries) if (f.value is Map) '${f.key}': {for (final e in (f.value as Map).entries) '${e.key}': '${e.value}'}}
+      : const {};
 }
 
 class CountryInfo {
@@ -44,7 +68,7 @@ class MyStamp {
   final DateTime stampedAt;
   final int tripsCount;
   factory MyStamp.fromJson(Json j) =>
-      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at'])!, method: j['method'], frame: j['frame'], tripsCount: j['trips_count'] ?? 0);
+      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at']) ?? DateTime.now(), method: j['method'] ?? 'gps_auto', frame: j['frame'] ?? 'C', tripsCount: _i(j['trips_count']));
 }
 
 /// GET_PASSPORT_SUMMARY
@@ -54,16 +78,16 @@ class PassportSummary {
   final int stamped, total, tripsCount, landmarks, likes, movingSeconds, extremeTouched, extremeTotal;
   final double percent, distanceKm;
   factory PassportSummary.fromJson(Json j) => PassportSummary(
-        stamped: j['headline']['stamped'],
-        total: j['headline']['total'],
-        percent: (j['headline']['percent'] as num).toDouble(),
-        distanceKm: (j['stats']['distance_km'] as num).toDouble(),
-        movingSeconds: j['stats']['moving_seconds'],
-        tripsCount: j['stats']['trips_count'],
-        landmarks: j['stats']['landmarks_count'],
-        likes: j['stats']['likes_received'],
-        extremeTouched: j['quick']['extreme_points']['touched'],
-        extremeTotal: j['quick']['extreme_points']['total'],
+        stamped: _i(j['headline']?['stamped']),
+        total: _i(j['headline']?['total']),
+        percent: _d(j['headline']?['percent']),
+        distanceKm: _d(j['stats']?['distance_km']),
+        movingSeconds: _i(j['stats']?['moving_seconds']),
+        tripsCount: _i(j['stats']?['trips_count']),
+        landmarks: _i(j['stats']?['landmarks_count']),
+        likes: _i(j['stats']?['likes_received']),
+        extremeTouched: _i(j['quick']?['extreme_points']?['touched']),
+        extremeTotal: _i(j['quick']?['extreme_points']?['total']),
       );
 }
 
@@ -73,14 +97,15 @@ class ExtremePoint {
   final bool touched;
   final DateTime? touchedAt;
   factory ExtremePoint.fromJson(Json j) =>
-      ExtremePoint(code: j['code'], name: j['name'], province: j['province'], touched: j['touched'], touchedAt: _dt(j['touched_at']));
+      ExtremePoint(code: _s(j['code']), name: _s(j['name']), province: _s(j['province'] ?? j['province_slug']), touched: j['touched'] == true, touchedAt: _dt(j['touched_at']));
 }
 
 class PlaceType {
   const PlaceType(this.code, this.name, this.color);
   final String code, name;
   final int color;
-  factory PlaceType.fromJson(Json j) => PlaceType(j['code'], j['name'], int.parse('FF${(j['color'] as String).substring(1)}', radix: 16));
+  factory PlaceType.fromJson(Json j) =>
+      PlaceType(_s(j['code']), _s(j['name']), j['color'] is String && (j['color'] as String).length == 7 ? int.parse('FF${(j['color'] as String).substring(1)}', radix: 16) : 0xFF7FB89A);
 }
 
 class VisitedGroup {
@@ -88,7 +113,7 @@ class VisitedGroup {
   final String type, typeName;
   final List<({String id, String name, String province, int visits})> items;
   factory VisitedGroup.fromJson(Json j) => VisitedGroup(j['type'], j['type_name'], [
-        for (final i in j['items'] as List) (id: i['place_id'] as String, name: i['name'] as String, province: i['province'] as String, visits: i['visits'] as int)
+        for (final i in j['items'] as List) (id: _s(i['place_id']), name: _s(i['name']), province: _s(i['province']), visits: _i(i['visits']))
       ]);
 }
 
@@ -96,7 +121,7 @@ class Badge {
   const Badge(this.code, this.name, this.progress, this.target);
   final String code, name;
   final int progress, target;
-  factory Badge.fromJson(Json j) => Badge(j['code'], j['name'], j['progress'], j['target']);
+  factory Badge.fromJson(Json j) => Badge(_s(j['code']), _s(j['name']), _i(j['progress']), _i(j['target']));
 }
 
 class Photo {
@@ -148,6 +173,63 @@ class Trip {
         photosCount: j['photos_count'],
         coverSeed: j['cover_seed'],
       );
+
+  /// LIST_MY_TRIPS item.
+  factory Trip.fromApi(Json j) {
+    final start = _dt(j['started_at']) ?? DateTime.now();
+    return Trip(
+      id: _s(j['trip_id']),
+      title: _s(j['title']).isEmpty ? 'Hành trình' : _s(j['title']),
+      visibility: _s(j['visibility']),
+      startedAt: start,
+      endedAt: _dt(j['ended_at']) ?? start,
+      days: _i(j['days']),
+      distanceKm: _d(j['distance_km']),
+      movingSeconds: _i(j['moving_seconds']),
+      stamps: [for (final s in (j['stamps'] as List? ?? const [])) s is Map ? _s(s['slug']) : '$s'],
+      likes: _i(j['likes_count']),
+      comments: _i(j['comments_count']),
+      route: routeOf(j['route_preview']),
+      dayDetails: const [],
+      photosCount: _i(j['photos_count']),
+      coverSeed: seedOf(j['trip_id']),
+    );
+  }
+
+  /// GET_TRIP_DETAIL `data.trip`.
+  factory Trip.fromApiDetail(Json j) {
+    final start = _dt(j['started_at']) ?? DateTime.now();
+    final route = j['route'] as Map? ?? const {};
+    final replay = j['replay_track'];
+    final days = j['days'] as List? ?? const [];
+    return Trip(
+      id: _s(j['trip_id']),
+      title: _s(j['title']).isEmpty ? 'Hành trình' : _s(j['title']),
+      visibility: _s(j['visibility']),
+      startedAt: start,
+      endedAt: _dt(j['ended_at']) ?? start,
+      days: days.isEmpty ? 1 : days.length,
+      distanceKm: _d(j['stats']?['distance_km']),
+      movingSeconds: _i(j['stats']?['moving_seconds']),
+      stamps: [for (final s in (j['stamps'] as List? ?? const [])) s is Map ? _s(s['slug']) : '$s'],
+      likes: _i(j['likes_count']),
+      comments: _i(j['comments_count']),
+      route: replay is List && replay.isNotEmpty
+          ? [for (final p in replay) if (p is List && p.length >= 3) LatLng(_d(p[1]), _d(p[2]))]
+          : routeOf(route['z14'] ?? route['z10'] ?? route['z6']),
+      dayDetails: [
+        for (final d in days)
+          TripDay(_i(d['day']), _dt(d['date']) ?? start, _d(d['distance_km']), [
+            for (final p in (d['places'] as List? ?? const [])) (id: _s(p['place_id']), name: _s(p['name']), at: _s(p['arrived_at']))
+          ], [
+            for (final c in (d['photo_clusters'] as List? ?? const []))
+              for (final id in (c['photo_ids'] as List? ?? const [])) Photo('$id', seedOf('$id'), '')
+          ]),
+      ],
+      photosCount: _i(j['stats']?['photos']),
+      coverSeed: seedOf(j['trip_id']),
+    );
+  }
 }
 
 /// GET_PLACE_DETAIL
@@ -174,6 +256,24 @@ class Place {
         seed: j['seed'],
         provinceName: j['province']['name'],
       );
+  /// GET_PLACE_DETAIL.
+  factory Place.fromApi(Json j) => Place(
+        id: _s(j['place_id']),
+        name: _s(j['name']),
+        type: _s(j['type']),
+        typeName: _s(j['type_name']),
+        summary: _s(j['summary']),
+        lat: _d(j['lat']),
+        lng: _d(j['lng']),
+        elevationM: _i(j['elevation_m']),
+        visited: j['my_state']?['visited'] == true,
+        visits: _i(j['my_state']?['visits']),
+        wishlisted: j['my_state']?['wishlisted'] == true,
+        visitorsCount: _i(j['visitors_count']),
+        seed: seedOf(j['place_id']),
+        provinceName: _s(j['province']?['name']),
+      );
+
   Place copyWith({bool? wishlisted, bool? visited}) => Place(
       id: id, name: name, type: type, typeName: typeName, summary: summary, lat: lat, lng: lng, elevationM: elevationM, visited: visited ?? this.visited,
       visits: visits, wishlisted: wishlisted ?? this.wishlisted, visitorsCount: visitorsCount, seed: seed, provinceName: provinceName);
@@ -201,6 +301,45 @@ class DestinationPage {
         typesCount: j['stats']['types_count'],
         placeIds: List<String>.from(j['place_ids']),
       );
+
+  /// GET_DESTINATION_PAGE — kèm danh sách địa điểm rút gọn (places_by_type) để khỏi gọi chi tiết từng nơi.
+  static (DestinationPage, List<Place>) fromApi(Json j) {
+    final pts = {for (final p in (j['map_points'] as List? ?? const [])) _s(p['place_id']): p};
+    final places = <Place>[
+      for (final g in (j['places_by_type'] as List? ?? const []))
+        for (final i in (g['items'] as List? ?? const []))
+          Place(
+            id: _s(i['place_id']),
+            name: _s(i['name']),
+            type: _s(g['type']),
+            typeName: _s(g['type_name']),
+            summary: _s(i['summary']),
+            lat: _d(pts[i['place_id']]?['lat']),
+            lng: _d(pts[i['place_id']]?['lng']),
+            elevationM: 0,
+            visited: i['visited_by_me'] == true,
+            visits: 0,
+            wishlisted: i['wishlisted'] == true,
+            visitorsCount: 0,
+            seed: seedOf(i['place_id']),
+            provinceName: _s(j['name']),
+          ),
+    ];
+    final page = DestinationPage(
+      slug: _s(j['slug']),
+      name: _s(j['name']),
+      regionName: _s(j['region_name']),
+      heroSeed: seedOf(j['slug']),
+      stamped: j['my_status']?['stamped'] == true,
+      stampedAt: _dt(j['my_status']?['stamped_at']),
+      seasonText: _s(j['best_season']?['text']),
+      placesCount: _i(j['stats']?['places_count']),
+      myVisits: _i(j['stats']?['my_visits']),
+      typesCount: _i(j['stats']?['types_count']),
+      placeIds: [for (final p in places) p.id],
+    );
+    return (page, places);
+  }
 }
 
 /// GET_DESTINATION_GUIDE
@@ -226,8 +365,11 @@ class Guide {
 /// GET_COMMUNITY_FEED / GET_EXPLORE_HOME → featured
 class FeedItem {
   const FeedItem(
-      {required this.tripId, required this.author, required this.authorSeed, required this.title, required this.coverSeed, required this.days, required this.distanceKm, required this.photos, required this.newStamps, required this.likes, required this.comments, required this.likedByMe, required this.place, required this.route, required this.publishedAt});
+      {required this.tripId, this.authorId = '', required this.author, required this.authorSeed, required this.title, required this.coverSeed, required this.days, required this.distanceKm, required this.photos, required this.newStamps, required this.likes, required this.comments, required this.likedByMe, required this.place, required this.route, required this.publishedAt});
   final String tripId, author, title, place;
+
+  /// user_id (UUID) của tác giả — rỗng với dữ liệu mẫu.
+  final String authorId;
   final int authorSeed, coverSeed, days, photos, likes, comments;
   final double distanceKm;
   final List<String> newStamps;
@@ -251,8 +393,32 @@ class FeedItem {
         route: [for (final p in j['route'] as List) LatLng.fromList(p)],
         publishedAt: _dt(j['published_at'])!,
       );
+  /// GET_COMMUNITY_FEED item / GET_EXPLORE_HOME.featured_trips item.
+  factory FeedItem.fromApi(Json j) => FeedItem(
+        tripId: _s(j['trip_id']),
+        authorId: _s(j['author']?['user_id']),
+        author: _s(j['author']?['display_name']).isEmpty ? 'Lữ khách' : _s(j['author']?['display_name']),
+        authorSeed: seedOf(j['author']?['user_id']),
+        title: _s(j['title']).isEmpty ? 'Hành trình' : _s(j['title']),
+        coverSeed: seedOf(j['trip_id']),
+        days: _i(j['days']),
+        distanceKm: _d(j['distance_km']),
+        photos: _i(j['photos_count']),
+        newStamps: [for (final s in (j['new_stamps'] as List? ?? const [])) '$s'],
+        likes: _i(j['likes_count']),
+        comments: _i(j['comments_count']),
+        likedByMe: j['liked_by_me'] == true,
+        place: '',
+        route: routeOf(j['route_preview']),
+        publishedAt: _dt(j['published_at']) ?? DateTime.now(),
+      );
+
+  FeedItem withLike(bool liked, int likes) => FeedItem(
+      tripId: tripId, authorId: authorId, author: author, authorSeed: authorSeed, title: title, coverSeed: coverSeed, days: days, distanceKm: distanceKm, photos: photos,
+      newStamps: newStamps, likes: likes, comments: comments, likedByMe: liked, place: place, route: route, publishedAt: publishedAt);
+
   FeedItem toggleLike() => FeedItem(
-      tripId: tripId, author: author, authorSeed: authorSeed, title: title, coverSeed: coverSeed, days: days, distanceKm: distanceKm, photos: photos,
+      tripId: tripId, authorId: authorId, author: author, authorSeed: authorSeed, title: title, coverSeed: coverSeed, days: days, distanceKm: distanceKm, photos: photos,
       newStamps: newStamps, likes: likes + (likedByMe ? -1 : 1), comments: comments, likedByMe: !likedByMe, place: place, route: route, publishedAt: publishedAt);
 }
 
@@ -263,6 +429,22 @@ class AppNotification {
   final DateTime at;
   final bool read;
   factory AppNotification.fromJson(Json j) => AppNotification(j['id'], j['type'], j['text'], j['seed'], _dt(j['at'])!, j['read']);
+
+  /// LIST_NOTIFICATIONS item — server có thể không trả `text`: tự dựng câu từ type + actor.
+  factory AppNotification.fromApi(Json j) {
+    final who = _s(j['actor']?['display_name']).isEmpty ? 'Một lữ khách' : _s(j['actor']?['display_name']);
+    final type = _s(j['type']);
+    final text = _s(j['text']).isNotEmpty
+        ? _s(j['text'])
+        : switch (type) {
+            'like' => '$who đã thích hành trình của bạn.',
+            'comment' => '$who đã bình luận hành trình của bạn.',
+            'follow' => '$who bắt đầu theo dõi bạn.',
+            'milestone' => 'Bạn vừa đạt một cột mốc mới!',
+            _ => 'Bạn có thông báo mới.',
+          };
+    return AppNotification(_s(j['notification_id']), type, text, seedOf(j['actor']?['user_id'] ?? j['notification_id']), _dt(j['created_at']) ?? DateTime.now(), j['read'] == true);
+  }
 }
 
 class Comment {
@@ -271,13 +453,16 @@ class Comment {
   final int seed;
   final DateTime at;
   factory Comment.fromJson(Json j) => Comment(j['id'], j['author'], j['seed'], j['text'], _dt(j['at'])!);
+  factory Comment.fromApi(Json j) => Comment(_s(j['comment_id']), _s(j['author']?['display_name']).isEmpty ? 'Lữ khách' : _s(j['author']?['display_name']),
+      seedOf(j['author']?['user_id']), _s(j['text']), _dt(j['created_at']) ?? DateTime.now());
 }
 
 /// GET_MY_PROFILE
 class Profile {
   const Profile(
-      {required this.userId, required this.username, required this.displayName, required this.bio, required this.avatarSeed, required this.followers, required this.following, required this.isPro, required this.vnStamped, required this.vnTotal, required this.countries, required this.distanceKm});
+      {required this.userId, required this.username, required this.displayName, required this.bio, required this.avatarSeed, required this.followers, required this.following, required this.isPro, required this.vnStamped, required this.vnTotal, required this.countries, required this.distanceKm, this.isFollowing = false});
   final String userId, username, displayName, bio;
+  final bool isFollowing;
   final int avatarSeed, followers, following, vnStamped, vnTotal, countries, distanceKm;
   final bool isPro;
   factory Profile.fromJson(Json j) => Profile(
@@ -294,6 +479,23 @@ class Profile {
         countries: j['passport_mini']['countries_stamped'],
         distanceKm: j['passport_mini']['total_distance_km'],
       );
+
+  /// GET_MY_PROFILE / GET_PUBLIC_PROFILE.
+  factory Profile.fromApi(Json j) => Profile(
+        userId: _s(j['user_id']),
+        username: _s(j['username']),
+        displayName: _s(j['display_name']).isEmpty ? 'Lữ khách Stampa' : _s(j['display_name']),
+        bio: _s(j['bio']),
+        avatarSeed: seedOf(j['user_id']),
+        followers: _i(j['followers_count']),
+        following: _i(j['following_count']),
+        isPro: j['is_pro'] == true,
+        vnStamped: _i(j['passport_mini']?['vn_stamped']),
+        vnTotal: _i(j['passport_mini']?['vn_total']),
+        countries: _i(j['passport_mini']?['countries_stamped']),
+        distanceKm: _d(j['passport_mini']?['total_distance_km']).round(),
+        isFollowing: j['is_following'] == true,
+      );
 }
 
 class ProPlan {
@@ -302,4 +504,10 @@ class ProPlan {
   final String? badge;
   final int trialDays;
   factory ProPlan.fromJson(Json j) => ProPlan(j['plan'], j['label'], j['price'], j['per'], j['badge'], j['trial_days']);
+
+  /// GET_PRO_PLANS — giá thật đến từ App Store / Google Play (chưa tích hợp), tạm hiển thị giá niêm yết.
+  factory ProPlan.fromApi(Json j) {
+    final yearly = _s(j['plan']).contains('year');
+    return ProPlan(_s(j['plan']), yearly ? 'Năm' : 'Tháng', yearly ? '419.000 ₫' : '59.000 ₫', yearly ? '/năm' : '/tháng', j['badge'] as String?, _i(j['trial_days']));
+  }
 }

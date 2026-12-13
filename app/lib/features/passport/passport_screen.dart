@@ -8,6 +8,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/vn_dot_map.dart';
 import '../share/share_sheet.dart';
 
@@ -33,9 +34,9 @@ class PassportScreen extends ConsumerWidget {
               const SizedBox(height: Space.lg),
               world ? const _WorldHero() : const _VnHero(),
               const SizedBox(height: Space.lg),
-              AsyncView(summary, builder: (s) => _StatsGrid(s)),
+              AsyncView(summary, builder: (s) => _StatsGrid(s), skeleton: const SkeletonStats()),
               const SizedBox(height: Space.lg),
-              AsyncView(summary, builder: (s) => _QuickCards(s)),
+              AsyncView(summary, builder: (s) => _QuickCards(s), skeleton: const SkeletonStats(rows: 1)),
             ],
           ),
         ),
@@ -171,7 +172,7 @@ class _VnHero extends ConsumerWidget {
     final regions = ref.watch(vnRegionsProvider);
     final dests = ref.watch(destinationsProvider('VN'));
     if (stamps.isLoading || regions.isLoading || dests.isLoading) {
-      return const SizedBox(height: 340, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+      return const SkeletonMap();
     }
     final stamped = {for (final s in stamps.value ?? const <MyStamp>[]) s.slug};
     final total = (dests.value ?? const []).length;
@@ -226,7 +227,7 @@ class _WorldHero extends ConsumerWidget {
     final countries = ref.watch(countriesProvider);
     final mine = ref.watch(myCountryStampsProvider);
     if (countries.isLoading || mine.isLoading) {
-      return const SizedBox(height: 340, child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+      return const SkeletonMap();
     }
     final all = countries.value ?? const <CountryInfo>[];
     final stamped = (mine.value ?? const <String, DateTime>{}).keys.toSet();

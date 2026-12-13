@@ -1,0 +1,77 @@
+/// Bảng 63 endpoint đã triển khai trên api-center (mã API → method + path sau /api/v1/stampaapp).
+/// `auth: false` = chỉ cần App Sign; còn lại cần Bearer JWT.
+const stampaEndpoints = <String, ({String method, String path, bool auth})>{
+  // Auth & tài khoản
+  'AUTH_LOGIN_APPLE': (method: 'POST', path: '/auth/apple', auth: false),
+  'AUTH_LOGIN_GOOGLE': (method: 'POST', path: '/auth/google', auth: false),
+  'AUTH_EMAIL_REQUEST_OTP': (method: 'POST', path: '/auth/email/otp', auth: false),
+  'AUTH_EMAIL_VERIFY_OTP': (method: 'POST', path: '/auth/email/verify', auth: false),
+  'AUTH_REFRESH_TOKEN': (method: 'POST', path: '/auth/refresh', auth: false),
+  'AUTH_LOGOUT': (method: 'POST', path: '/auth/logout', auth: true),
+  'IMPORT_GUEST_DATA': (method: 'POST', path: '/me/import-guest', auth: true),
+  'REQUEST_DATA_EXPORT': (method: 'POST', path: '/me/export', auth: true),
+  'GET_DATA_EXPORT_STATUS': (method: 'GET', path: '/me/export', auth: true),
+  'DELETE_ACCOUNT': (method: 'DELETE', path: '/me', auth: true),
+  // Hồ sơ & theo dõi
+  'GET_MY_PROFILE': (method: 'GET', path: '/me', auth: true),
+  'UPDATE_MY_PROFILE': (method: 'PATCH', path: '/me', auth: true),
+  'GET_PUBLIC_PROFILE': (method: 'GET', path: '/users/profile', auth: true),
+  'FOLLOW_USER': (method: 'POST', path: '/users/follow', auth: true),
+  'UNFOLLOW_USER': (method: 'DELETE', path: '/users/follow', auth: true),
+  'LIST_FOLLOWS': (method: 'GET', path: '/users/follows', auth: true),
+  'BLOCK_USER': (method: 'POST', path: '/users/block', auth: true),
+  'REPORT_CONTENT': (method: 'POST', path: '/reports', auth: true),
+  // Cài đặt & cấu hình
+  'GET_SETTINGS': (method: 'GET', path: '/me/settings', auth: true),
+  'UPDATE_SETTINGS': (method: 'PATCH', path: '/me/settings', auth: true),
+  'REGISTER_PUSH_TOKEN': (method: 'POST', path: '/devices/push-token', auth: true),
+  'GET_APP_CONFIG': (method: 'GET', path: '/app/config', auth: false),
+  // Danh mục
+  'GET_REGIONS_CATALOG': (method: 'GET', path: '/catalog/regions', auth: false),
+  'GET_DESTINATIONS': (method: 'GET', path: '/catalog/destinations', auth: false),
+  'GET_BOUNDARY_PACK': (method: 'GET', path: '/catalog/boundaries', auth: false),
+  'GET_PLACE_TYPES': (method: 'GET', path: '/catalog/place-types', auth: false),
+  // Hộ chiếu
+  'GET_PASSPORT_SUMMARY': (method: 'GET', path: '/passport/summary', auth: true),
+  'LIST_MY_STAMPS': (method: 'GET', path: '/passport/stamps', auth: true),
+  'CLAIM_STAMP': (method: 'POST', path: '/passport/stamps/claim', auth: true),
+  'GET_STAMP_DETAIL': (method: 'GET', path: '/passport/stamps/detail', auth: true),
+  'UPDATE_STAMP_STYLE': (method: 'PATCH', path: '/passport/stamps', auth: true),
+  'GET_EXTREME_POINTS': (method: 'GET', path: '/passport/extreme-points', auth: true),
+  'LIST_VISITED_PLACES': (method: 'GET', path: '/passport/places', auth: true),
+  'LIST_BADGES': (method: 'GET', path: '/passport/badges', auth: true),
+  // Hành trình
+  'START_TRIP': (method: 'POST', path: '/trips', auth: true),
+  'SYNC_TRIP_POINTS': (method: 'POST', path: '/trips/points', auth: true),
+  'UPDATE_TRIP': (method: 'PATCH', path: '/trips', auth: true),
+  'FINISH_TRIP': (method: 'POST', path: '/trips/finish', auth: true),
+  'LIST_MY_TRIPS': (method: 'GET', path: '/trips', auth: true),
+  'GET_TRIP_DETAIL': (method: 'GET', path: '/trips/detail', auth: true),
+  'DELETE_TRIP': (method: 'DELETE', path: '/trips', auth: true),
+  'GET_MAP_OVERVIEW': (method: 'GET', path: '/map/overview', auth: true),
+  'CREATE_CHECKIN': (method: 'POST', path: '/trips/checkins', auth: true),
+  // Media
+  'REQUEST_MEDIA_UPLOAD': (method: 'POST', path: '/media/upload-url', auth: true),
+  'ATTACH_TRIP_PHOTOS': (method: 'POST', path: '/trips/photos', auth: true),
+  'DELETE_TRIP_PHOTO': (method: 'DELETE', path: '/trips/photos', auth: true),
+  // Khám phá
+  'GET_EXPLORE_HOME': (method: 'GET', path: '/explore/home', auth: true),
+  'SEARCH': (method: 'GET', path: '/search', auth: true),
+  'GET_DESTINATION_PAGE': (method: 'GET', path: '/destinations/page', auth: true),
+  'GET_DESTINATION_GUIDE': (method: 'GET', path: '/destinations/guide', auth: false),
+  'GET_PLACE_DETAIL': (method: 'GET', path: '/places/detail', auth: true),
+  'TOGGLE_WISHLIST': (method: 'POST', path: '/places/wishlist', auth: true),
+  'LIST_WISHLIST': (method: 'GET', path: '/places/wishlist', auth: true),
+  // Cộng đồng
+  'GET_COMMUNITY_FEED': (method: 'GET', path: '/feed', auth: true),
+  'LIKE_TRIP': (method: 'POST', path: '/trips/like', auth: true),
+  'LIST_TRIP_COMMENTS': (method: 'GET', path: '/trips/comments', auth: true),
+  'ADD_TRIP_COMMENT': (method: 'POST', path: '/trips/comments', auth: true),
+  'DELETE_TRIP_COMMENT': (method: 'DELETE', path: '/trips/comments', auth: true),
+  'LIST_NOTIFICATIONS': (method: 'GET', path: '/notifications', auth: true),
+  'MARK_NOTIFICATIONS_READ': (method: 'POST', path: '/notifications/read', auth: true),
+  'LOG_SHARE_EVENT': (method: 'POST', path: '/analytics/share', auth: true),
+  // Pro
+  'GET_PRO_PLANS': (method: 'GET', path: '/pro/plans', auth: false),
+  'GET_MY_SUBSCRIPTION': (method: 'GET', path: '/pro/subscription', auth: true),
+};

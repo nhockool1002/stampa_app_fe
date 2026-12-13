@@ -8,6 +8,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 
 /// SCR-05 — Điểm cực, Huy hiệu & Nơi đã đến.
 class ExtremesScreen extends ConsumerWidget {
@@ -31,7 +32,7 @@ class ExtremesScreen extends ConsumerWidget {
       ),
       body: ListView(padding: const EdgeInsets.only(bottom: Space.xxxl), children: [
         // 1. Điểm cực
-        AsyncView(points, builder: (list) {
+        AsyncView(points, skeleton: const SkeletonList(count: 4, padding: EdgeInsets.zero), builder: (list) {
           final touched = list.where((p) => p.touched).length;
           return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
@@ -68,10 +69,10 @@ class ExtremesScreen extends ConsumerWidget {
             ),
           ]),
         ),
-        AsyncView(badges, builder: (list) => Column(children: [for (final b in list) _BadgeRow(b)])),
+        AsyncView(badges, skeleton: const SkeletonList(count: 2, padding: EdgeInsets.zero), builder: (list) => Column(children: [for (final b in list) _BadgeRow(b)])),
         // 3. Nơi đã đến
         const SectionHeader('Nơi đã đến'),
-        AsyncView(visited, builder: (groups) {
+        AsyncView(visited, skeleton: const SkeletonList(count: 3, padding: EdgeInsets.zero), builder: (groups) {
           if (groups.isEmpty) {
             return const EmptyState(title: 'Chưa có nơi nào', message: 'Bật ghi hành trình để Stampa tự lưu những nơi bạn ghé.', icon: Icons.place_outlined);
           }

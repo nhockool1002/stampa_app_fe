@@ -4,9 +4,26 @@ import 'package:flutter/services.dart';
 
 import 'models.dart';
 
-/// Hợp đồng dữ liệu của app. Bản hiện tại dùng [MockStampaRepository] (đọc assets/mock/*.json);
-/// khi api-center sẵn sàng sẽ có ApiStampaRepository gọi `https://dev100-api-center.nhutnm.id.vn/api/v1/stampaapp`.
+/// SVG con dấu: [template] = true nếu là template đóng gói (còn §INK§/§ACC§/§DATE§), false = SVG hoàn chỉnh từ R2.
+typedef StampSvg = ({String svg, bool template});
+
+typedef SearchResult = ({
+  List<({String slug, String name, bool visited})> destinations,
+  List<({String id, String name, String type, String province})> places,
+  List<({String id, String name, String username})> users,
+});
+
+/// Hợp đồng dữ liệu của app.
+/// - [ApiStampaRepository] (lib/data/api) gọi api-center thật khi build có `--dart-define-from-file=env/dev.json`.
+/// - [MockStampaRepository] đọc assets/mock/*.json — bản demo / test, không cần mạng.
 abstract class StampaRepository {
+  /// Gọi một API theo mã (VD `LIKE_TRIP`) — dùng cho hàng đợi đồng bộ và thao tác trực tiếp.
+  Future<dynamic> send(String code, [Map<String, Object?>? payload]);
+  Future<List<Place>> places(List<String> ids);
+  Future<StampSvg> stampSvg({required String country, required String slug, required String frame, required String variant});
+  Future<SearchResult> search(String q);
+  Future<Profile> publicProfile(String userId);
+
   Future<Profile> me();
   Future<PassportSummary> passportSummary({required bool world});
   Future<List<Destination>> destinations(String country);
@@ -29,7 +46,6 @@ abstract class StampaRepository {
   Future<List<({String slug, String name, bool visited, int visitors, int seed})>> popularDestinations();
   Future<List<AppNotification>> notifications();
   Future<({String headline, List<ProPlan> plans, List<List<String>> compare})> proPlans();
-  Future<String> stampSvgTemplate(String country, String slug, String frame);
 }
 
 class MockStampaRepository implements StampaRepository {
@@ -132,6 +148,7 @@ class MockStampaRepository implements StampaRepository {
     return Place.fromJson(all.firstWhere((p) => p['place_id'] == id, orElse: () => all.first));
   }
 
+  @override
   Future<List<Place>> places(List<String> ids) async => [for (final id in ids) await place(id)];
 
   @override
@@ -164,6 +181,26 @@ class MockStampaRepository implements StampaRepository {
   }
 
   @override
+  Future<StampSvg> stampSvg({required String country, required String slug, required String frame, required String variant}) async =>
+      (svg: await stampSvgTemplate(country, slug, frame), template: true);
+
+  @override
+  Future<dynamic> send(String code, [Map<String, Object?>? payload]) => Future.delayed(const Duration(milliseconds: 150));
+
+  @override
+  Future<SearchResult> search(String q) async {
+    final k = q.toLowerCase();
+    final ds = await destinations('VN');
+    return (
+      destinations: [for (final d in ds) if (d.name.toLowerCase().contains(k) || d.slug.contains(k)) (slug: d.slug, name: d.name, visited: false)],
+      places: <({String id, String name, String type, String province})>[],
+      users: <({String id, String name, String username})>[],
+    );
+  }
+
+  @override
+  Future<Profile> publicProfile(String userId) => me();
+
   Future<String> stampSvgTemplate(String country, String slug, String frame) async {
     const fs = {'C': 'tron', 'R': 'chu-nhat', 'O': 'oval', 'G': 'bat-giac'};
     final path = slug == '_country' ? 'assets/stamps/countries/$country.svg' : 'assets/stamps/$country/$slug--${fs[frame]}.svg';

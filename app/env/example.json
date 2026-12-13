@@ -1,0 +1,5 @@
+{
+  "STAMPA_API_BASE": "https://dev100-api-center.nhutnm.id.vn/api/v1/stampaapp",
+  "STAMPA_APP_ID": "app_live_stampaapp_xxxxxxxxxxxxxxxx",
+  "STAMPA_APP_SECRET": "<X-App-Secret lấy ở Admin Dashboard — KHÔNG commit>"
+}

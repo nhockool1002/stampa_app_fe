@@ -8,6 +8,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
 
 enum _Filter { all, stamped, unvisited }
@@ -63,7 +64,7 @@ class _StampGridScreenState extends ConsumerState<StampGridScreen> {
         title: Text('Bộ sưu tập ${all.length} tỉnh', style: context.tt.titleMedium),
       ),
       body: loading
-          ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+          ? const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: SkeletonStampGrid(count: 12))
           : CustomScrollView(slivers: [
               SliverToBoxAdapter(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

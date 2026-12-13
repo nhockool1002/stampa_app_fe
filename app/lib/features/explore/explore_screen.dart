@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/trip_card.dart';
 
 /// SCR-11 — Khám phá (Explore Hub).
@@ -21,10 +24,12 @@ class ExploreScreen extends ConsumerStatefulWidget {
 class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   final _search = TextEditingController();
   String _query = '';
+  Timer? _debounce;
   String? _topic;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
@@ -79,7 +84,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       padding: const EdgeInsets.symmetric(horizontal: Space.screen),
       child: TextField(
         controller: _search,
-        onChanged: (v) => setState(() => _query = v),
+        onChanged: (v) {
+          // Gõ liên tục chỉ gọi SEARCH 1 lần sau khi dừng 350 ms.
+          _debounce?.cancel();
+          _debounce = Timer(const Duration(milliseconds: 350), () => mounted ? setState(() => _query = v) : null);
+        },
         textInputAction: TextInputAction.search,
         style: context.tt.bodyLarge,
         decoration: InputDecoration(
@@ -114,7 +123,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       child: SizedBox(
         height: 44,
         child: types.when(
-          loading: () => const SizedBox.shrink(),
+          loading: () => const SkeletonChips(),
           error: (_, _) => const SizedBox.shrink(),
           data: (list) => ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -167,11 +176,21 @@ class _SearchResults extends ConsumerWidget {
     final c = context.sc;
     final q = _fold(query.trim());
     final dests = ref.watch(destinationsProvider('VN')).value ?? const <Destination>[];
-    final places = ref.watch(placesProvider('lam-dong')).value ?? const <Place>[];
     final dHits = [for (final d in dests) if (_fold(d.name).contains(q) || _fold(d.landmarkVi).contains(q)) d];
-    final pHits = [for (final p in places) if (_fold(p.name).contains(q) || _fold(p.typeName).contains(q)) p];
+    // API thật: SEARCH (địa điểm + người dùng) — tỉnh vẫn lọc tại máy từ danh mục đã cache.
+    final api = ref.watch(useApiProvider) && query.trim().length >= 2;
+    final remote = api ? ref.watch(searchProvider(query.trim())) : null;
+    final places = api ? const <Place>[] : (ref.watch(placesProvider('lam-dong')).value ?? const <Place>[]);
+    final pHits = [
+      for (final p in places) if (_fold(p.name).contains(q) || _fold(p.typeName).contains(q)) p,
+    ];
+    final rPlaces = remote?.value?.places ?? const [];
+    final rUsers = remote?.value?.users ?? const [];
 
-    if (dHits.isEmpty && pHits.isEmpty) {
+    if (remote != null && remote.isLoading && dHits.isEmpty) {
+      return const SliverToBoxAdapter(child: SkeletonList(count: 4));
+    }
+    if (dHits.isEmpty && pHits.isEmpty && rPlaces.isEmpty && rUsers.isEmpty) {
       return const SliverToBoxAdapter(
         child: EmptyState(icon: Icons.search_off, title: 'Không tìm thấy kết quả', message: 'Thử tên tỉnh hoặc địa danh khác nhé.'),
       );
@@ -203,6 +222,17 @@ class _SearchResults extends ConsumerWidget {
         for (final p in pHits)
           tile(icon: placeTypeIcon(p.type), title: p.name, subtitle: '${p.typeName} · ${p.provinceName}', onTap: () => context.push('/place/${p.id}')),
       ],
+      if (rPlaces.isNotEmpty) ...[
+        _groupLabel(context, 'Địa điểm (${rPlaces.length})'),
+        for (final p in rPlaces)
+          tile(icon: Icons.place_outlined, title: p.name, subtitle: [p.type, p.province].where((x) => x.isNotEmpty).join(' · '), onTap: () => context.push('/place/${p.id}')),
+      ],
+      if (rUsers.isNotEmpty) ...[
+        _groupLabel(context, 'Lữ khách (${rUsers.length})'),
+        for (final u in rUsers)
+          tile(icon: Icons.person_outline, title: u.name.isEmpty ? '@${u.username}' : u.name, subtitle: u.username.isEmpty ? '' : '@${u.username}', onTap: () => context.push('/user/${u.id}')),
+      ],
+      if (remote != null && remote.isLoading) const SkeletonList(count: 2),
     ]);
   }
 
@@ -253,6 +283,7 @@ class _FeaturedTrips extends ConsumerWidget {
     // Trạng thái thích lấy từ feedProvider (toggleLike) để đồng bộ với tab Hoạt động.
     final feed = {for (final f in ref.watch(feedProvider).value ?? const <FeedItem>[]) f.tripId: f};
     return AsyncView(
+      skeleton: const SkeletonCarousel(),
       ref.watch(featuredTripsProvider),
       builder: (items) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -297,7 +328,7 @@ class _PopularGrid extends ConsumerWidget {
     final popular = ref.watch(popularDestinationsProvider);
     return popular.when(
       loading: () => const SliverToBoxAdapter(
-        child: Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+        child: SkeletonList(count: 4),
       ),
       error: (e, _) => SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(Space.xxl), child: Text('Không tải được dữ liệu: $e'))),
       data: (list) => SliverPadding(
@@ -398,6 +429,7 @@ class _RegionCards extends ConsumerWidget {
     final stamped = {for (final s in ref.watch(myStampsProvider).value ?? const <MyStamp>[]) s.slug};
     return SliverToBoxAdapter(
       child: AsyncView(
+        skeleton: const SkeletonList(count: 3),
         ref.watch(vnRegionsProvider),
         builder: (list) => Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.screen),

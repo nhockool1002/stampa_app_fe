@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 
 /// SCR-18 — Cài đặt & Quyền riêng tư Vị trí.
@@ -135,9 +136,7 @@ class SettingsScreen extends ConsumerWidget {
               icon: Icons.file_download_outlined,
               title: 'Xuất dữ liệu cá nhân',
               subtitle: 'Hành trình (GPX), con dấu và ảnh — gói .zip.',
-              onTap: () => ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text('Đang chuẩn bị tệp xuất. Bạn sẽ nhận liên kết tải qua email trong vài phút.'))),
+              onTap: () => _export(context, ref),
             ),
             const _Divider(),
             _NavRow(icon: Icons.policy_outlined, title: 'Điều khoản & Chính sách bảo mật', onTap: () => _showTerms(context)),
@@ -147,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Xoá tài khoản',
               subtitle: 'Xoá vĩnh viễn hộ chiếu, hành trình và ảnh.',
               destructive: true,
-              onTap: () => _confirmDelete(context),
+              onTap: () => _confirmDelete(context, ref),
             ),
           ]),
 
@@ -168,12 +167,15 @@ class SettingsScreen extends ConsumerWidget {
 
           const SizedBox(height: Space.xxl),
           OutlinedButton.icon(
-            onPressed: () => context.go('/login'),
+            onPressed: () async {
+              await ref.read(authProvider.notifier).logout(); // AUTH_LOGOUT
+              if (context.mounted) context.go('/login');
+            },
             icon: const Icon(Icons.logout, size: 20),
-            label: const Text('Đăng xuất'),
+            label: Text(ref.watch(authProvider).value?.signedIn ?? false ? 'Đăng xuất' : 'Đăng nhập / Tạo hộ chiếu'),
           ),
           const SizedBox(height: Space.lg),
-          Center(child: Text('Stampa 0.1.0 · Your E-Passport Memories', style: context.tt.labelMedium?.copyWith(color: c.textSecondary))),
+          Center(child: Text('Stampa $appVersion · Your E-Passport Memories', style: context.tt.labelMedium?.copyWith(color: c.textSecondary))),
         ],
       ),
     );
@@ -215,11 +217,37 @@ class SettingsScreen extends ConsumerWidget {
         },
       );
 
-  Future<void> _confirmDelete(BuildContext context) async {
+  /// REQUEST_DATA_EXPORT (+ GET_DATA_EXPORT_STATUS nếu đã có yêu cầu đang chạy).
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final m = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    String msg;
+    try {
+      final d = await ref.read(repoProvider).send('REQUEST_DATA_EXPORT', {'format': 'zip_gpx'});
+      final mins = d is Map ? d['estimated_minutes'] ?? 10 : 10;
+      msg = 'Đang chuẩn bị tệp xuất (~$mins phút). Bạn sẽ nhận liên kết tải qua email.';
+    } on ApiException catch (e) {
+      if (e.code == 'STAMPA_EXPORT_IN_PROGRESS' || e.code == 'STAMPA_EXPORT_LIMIT') {
+        final s = await ref.read(repoProvider).send('GET_DATA_EXPORT_STATUS').catchError((_) => null);
+        final st = s is Map ? '${s['status']}' : '';
+        msg = st == 'ready' ? 'Tệp xuất đã sẵn sàng — kiểm tra email để tải về.' : e.message;
+      } else {
+        msg = e.message;
+      }
+    }
+    m.showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  /// DELETE_ACCOUNT — lên lịch xoá sau 30 ngày, đăng nhập lại trong thời gian này sẽ huỷ yêu cầu.
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(context: context, builder: (_) => const _DeleteDialog());
-    if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tài khoản đã được lên lịch xoá (bản demo).')));
-      context.go('/login');
+    if (ok != true || !context.mounted) return;
+    final m = ScaffoldMessenger.of(context);
+    try {
+      final at = ref.read(useApiProvider) ? await ref.read(authProvider.notifier).deleteAccount('XOA') : null;
+      m.showSnackBar(SnackBar(content: Text(at == null ? 'Tài khoản đã được lên lịch xoá.' : 'Tài khoản sẽ bị xoá vào ${dmy(at)}. Đăng nhập lại trước ngày này để huỷ.')));
+      if (context.mounted) context.go('/login');
+    } on ApiException catch (e) {
+      m.showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 }

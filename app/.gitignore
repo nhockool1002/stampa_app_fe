@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Thông tin xác thực API (X-App-Secret) — không commit
+/env/*.json
+!/env/example.json

@@ -6,8 +6,10 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
+import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/stamp_view.dart';
 
@@ -23,13 +25,20 @@ class DestinationScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: c.canvas,
       body: page.when(
-        loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-        error: (_, _) => const SafeArea(
+        loading: () => const SkeletonDetail(),
+        error: (e, _) => e is ApiException && (e.isAuth || e.isNetwork)
+            ? SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            BackButton(),
-            EmptyState(icon: Icons.map_outlined, title: 'Không tìm thấy điểm đến', message: 'Điểm đến này chưa có trong danh mục Stampa.'),
+            const BackButton(),
+            ErrorState(error: e, onRetry: () => ref.invalidate(destinationPageProvider(slug))),
           ]),
-        ),
+        )
+            : const SafeArea(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  BackButton(),
+                  EmptyState(icon: Icons.map_outlined, title: 'Không tìm thấy điểm đến', message: 'Điểm đến này chưa có trong danh mục Stampa.'),
+                ]),
+              ),
         data: (d) => _Body(page: d),
       ),
     );
@@ -263,6 +272,7 @@ class _PlacesSection extends ConsumerWidget {
     final wish = ref.watch(wishlistProvider);
     return SliverToBoxAdapter(
       child: AsyncView(
+        skeleton: const SkeletonList(count: 4),
         places,
         builder: (list) {
           final groups = <String, List<Place>>{};

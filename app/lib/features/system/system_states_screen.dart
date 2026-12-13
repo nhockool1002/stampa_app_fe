@@ -6,6 +6,7 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../passport/stamp_unlock.dart';
 
 /// SCR-20 — Empty, Offline & Error states (màn demo).
@@ -306,6 +307,7 @@ class _ManualCheckinSheet extends ConsumerWidget {
         ),
         Expanded(
           child: AsyncView(
+            skeleton: const SkeletonList(count: 6),
             dests,
             builder: (list) => ListView.separated(
               controller: ctrl,

@@ -7,6 +7,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/stamp_view.dart';
 
@@ -138,16 +139,16 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                       height: 48,
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(backgroundColor: StampaColors.forestStamp, foregroundColor: StampaColors.dark.textPrimary, shape: const StadiumBorder()),
-                        onPressed: () => _mock(context, 'Đã lưu ảnh vào thư viện (giả lập)'),
+                        onPressed: () => _mock(context, 'Đã lưu ảnh vào thư viện (giả lập)', 'save_image'),
                         icon: const Icon(Icons.download_outlined, size: 20),
                         label: const Text('Lưu ảnh'),
                       ),
                     ),
                   ),
                   const SizedBox(width: Space.sm),
-                  _SocialButton(label: 'Instagram', icon: Icons.camera_alt_outlined, onTap: () => _mock(context, 'Mở Instagram ${_ratio == _Ratio.story ? 'Story' : 'Post'} (giả lập)')),
-                  _SocialButton(label: 'Facebook', icon: Icons.facebook, onTap: () => _mock(context, 'Mở Facebook (giả lập)')),
-                  _SocialButton(label: 'TikTok', icon: Icons.music_note_outlined, onTap: () => _mock(context, 'Mở TikTok (giả lập)')),
+                  _SocialButton(label: 'Instagram', icon: Icons.camera_alt_outlined, onTap: () => _mock(context, 'Mở Instagram ${_ratio == _Ratio.story ? 'Story' : 'Post'} (giả lập)', 'instagram')),
+                  _SocialButton(label: 'Facebook', icon: Icons.facebook, onTap: () => _mock(context, 'Mở Facebook (giả lập)', 'facebook')),
+                  _SocialButton(label: 'TikTok', icon: Icons.music_note_outlined, onTap: () => _mock(context, 'Mở TikTok (giả lập)', 'tiktok')),
                 ]),
               ),
               SizedBox(height: MediaQuery.paddingOf(context).bottom),
@@ -158,7 +159,18 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     );
   }
 
-  void _mock(BuildContext context, String msg) {
+  void _mock(BuildContext context, String msg, String channel) {
+    // LOG_SHARE_EVENT — thống kê chia sẻ (gửi nền, lỗi bỏ qua).
+    if (ref.read(useApiProvider) && (ref.read(authProvider).value?.signedIn ?? false)) {
+      ref.read(repoProvider).send('LOG_SHARE_EVENT', {
+        'source': widget.stampSlug != null ? 'stamp_unlock' : (widget.tripId != null ? 'trip' : 'passport'),
+        'format': _ratio == _Ratio.story ? 'story_9_16' : 'post_1_1',
+        'template': switch (_tpl) { _Template.paper => 'paper', _Template.night => 'night_atlas', _Template.photo => 'photo_overlay' },
+        'channel': channel,
+        if (widget.tripId != null) 'trip_id': widget.tripId,
+        if (widget.stampSlug != null) 'destination_slug': widget.stampSlug,
+      }).catchError((_) => null);
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
@@ -232,7 +244,7 @@ class _ShareCard extends ConsumerWidget {
     } else if (tripId != null) {
       title = trip?.title ?? 'Hành trình';
       hero = trip == null
-          ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+          ? const Skeleton(child: SkelBox(radius: Radii.card))
           : LayoutBuilder(builder: (_, box) => MiniRoute(trip.route, color: accent, size: box.biggest));
       stats = trip == null
           ? const []

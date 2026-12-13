@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/theme.dart';
+import 'data/api/api_repository.dart';
 import 'data/providers.dart';
 import 'widgets/common.dart';
 
@@ -20,6 +21,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     super.initState();
     // Đã vào app → lần mở sau splash đi thẳng tới Hộ chiếu, bỏ qua Onboarding.
     ref.read(offlineStoreProvider).kvSet('onboarded', '1');
+    // GET_APP_CONFIG một lần khi mở app (stamp_cdn_base, catalog_version) + đẩy hàng đợi còn tồn.
+    final repo = ref.read(repoProvider);
+    if (repo is ApiStampaRepository) repo.appConfig().ignore();
+    Future.microtask(() => ref.read(syncProvider.notifier).syncNow());
   }
 
   @override

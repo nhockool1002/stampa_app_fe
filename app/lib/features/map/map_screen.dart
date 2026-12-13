@@ -8,6 +8,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../passport/stamp_unlock.dart';
 
@@ -624,7 +625,7 @@ class _DaysSheet extends StatelessWidget {
           ),
         ),
         if (loading)
-          const Padding(padding: EdgeInsets.all(Space.xxl), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+          const SkeletonList(count: 3)
         else if (trips.isEmpty)
           Padding(
             padding: const EdgeInsets.all(Space.screen),

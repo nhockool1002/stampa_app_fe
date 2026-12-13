@@ -6,6 +6,7 @@ import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/skeleton.dart';
 
 /// SCR-13 — Thông tin Tỉnh & Lịch trình Gợi ý.
 class GuideScreen extends ConsumerStatefulWidget {
@@ -35,7 +36,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
         title: Text(name == null ? 'Cẩm nang' : 'Cẩm nang $name'),
       ),
       body: page.isLoading
-          ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+          ? const SkeletonPage(hero: false)
           : !hasContent
               ? const Center(
                   child: SingleChildScrollView(
@@ -45,7 +46,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                     ),
                   ),
                 )
-              : AsyncView(ref.watch(guideProvider(widget.slug)), builder: (g) => _content(context, g)),
+              : AsyncView(ref.watch(guideProvider(widget.slug)), skeleton: const SkeletonPage(hero: false), onRetry: () => ref.invalidate(guideProvider(widget.slug)), builder: (g) => _content(context, g)),
     );
   }
 
