@@ -894,7 +894,7 @@ class _FinishSummaryDialog extends StatelessWidget {
           onPressed: () {
             final router = GoRouter.of(context);
             Navigator.pop(context);
-            router.push('/trip/trp_dalat'); // mock: chuyến vừa ghi chưa có id thật
+            router.push('/trip/${state.tripId ?? 'trp_dalat'}'); // chuyến vừa ghi đã lưu trong SQLite
           },
           child: const Text('Xem chuyến đi'),
         ),

@@ -1,19 +1,48 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import 'local/database.dart';
+import 'local/offline_store.dart';
 import 'models.dart';
 import 'repository.dart';
 
 final repoProvider = Provider<MockStampaRepository>((ref) => MockStampaRepository());
 
+/// Lưu trữ trên máy (SQLite/drift). Web preview dùng bản trong bộ nhớ.
+final offlineStoreProvider = Provider<OfflineStore>((ref) {
+  if (kIsWeb) return MemoryOfflineStore();
+  final db = AppDatabase();
+  ref.onDispose(db.close);
+  return DriftOfflineStore(db);
+});
+
+String newClientId() {
+  final r = Random.secure();
+  String h(int n) => List.generate(n, (_) => r.nextInt(16).toRadixString(16)).join();
+  return '${h(8)}-${h(4)}-4${h(3)}-${(8 + r.nextInt(4)).toRadixString(16)}${h(3)}-${h(12)}';
+}
+
 // ---------- Giao diện ----------
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.dark; // Night Atlas mặc định
-  void set(ThemeMode m) => state = m;
+  ThemeMode build() {
+    ref.read(offlineStoreProvider).kvGet('theme_mode').then((v) {
+      final m = ThemeMode.values.where((e) => e.name == v).firstOrNull;
+      if (m != null && m != state) state = m;
+    });
+    return ThemeMode.dark; // Night Atlas mặc định
+  }
+
+  void set(ThemeMode m) {
+    state = m;
+    ref.read(offlineStoreProvider).kvSet('theme_mode', m.name);
+  }
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
@@ -38,8 +67,43 @@ final extremePointsProvider = FutureProvider.family<List<ExtremePoint>, String>(
 final visitedPlacesProvider = FutureProvider((ref) => ref.watch(repoProvider).visitedPlaces());
 final badgesProvider = FutureProvider((ref) => ref.watch(repoProvider).badges());
 final placeTypesProvider = FutureProvider((ref) => ref.watch(repoProvider).placeTypes());
-final myTripsProvider = FutureProvider((ref) => ref.watch(repoProvider).myTrips());
-final tripProvider = FutureProvider.family<Trip, String>((ref, id) => ref.watch(repoProvider).trip(id));
+final myTripsProvider = FutureProvider<List<Trip>>((ref) async {
+  final local = await ref.watch(offlineStoreProvider).finishedTrips();
+  final server = await ref.watch(repoProvider).myTrips();
+  return [for (final l in local) _tripFromLocal(l.trip, l.points), ...server];
+});
+
+/// Chuyển chuyến ghi trên máy (SQLite) sang model Trip để các màn hình dùng chung.
+Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts) {
+  final route = [for (final p in pts) LatLng(p.lat, p.lng)];
+  final end = t.endedAt ?? t.startedAt;
+  final days = <DateTime, List<TrackPoint>>{};
+  for (final p in pts) {
+    days.putIfAbsent(DateTime(p.t.year, p.t.month, p.t.day), () => []).add(p);
+  }
+  if (days.isEmpty) days[DateTime(t.startedAt.year, t.startedAt.month, t.startedAt.day)] = [];
+  final keys = days.keys.toList()..sort();
+  return Trip(
+    id: t.id,
+    title: t.title,
+    visibility: 'private',
+    startedAt: t.startedAt,
+    endedAt: end,
+    days: keys.length,
+    distanceKm: t.distanceM / 1000,
+    movingSeconds: t.movingSeconds,
+    stamps: const [],
+    likes: 0,
+    comments: 0,
+    route: route,
+    dayDetails: [
+      for (var i = 0; i < keys.length; i++) TripDay(i + 1, keys[i], t.distanceM / 1000 / keys.length, const [], const []),
+    ],
+    photosCount: t.photos,
+    coverSeed: t.id.hashCode % 50,
+  );
+}
+final tripProvider = FutureProvider.family<Trip, String>((ref, id) async => (await ref.watch(myTripsProvider.future)).firstWhere((t) => t.id == id));
 final commentsProvider = FutureProvider.family<List<Comment>, String>((ref, id) => ref.watch(repoProvider).comments(id));
 final destinationPageProvider = FutureProvider.family<DestinationPage, String>((ref, s) => ref.watch(repoProvider).destinationPage(s));
 final guideProvider = FutureProvider.family<Guide, String>((ref, s) => ref.watch(repoProvider).guide(s));
@@ -55,29 +119,58 @@ final proPlansProvider = FutureProvider((ref) => ref.watch(repoProvider).proPlan
 final stampSvgProvider = FutureProvider.family<String, ({String country, String slug, String frame})>(
     (ref, k) => ref.watch(repoProvider).stampSvgTemplate(k.country, k.slug, k.frame));
 
-/// Con dấu của user (cho phép thêm mới khi đóng dấu trong phiên mock).
+/// Con dấu của user = dữ liệu server (mock) + con dấu đóng trên máy (SQLite), khuôn user chọn lưu tại máy.
 class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
-  @override
-  Future<List<MyStamp>> build() => ref.watch(repoProvider).myStamps('VN');
+  OfflineStore get _store => ref.read(offlineStoreProvider);
 
-  /// CLAIM_STAMP (mock): trả microcopy cho modal.
-  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name) async {
-    final list = [...(state.value ?? <MyStamp>[])];
+  @override
+  Future<List<MyStamp>> build() async {
+    final server = await ref.watch(repoProvider).myStamps('VN');
+    final local = await _store.claims('VN');
+    final frames = <String, String>{for (final c in local) c.slug: c.frame};
+    for (final s in server) {
+      final f = await _store.kvGet('frame:VN:${s.slug}');
+      if (f != null) frames[s.slug] = f;
+    }
+    return [
+      for (final s in server) MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frames[s.slug] ?? s.frame, tripsCount: s.tripsCount),
+      for (final c in local)
+        if (!server.any((s) => s.slug == c.slug)) MyStamp(slug: c.slug, stampedAt: c.stampedAt, method: c.method, frame: c.frame, tripsCount: c.tripId == null ? 0 : 1),
+    ];
+  }
+
+  /// CLAIM_STAMP: ghi vào SQLite trước (chạy cả khi offline) rồi xếp hàng đồng bộ.
+  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, String method = 'manual_checkin'}) async {
+    final list = [...(state.value ?? await future)];
     final total = (await ref.read(destinationsProvider('VN').future)).length;
     if (list.any((s) => s.slug == slug)) {
       return (already: true, microcopy: '$name đã có trong hộ chiếu của bạn.', remaining: total - list.length);
     }
-    list.add(MyStamp(slug: slug, stampedAt: DateTime.now(), method: 'gps_auto', frame: 'C', tripsCount: 1));
+    final now = DateTime.now();
+    final id = newClientId();
+    final tripId = ref.read(trackingProvider).tripId;
+    await _store.saveClaim(StampClaim(clientClaimId: id, country: 'VN', slug: slug, stampedAt: now, method: method, lat: lat, lng: lng, frame: 'C', tripId: tripId));
+    await _store.enqueue('CLAIM_STAMP', {
+      'client_claim_id': id, 'destination_slug': slug, 'country': 'VN', 'stamped_at': now.toIso8601String(),
+      'lat': lat, 'lng': lng, 'accuracy_m': 20, 'method': method, 'trip_id': tripId,
+    });
+    ref.invalidate(syncProvider);
+    list.add(MyStamp(slug: slug, stampedAt: now, method: method, frame: 'C', tripsCount: tripId == null ? 0 : 1));
     state = AsyncData(list);
     final remaining = total - list.length;
     return (already: false, microcopy: 'Đã đóng dấu $name. Còn $remaining tỉnh nữa!', remaining: remaining);
   }
 
-  void setFrame(String slug, String frame) {
+  /// UPDATE_STAMP_STYLE
+  Future<void> setFrame(String slug, String frame) async {
     state = AsyncData([
       for (final s in state.value ?? <MyStamp>[])
         s.slug == slug ? MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frame, tripsCount: s.tripsCount) : s
     ]);
+    await _store.setFrame('VN', slug, frame);
+    await _store.kvSet('frame:VN:$slug', frame);
+    await _store.enqueue('UPDATE_STAMP_STYLE', {'destination_slug': slug, 'country': 'VN', 'frame': frame});
+    ref.invalidate(syncProvider);
   }
 }
 
@@ -95,9 +188,29 @@ final feedProvider = AsyncNotifierProvider<FeedNotifier, List<FeedItem>>(FeedNot
 
 /// Danh sách Muốn đến (TOGGLE_WISHLIST mock).
 class WishlistNotifier extends Notifier<Set<String>> {
+  static const _seed = {'plc_tuyenlam', 'plc_tadung'}; // dữ liệu server (mock) cho lần chạy đầu
+
   @override
-  Set<String> build() => {'plc_tuyenlam', 'plc_tadung'};
-  void toggle(String id) => state = state.contains(id) ? ({...state}..remove(id)) : {...state, id};
+  Set<String> build() {
+    final store = ref.read(offlineStoreProvider);
+    store.wishlist().then((saved) async {
+      if (saved == null) {
+        await store.seedWishlist(_seed);
+      } else {
+        state = saved;
+      }
+    });
+    return _seed;
+  }
+
+  Future<void> toggle(String id) async {
+    final on = !state.contains(id);
+    state = on ? {...state, id} : ({...state}..remove(id));
+    final store = ref.read(offlineStoreProvider);
+    await store.setWishlisted(id, on);
+    await store.enqueue('TOGGLE_WISHLIST', {'target_type': 'place', 'target_id': id, 'wishlisted': on});
+    ref.invalidate(syncProvider);
+  }
 }
 
 final wishlistProvider = NotifierProvider<WishlistNotifier, Set<String>>(WishlistNotifier.new);
@@ -122,8 +235,28 @@ class SettingsState {
 
 class SettingsNotifier extends Notifier<SettingsState> {
   @override
-  SettingsState build() => const SettingsState();
-  void update(SettingsState Function(SettingsState) f) => state = f(state);
+  SettingsState build() {
+    ref.read(offlineStoreProvider).kvGet('settings').then((v) {
+      if (v == null) return;
+      final j = jsonDecode(v) as Map<String, dynamic>;
+      state = SettingsState(
+          homeZone: j['homeZone'], homeRadius: j['homeRadius'], publishDelay: j['publishDelay'], stripExif: j['stripExif'],
+          sound: j['sound'], haptic: j['haptic'], reduceMotion: j['reduceMotion'], language: j['language']);
+    });
+    return const SettingsState();
+  }
+
+  /// UPDATE_SETTINGS: lưu máy + xếp hàng đồng bộ.
+  void update(SettingsState Function(SettingsState) f) {
+    state = f(state);
+    final j = {
+      'homeZone': state.homeZone, 'homeRadius': state.homeRadius, 'publishDelay': state.publishDelay, 'stripExif': state.stripExif,
+      'sound': state.sound, 'haptic': state.haptic, 'reduceMotion': state.reduceMotion, 'language': state.language,
+    };
+    final store = ref.read(offlineStoreProvider);
+    store.kvSet('settings', jsonEncode(j));
+    store.enqueue('UPDATE_SETTINGS', j).then((_) => ref.invalidate(syncProvider));
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(SettingsNotifier.new);
@@ -137,40 +270,76 @@ class OfflineNotifier extends Notifier<bool> {
 
 final offlineProvider = NotifierProvider<OfflineNotifier, bool>(OfflineNotifier.new);
 
-// ---------- Ghi hành trình GPS (SCR-08) — mô phỏng ----------
+// ---------- Ghi hành trình GPS (SCR-08) — mô phỏng GPS, lưu thật vào SQLite ----------
 enum TrackingStatus { idle, recording, paused }
 
 class TrackingState {
-  const TrackingState({this.status = TrackingStatus.idle, this.distanceM = 0, this.elapsed = Duration.zero, this.altitudeM = 1480, this.points = const [], this.photos = 0});
+  const TrackingState({this.status = TrackingStatus.idle, this.tripId, this.distanceM = 0, this.elapsed = Duration.zero, this.altitudeM = 1480, this.points = const [], this.photos = 0, this.restored = false});
   final TrackingStatus status;
+  final String? tripId; // client_trip_id trong SQLite
   final double distanceM;
   final Duration elapsed;
   final double altitudeM;
   final List<LatLng> points;
   final int photos;
+  final bool restored; // khôi phục từ SQLite sau khi app bị tắt giữa chừng
   double get avgKmh => elapsed.inSeconds == 0 ? 0 : distanceM / elapsed.inSeconds * 3.6;
   TrackingState copyWith({TrackingStatus? status, double? distanceM, Duration? elapsed, double? altitudeM, List<LatLng>? points, int? photos}) => TrackingState(
       status: status ?? this.status,
+      tripId: tripId,
       distanceM: distanceM ?? this.distanceM,
       elapsed: elapsed ?? this.elapsed,
       altitudeM: altitudeM ?? this.altitudeM,
       points: points ?? this.points,
-      photos: photos ?? this.photos);
+      photos: photos ?? this.photos,
+      restored: restored);
 }
 
 class TrackingNotifier extends Notifier<TrackingState> {
   Timer? _timer;
   final _rnd = Random(3);
+  final _buffer = <({DateTime t, double lat, double lng, double? alt})>[];
+  int _seq = -1;
+  static const _batch = 10; // gom 10 điểm / lô SYNC_TRIP_POINTS
+
+  OfflineStore get _store => ref.read(offlineStoreProvider);
 
   @override
   TrackingState build() {
     ref.onDispose(() => _timer?.cancel());
+    _restore();
     return const TrackingState();
   }
 
-  /// START_TRIP + SYNC_TRIP_POINTS (mock): mỗi giây giả lập ~16 giây di chuyển xe máy.
-  void start() {
-    state = const TrackingState(status: TrackingStatus.recording, points: [LatLng(11.9404, 108.4583)]);
+  /// Nếu app bị tắt khi đang ghi: lấy lại chuyến từ SQLite, để ở trạng thái Tạm dừng.
+  Future<void> _restore() async {
+    final a = await _store.activeTrip();
+    if (a == null) return;
+    _seq = a.trip.lastSeq;
+    state = TrackingState(
+      status: TrackingStatus.paused,
+      tripId: a.trip.id,
+      distanceM: a.trip.distanceM,
+      elapsed: Duration(seconds: a.trip.movingSeconds),
+      altitudeM: a.trip.altitudeM == 0 ? 1480 : a.trip.altitudeM,
+      points: [for (final p in a.points) LatLng(p.lat, p.lng)],
+      photos: a.trip.photos,
+      restored: true,
+    );
+  }
+
+  /// START_TRIP
+  Future<void> start() async {
+    final id = newClientId();
+    final now = DateTime.now();
+    _seq = -1;
+    _buffer.clear();
+    const first = LatLng(11.9404, 108.4583);
+    state = TrackingState(status: TrackingStatus.recording, tripId: id, points: const [first]);
+    await _store.startTrip(id: id, title: 'Hành trình ${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}', startedAt: now);
+    _buffer.add((t: now, lat: first.lat, lng: first.lng, alt: state.altitudeM));
+    await _store.enqueue('START_TRIP', {'client_trip_id': id, 'started_at': now.toIso8601String(), 'transport': 'motorbike'});
+    ref.invalidate(syncProvider);
     _tick();
   }
 
@@ -186,20 +355,99 @@ class TrackingNotifier extends Notifier<TrackingState> {
         altitudeM: (state.altitudeM + (_rnd.nextDouble() - .45) * 12).clamp(1300, 2167),
         points: [...state.points, next],
       );
+      _buffer.add((t: DateTime.now(), lat: next.lat, lng: next.lng, alt: state.altitudeM));
+      if (_buffer.length >= _batch) _flush();
     });
   }
 
-  void pause() => state = state.copyWith(status: TrackingStatus.paused);
-  void resume() => state = state.copyWith(status: TrackingStatus.recording);
+  /// Ghi lô điểm vào SQLite + xếp hàng SYNC_TRIP_POINTS.
+  Future<void> _flush() async {
+    final id = state.tripId;
+    if (id == null || _buffer.isEmpty) return;
+    final pts = [..._buffer];
+    _buffer.clear();
+    final seq = ++_seq;
+    await _store.appendPoints(id, seq, pts);
+    await _store.updateTrip(id, distanceM: state.distanceM, movingSeconds: state.elapsed.inSeconds, altitudeM: state.altitudeM, photos: state.photos, lastSeq: seq);
+    await _store.enqueue('SYNC_TRIP_POINTS', {
+      'trip_id': id,
+      'seq': seq,
+      'points': [for (final p in pts) {'t': p.t.millisecondsSinceEpoch, 'lat': p.lat, 'lng': p.lng, 'alt_m': p.alt, 'acc_m': 12}],
+    });
+    ref.invalidate(syncProvider);
+  }
+
+  Future<void> pause() async {
+    state = state.copyWith(status: TrackingStatus.paused);
+    await _flush();
+    if (state.tripId != null) await _store.updateTrip(state.tripId!, status: 'paused');
+  }
+
+  Future<void> resume() async {
+    state = state.copyWith(status: TrackingStatus.recording);
+    if (state.tripId != null) await _store.updateTrip(state.tripId!, status: 'recording');
+    if (_timer == null || !_timer!.isActive) _tick();
+  }
+
   void addPhoto() => state = state.copyWith(photos: state.photos + 1);
 
-  /// FINISH_TRIP (mock)
+  /// FINISH_TRIP — chốt chuyến trong SQLite, chuyến xuất hiện ngay trong danh sách hành trình.
   TrackingState finish() {
     _timer?.cancel();
     final s = state;
     state = const TrackingState();
+    () async {
+      final id = s.tripId;
+      if (id == null) return;
+      if (_buffer.isNotEmpty) {
+        final pts = [..._buffer];
+        _buffer.clear();
+        await _store.appendPoints(id, ++_seq, pts);
+      }
+      final end = DateTime.now();
+      await _store.updateTrip(id,
+          status: 'finished', endedAt: end, distanceM: s.distanceM, movingSeconds: s.elapsed.inSeconds, altitudeM: s.altitudeM, photos: s.photos, lastSeq: _seq);
+      await _store.enqueue('FINISH_TRIP', {'trip_id': id, 'ended_at': end.toIso8601String(), 'last_seq': _seq, 'timezone': 'Asia/Ho_Chi_Minh'});
+      ref.invalidate(myTripsProvider);
+      ref.invalidate(syncProvider);
+    }();
     return s;
   }
 }
 
 final trackingProvider = NotifierProvider<TrackingNotifier, TrackingState>(TrackingNotifier.new);
+
+// ---------- Đồng bộ (hàng đợi SyncQueue → api-center) ----------
+class SyncStatus {
+  const SyncStatus({this.pending = 0, this.syncing = false, this.lastSyncAt});
+  final int pending;
+  final bool syncing;
+  final DateTime? lastSyncAt;
+}
+
+/// Đẩy hàng đợi lên server khi có mạng. Bản hiện tại chưa có API thật nên "gửi" giả lập 150 ms / yêu cầu.
+class SyncNotifier extends AsyncNotifier<SyncStatus> {
+  static DateTime? _last;
+  Timer? _auto;
+
+  @override
+  Future<SyncStatus> build() async {
+    ref.onDispose(() => _auto?.cancel());
+    final n = await ref.read(offlineStoreProvider).pendingCount();
+    return SyncStatus(pending: n, lastSyncAt: _last);
+  }
+
+  Future<void> syncNow() async {
+    if (ref.read(offlineProvider)) return; // offline: giữ nguyên hàng đợi
+    final store = ref.read(offlineStoreProvider);
+    state = AsyncData(SyncStatus(pending: state.value?.pending ?? 0, syncing: true, lastSyncAt: _last));
+    for (final q in await store.pending(limit: 200)) {
+      await Future<void>.delayed(const Duration(milliseconds: 150)); // TODO: ApiStampaRepository.send(q.endpoint, q.payload)
+      await store.markSynced(q.id);
+    }
+    _last = DateTime.now();
+    state = AsyncData(SyncStatus(pending: await store.pendingCount(), lastSyncAt: _last));
+  }
+}
+
+final syncProvider = AsyncNotifierProvider<SyncNotifier, SyncStatus>(SyncNotifier.new);

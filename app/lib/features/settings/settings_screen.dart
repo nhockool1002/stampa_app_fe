@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/providers.dart';
@@ -149,6 +150,10 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => _confirmDelete(context),
             ),
           ]),
+
+          // ---------- Đồng bộ dữ liệu (offline-first)
+          const _GroupTitle('Dữ liệu trên máy'),
+          const _SyncCard(),
 
           // ---------- Demo
           const _GroupTitle('Dành cho nhà phát triển'),
@@ -582,6 +587,43 @@ class _DeleteDialogState extends State<_DeleteDialog> {
           child: const Text('Xoá vĩnh viễn'),
         ),
       ],
+    );
+  }
+}
+
+
+/// Trạng thái hàng đợi đồng bộ: dữ liệu ghi trên máy (SQLite) chờ đẩy lên server.
+class _SyncCard extends ConsumerWidget {
+  const _SyncCard();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.sc;
+    final sync = ref.watch(syncProvider).value ?? const SyncStatus();
+    final offline = ref.watch(offlineProvider);
+    final sub = sync.syncing
+        ? 'Đang đồng bộ…'
+        : sync.pending == 0
+            ? 'Mọi thay đổi đã được đồng bộ${sync.lastSyncAt == null ? '' : ' · ${ago(sync.lastSyncAt!)}'}.'
+            : '${sync.pending} thay đổi đang chờ${offline ? ' — sẽ gửi khi có sóng' : ''}.';
+    return Container(
+      padding: const EdgeInsets.all(Space.lg),
+      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(Radii.tile), border: Border.all(color: c.borderSubtle)),
+      child: Row(children: [
+        Icon(sync.pending == 0 ? Icons.cloud_done_outlined : Icons.cloud_upload_outlined, color: sync.pending == 0 ? c.brandAccent : c.textSecondary),
+        const SizedBox(width: Space.md),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Lưu trên máy & đồng bộ', style: context.tt.titleMedium),
+            const SizedBox(height: 2),
+            Text(sub, style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
+            Text('Hành trình, con dấu, Muốn đến và cài đặt được lưu offline trước.', style: context.tt.labelSmall?.copyWith(color: c.textSecondary, fontWeight: FontWeight.w400)),
+          ]),
+        ),
+        TextButton(
+          onPressed: sync.syncing || sync.pending == 0 || offline ? null : () => ref.read(syncProvider.notifier).syncNow(),
+          child: const Text('Đồng bộ'),
+        ),
+      ]),
     );
   }
 }

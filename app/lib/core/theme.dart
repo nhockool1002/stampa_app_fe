@@ -1,26 +1,28 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'tokens.dart';
 
 /// Thang chữ §2.3: Display 40/48, H1 28/36, H2 22/30, Body 16/24, Caption 13/18 — Be Vietnam Pro.
 class AppTheme {
+  /// Be Vietnam Pro nhúng trong app (assets/fonts, SIL OFL) — chạy offline, không tải font qua mạng.
+  static const font = 'Be Vietnam Pro';
+
   static ThemeData dark() => _build(StampaColors.dark, Brightness.dark);
   static ThemeData light() => _build(StampaColors.light, Brightness.light);
 
   static ThemeData _build(StampaColors c, Brightness b) {
     final base = ThemeData(brightness: b, useMaterial3: true);
     const tab = [FontFeature.tabularFigures()];
-    final text = GoogleFonts.beVietnamProTextTheme(base.textTheme).copyWith(
-      displayLarge: GoogleFonts.beVietnamPro(fontSize: 40, height: 48 / 40, fontWeight: FontWeight.w700, fontFeatures: tab),
-      displayMedium: GoogleFonts.beVietnamPro(fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w700, fontFeatures: tab),
-      headlineLarge: GoogleFonts.beVietnamPro(fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w600),
-      headlineMedium: GoogleFonts.beVietnamPro(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w600),
-      titleMedium: GoogleFonts.beVietnamPro(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w600),
-      bodyLarge: GoogleFonts.beVietnamPro(fontSize: 16, height: 24 / 16),
-      bodyMedium: GoogleFonts.beVietnamPro(fontSize: 15, height: 22 / 15),
-      labelMedium: GoogleFonts.beVietnamPro(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500),
-      labelSmall: GoogleFonts.beVietnamPro(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w600),
+    final text = base.textTheme.apply(fontFamily: AppTheme.font).copyWith(
+      displayLarge: _f(fontSize: 40, height: 48 / 40, fontWeight: FontWeight.w700, fontFeatures: tab),
+      displayMedium: _f(fontSize: 32, height: 40 / 32, fontWeight: FontWeight.w700, fontFeatures: tab),
+      headlineLarge: _f(fontSize: 28, height: 36 / 28, fontWeight: FontWeight.w600),
+      headlineMedium: _f(fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w600),
+      titleMedium: _f(fontSize: 16, height: 24 / 16, fontWeight: FontWeight.w600),
+      bodyLarge: _f(fontSize: 16, height: 24 / 16),
+      bodyMedium: _f(fontSize: 15, height: 22 / 15),
+      labelMedium: _f(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500),
+      labelSmall: _f(fontSize: 11, height: 14 / 11, fontWeight: FontWeight.w600),
     ).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
 
     return base.copyWith(
@@ -64,7 +66,7 @@ class AppTheme {
           foregroundColor: const Color(0xFFF2F2EE),
           minimumSize: const Size(48, 48),
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: _f(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -74,7 +76,7 @@ class AppTheme {
           minimumSize: const Size(48, 48),
           side: BorderSide(color: c.borderSubtle),
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.beVietnamPro(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: _f(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -89,7 +91,7 @@ class AppTheme {
         height: 64,
         backgroundColor: c.canvas.withValues(alpha: b == Brightness.dark ? .9 : .92),
         indicatorColor: Colors.transparent,
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => GoogleFonts.beVietnamPro(
+        labelTextStyle: WidgetStateProperty.resolveWith((s) => _f(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: s.contains(WidgetState.selected) ? c.brandAccent : c.textSecondary,
@@ -104,6 +106,9 @@ class AppTheme {
     );
   }
 }
+
+TextStyle _f({double? fontSize, double? height, FontWeight? fontWeight, List<FontFeature>? fontFeatures, Color? color}) =>
+    TextStyle(fontFamily: AppTheme.font, fontSize: fontSize, height: height, fontWeight: fontWeight, fontFeatures: fontFeatures, color: color);
 
 extension StampaThemeX on BuildContext {
   StampaColors get sc => Theme.of(this).extension<StampaColors>()!;

@@ -7,6 +7,7 @@ lib/
   main.dart, router.dart, shell.dart     # app, bản đồ điều hướng (docs/screens §1), Bottom Tab Bar §4.1
   core/      tokens.dart (semantic color tokens Night Atlas / Giấy Hộ chiếu, màu vùng, mực con dấu), theme.dart, format.dart
   data/      models.dart (khớp API order), repository.dart (Mock ↔ API), providers.dart (Riverpod)
+  data/local database.dart (drift/SQLite: LocalTrips, TrackPoints, StampClaims, WishlistItems, SyncQueue, KvCache), offline_store.dart
   widgets/   StampView, RouteMap (bản đồ giả thay Mapbox), VnDotMap, TripCard, StatTile, PillSegment, TopicChip, PhotoBox…
   features/  onboarding · passport · map · explore · activity · settings · share · pro · system
 assets/
@@ -41,6 +42,15 @@ assets/
 ## Phần đang giả lập (mock)
 
 - **Bản đồ:** `RouteMap` tự vẽ. Bước tiếp: thêm `mapbox_maps_flutter` + access token, 2 style `stampa-dark-atlas` / `stampa-light-paper` (đủ Hoàng Sa, Trường Sa).
-- **GPS nền:** `trackingProvider` sinh điểm giả mỗi giây. Bước tiếp: module native (iOS Core Location / Android Fused Location + foreground service), lưu SQLite (drift) offline-first.
+- **GPS nền:** `trackingProvider` sinh điểm giả mỗi giây nhưng **lưu thật vào SQLite** (lô 10 điểm, khôi phục chuyến khi app bị tắt giữa chừng). Bước tiếp: module native (iOS Core Location / Android Fused Location + foreground service).
+- **Đồng bộ:** mọi thay đổi (START_TRIP, SYNC_TRIP_POINTS, FINISH_TRIP, CLAIM_STAMP, UPDATE_STAMP_STYLE, TOGGLE_WISHLIST, UPDATE_SETTINGS) vào bảng `SyncQueue` theo đúng thứ tự; `SyncNotifier` gửi khi có mạng (hiện giả lập, chờ `ApiStampaRepository`). Trạng thái hiển thị ở Cài đặt › Dữ liệu trên máy.
+- **Web preview:** dùng `MemoryOfflineStore` (drift trên web cần thêm sqlite3.wasm).
 - **Đăng nhập, mua Pro, chia sẻ, xuất video:** giao diện đầy đủ, hành động hiện SnackBar.
 - **Ảnh:** `PhotoBox` vẽ ảnh giả theo seed (không tải ảnh mạng).
+
+## Tài nguyên thương hiệu
+
+- Font **Be Vietnam Pro** nhúng tại `assets/fonts/` (giấy phép `OFL.txt`) — không tải font qua mạng.
+- Icon & splash native sinh từ `assets/branding/*.png`: `dart run flutter_launcher_icons` và `dart run flutter_native_splash:create`.
+- Splash hoạt cảnh: `lib/features/splash/splash_screen.dart` (con dấu ấn xuống + mực loang, chữ ánh kim có vệt sáng; giảm chuyển động → chỉ fade).
+- Sinh lại mã drift sau khi sửa bảng: `dart run build_runner build --delete-conflicting-outputs`.

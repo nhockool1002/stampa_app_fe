@@ -14,14 +14,19 @@ dependencies:
   flutter_riverpod: ^3.0.0
   go_router: ^18.2.0
   flutter_svg: ^2.2.0
-  google_fonts: ^9.0.0
   intl: any
   material_ui: ^1.13.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.2.16
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true
@@ -30,3 +35,45 @@ flutter:
     - assets/stamps/
     - assets/stamps/countries/
     - assets/stamps/VN/
+  fonts:
+    - family: Be Vietnam Pro
+      fonts:
+        - asset: assets/fonts/BeVietnamPro-Regular.ttf
+        - asset: assets/fonts/BeVietnamPro-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/BeVietnamPro-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BeVietnamPro-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/BeVietnamPro-ExtraBold.ttf
+          weight: 800
+
+# Icon app — sinh lại: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/branding/icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#1F4D36"
+  adaptive_icon_foreground: assets/branding/icon-foreground.png
+  adaptive_icon_monochrome: assets/branding/icon-monochrome.png
+  web:
+    generate: true
+    image_path: assets/branding/icon.png
+    background_color: "#121412"
+    theme_color: "#1F4D36"
+
+# Màn khởi động — sinh lại: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F4EFE4"
+  image: assets/branding/splash-light.png
+  color_dark: "#121412"
+  image_dark: assets/branding/splash-dark.png
+  android_12:
+    color: "#F4EFE4"
+    image: assets/branding/splash-light.png
+    icon_background_color: "#F4EFE4"
+    color_dark: "#121412"
+    image_dark: assets/branding/splash-dark.png
+    icon_background_color_dark: "#121412"
+  web: true

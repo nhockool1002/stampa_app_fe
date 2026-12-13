@@ -40,7 +40,7 @@ kể lại chuyến đi trên bản đồ và sưu tầm con dấu từ khắp t
     <td align="center"><img src="docs/assets/screenshots/explore-dark.jpg" width="200" alt="Khám phá"><br><sub><b>Khám phá</b> · hành trình nổi bật</sub></td>
     <td align="center"><img src="docs/assets/screenshots/passport-light.jpg" width="200" alt="Hộ chiếu – Giấy sáng"><br><sub><b>Giấy Hộ chiếu</b> · chế độ sáng</sub></td>
     <td align="center"><img src="docs/assets/screenshots/destination-light.jpg" width="200" alt="Trang tỉnh Lâm Đồng"><br><sub><b>Trang tỉnh</b> · Lâm Đồng</sub></td>
-    <td align="center"><img src="docs/assets/brand/app-icon.svg" width="120" alt="App icon"><br><sub><b>App icon</b> · Forest Stamp</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/splash-dark.png" width="200" alt="Splash"><br><sub><b>Splash</b> · chữ ánh kim</sub></td>
   </tr>
 </table>
 
@@ -75,6 +75,8 @@ Font **Be Vietnam Pro** · ink-red chỉ dùng tối đa 1 chỗ mỗi màn hìn
 | Lớp | Lựa chọn |
 | --- | --- |
 | Framework | **Flutter 3.50** · Dart 3.10 · `material_ui` — 1 mã nguồn cho iOS & Android |
+| Lưu offline | **drift 2.36** (SQLite) — chuyến đi, điểm GPS, con dấu, Muốn đến, cài đặt + hàng đợi đồng bộ |
+| Font & icon | Be Vietnam Pro nhúng sẵn (SIL OFL) · icon & splash sinh từ logo con dấu |
 | State | **Riverpod 3** — `Notifier`, `AsyncNotifier`, `FutureProvider.family` |
 | Điều hướng | **go_router 18** — `StatefulShellRoute` 4 tab + route push / modal |
 | Con dấu | `flutter_svg` — SVG từ bộ dấu Stampa, đổi màu mực theo vùng lúc chạy |
@@ -113,6 +115,7 @@ stamppaapp/
 - [x] Bộ nhận diện thương hiệu & bộ con dấu toàn thế giới
 - [x] Đặc tả 20 màn hình & 67 API order
 - [x] Mockup Flutter đủ 20 màn hình trên dữ liệu giả — **v0.1.0**
+- [x] Font nhúng, icon app, splash hoạt cảnh, lưu offline SQLite + hàng đợi đồng bộ
 - [ ] Mapbox (`stampa-dark-atlas` / `stampa-light-paper`) & GPS nền native
 - [ ] Nối API `dev1002-api-center`, đăng nhập Apple / Google / Email
 - [ ] Ký ứng dụng, TestFlight & Google Play nội bộ

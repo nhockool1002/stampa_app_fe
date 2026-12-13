@@ -17,13 +17,15 @@ import 'features/passport/passport_screen.dart';
 import 'features/passport/stamp_grid_screen.dart';
 import 'features/pro/paywall_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'features/system/system_states_screen.dart';
 import 'shell.dart';
 
 /// Bản đồ điều hướng — docs/screens §1. 4 tab (StatefulShellRoute) + màn hình push + modal.
 final router = GoRouter(
-  initialLocation: '/onboarding',
+  initialLocation: '/splash',
   routes: [
+    GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()), // SCR-01 splash hoạt cảnh
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()), // SCR-01
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()), // SCR-02
     StatefulShellRoute.indexedStack(

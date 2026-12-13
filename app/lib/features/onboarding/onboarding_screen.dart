@@ -21,7 +21,7 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _page = PageController();
   int _index = 0;
-  bool _splash = true;
+  bool _splash = false; // splash hoạt cảnh đã tách ra /splash (features/splash)
   Timer? _splashTimer;
 
   static const _count = 3;
