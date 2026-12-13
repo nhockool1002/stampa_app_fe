@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stampa — Bộ Nhận Diện Thương Hiệu, Con Dấu Quốc Tế &amp; Design Skill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (Stampa Branding Guide)
+       ========================================================================== */
+    :root {
+      --night-atlas: #121412;
+      --surface-dark: #1E211F;
+      --surface-dark-2: #262A27;
+      --paper: #F4EFE4;
+      --paper-card: #FBF8F1;
+      --paper-border: rgba(24, 28, 25, 0.12);
+      --forest-stamp: #1F4D36;
+      --forest-stamp-hover: #276144;
+      --mint-trail: #7CC49A;
+      --ink-red: #D9553F;
+      --text-light: #F2F2EE;
+      --text-light-muted: #9DA39E;
+      --text-dark: #181C19;
+      --text-dark-muted: #5A625C;
+
+      /* Semantic Defaults (Dark / Night Atlas) */
+      --bg: var(--night-atlas);
+      --card: var(--surface-dark);
+      --card-elevated: var(--surface-dark-2);
+      --fg: var(--text-light);
+      --fg-muted: var(--text-light-muted);
+      --border: rgba(242, 242, 238, 0.1);
+      --accent: var(--mint-trail);
+      --nav-bg: rgba(18, 20, 18, 0.86);
+
+      /* Radii & Shadows */
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
+      --shadow-soft: 0 14px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    html[data-theme="light"] {
+      --bg: var(--paper);
+      --card: var(--paper-card);
+      --card-elevated: #EFE8D9;
+      --fg: var(--text-dark);
+      --fg-muted: var(--text-dark-muted);
+      --border: var(--paper-border);
+      --accent: var(--forest-stamp);
+      --nav-bg: rgba(244, 239, 228, 0.9);
+      --shadow-soft: 0 14px 36px rgba(31, 77, 54, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(124, 196, 154, 0.12);
+      color: var(--accent);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       2. NAVIGATION
+       ========================================================================== */
+    header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 18px;
+    }
+
+    @media (min-width: 960px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--fg-muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. BUTTONS & CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--forest-stamp);
+      color: #F2F2EE;
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-stamp-hover);
+    }
+
+    .btn-celebrate {
+      background: var(--ink-red);
+      color: #FFFFFF;
+    }
+
+    .btn-celebrate:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-ghost {
+      background: var(--card);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 12.5px;
+    }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--fg);
+    }
+
+    .segmented button.active {
+      background: var(--forest-stamp);
+      color: #F2F2EE;
+    }
+
+    /* ==========================================================================
+       4. HERO & SECTIONS
+       ========================================================================== */
+    section {
+      padding: 60px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero {
+      padding: 64px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(124, 196, 154, 0.14);
+      border: 1px solid rgba(124, 196, 154, 0.3);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 4.8vw, 46px);
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 14px;
+    }
+
+    .hero p.lead {
+      font-size: 16px;
+      color: var(--fg-muted);
+      max-width: 590px;
+      margin-bottom: 22px;
+    }
+
+    .tagline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .tagline-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 13.5px;
+    }
+
+    .tagline-chip span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      margin-bottom: 2px;
+    }
+
+    .hero-showcase {
+      background: var(--forest-stamp);
+      border-radius: var(--radius-lg);
+      padding: 34px 26px;
+      color: #F2F2EE;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(124, 196, 154, 0.25);
+    }
+
+    .hero-showcase-meta {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(242, 242, 238, 0.22);
+      display: flex;
+      justify-content: space-around;
+      font-size: 12px;
+      color: rgba(242, 242, 238, 0.85);
+    }
+
+    .section-header {
+      margin-bottom: 26px;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(23px, 3vw, 31px);
+      line-height: 1.3;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .section-header p {
+      color: var(--fg-muted);
+      max-width: 760px;
+      font-size: 14.8px;
+    }
+
+    /* ==========================================================================
+       5. LOGO SYSTEM & APP ICONS
+       ========================================================================== */
+    .logo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .logo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-stage {
+      min-height: 184px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background-color 0.25s ease;
+    }
+
+    .logo-stage.bg-dark { background: #121412; }
+    .logo-stage.bg-paper { background: #F4EFE4; }
+    .logo-stage.bg-forest { background: #1F4D36; }
+
+    .logo-card-footer {
+      padding: 15px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .logo-card-footer h3 { font-size: 14px; font-weight: 700; }
+    .logo-card-footer p { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+
+    .app-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .icon-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .ios-icon-box {
+      width: 128px;
+      height: 128px;
+      border-radius: 28px;
+      background: #1F4D36;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.32);
+    }
+
+    .android-mask {
+      width: 128px;
+      height: 128px;
+      background: #1F4D36;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-radius 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .android-mask.shape-circle { border-radius: 50%; }
+    .android-mask.shape-squircle { border-radius: 32px; }
+    .android-mask.shape-teardrop { border-radius: 50% 50% 50% 14px; }
+
+    .safe-zone-ring {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(217, 85, 63, 0.92);
+      pointer-events: none;
+      display: none;
+    }
+
+    .safe-zone-ring.visible { display: block; }
+
+    .themed-icon-box {
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: #D8E6DC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       6. COLORS & TYPOGRAPHY
+       ========================================================================== */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .swatch-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .swatch-top {
+      height: 82px;
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    .wcag-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.4);
+      color: #FFFFFF;
+    }
+
+    .swatch-body { padding: 12px 14px; }
+    .swatch-name { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; }
+    .swatch-hex { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent); }
+    .swatch-role { font-size: 11.8px; color: var(--fg-muted); margin-top: 3px; }
+
+    .pastel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 10px;
+    }
+
+    .pastel-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .pastel-dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      margin: 0 auto 7px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* ==========================================================================
+       7. GLOBAL STAMPS GALLERY & 400MS PLAYGROUND
+       ========================================================================== */
+    .stamps-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .stamps-layout {
+        grid-template-columns: 1.25fr 0.75fr;
+      }
+    }
+
+    .stamps-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .stamp-tile {
+      background: #F4EFE4;
+      border: 2px solid rgba(24, 28, 25, 0.12);
+      border-radius: var(--radius-md);
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      text-align: center;
+    }
+
+    .stamp-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--forest-stamp);
+    }
+
+    .stamp-tile.active-tile {
+      border-color: var(--ink-red);
+      box-shadow: 0 0 0 3px rgba(217, 85, 63, 0.24);
+    }
+
+    .stamp-tile svg {
+      width: 132px;
+      height: 132px;
+      display: block;
+    }
+
+    .stamp-tile .stamp-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #181C19;
+    }
+
+    .stamp-tile .stamp-sub {
+      font-size: 11px;
+      color: #5A625C;
+      margin-top: 2px;
+    }
+
+    .passport-playground {
+      position: sticky;
+      top: 86px;
+      background: #F4EFE4;
+      color: #181C19;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      border: 1px solid rgba(24, 28, 25, 0.14);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      background-image: radial-gradient(rgba(31, 77, 54, 0.08) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .passport-page-badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(31, 77, 54, 0.6);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stamp-drop-zone {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 10px 0 16px;
+    }
+
+    .stamp-drop-zone svg {
+      width: 186px;
+      height: 186px;
+    }
+
+    .ink-ripple {
+      position: absolute;
+      width: 155px;
+      height: 155px;
+      border-radius: 50%;
+      border: 3px solid rgba(217, 85, 63, 0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ink-ripple.animate {
+      animation: inkSpread 420ms ease-out forwards;
+    }
+
+    .active-stamp-svg {
+      position: relative;
+      z-index: 2;
+    }
+
+    .active-stamp-svg.stamping {
+      animation: stampSlam 400ms cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: scale(1.85) rotate(-14deg) translateY(-22px); }
+      55% { opacity: 1; transform: scale(0.92) rotate(-3deg) translateY(3px); }
+      78% { transform: scale(1.04) rotate(-5deg) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) rotate(-4deg) translateY(0); }
+    }
+
+    @keyframes inkSpread {
+      0% { opacity: 0.65; transform: scale(0.7); }
+      100% { opacity: 0; transform: scale(1.55); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .active-stamp-svg.stamping,
+      .ink-ripple.animate { animation: none !important; }
+    }
+
+    /* ==========================================================================
+       8. STAMP DESIGN SKILL & INTERACTIVE BUILDER
+       ========================================================================== */
+    .skill-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 920px) {
+      .skill-layout {
+        grid-template-columns: 1.05fr 0.95fr;
+      }
+    }
+
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .skill-code-box {
+      background: #101210;
+      color: #DCE5DF;
+      border: 1px solid rgba(124, 196, 154, 0.25);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 410px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg-muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      background: var(--card-elevated);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .builder-preview-box {
+      background: #F4EFE4;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(24, 28, 25, 0.14);
+      background-image: radial-gradient(rgba(31, 77, 54, 0.08) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    .builder-preview-box svg {
+      width: 176px;
+      height: 176px;
+    }
+
+    /* ==========================================================================
+       9. TOAST & FOOTER
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F4D36;
+      color: #F2F2EE;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden SVG Filter for Authentic Stamp Ink Texture -->
+  <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="ink-grunge" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand-mini">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#1F4D36" />
+          <circle cx="32" cy="32" r="22" stroke="#7CC49A" stroke-width="2.5" stroke-dasharray="4 3" />
+          <path d="M32 17C25.925 17 21 21.925 21 28C21 36.25 32 47 32 47C32 47 43 36.25 43 28C43 21.925 38.075 17 32 17Z" stroke="#F2F2EE" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="32" cy="28" r="4" fill="#D9553F" />
+        </svg>
+        <span>Stampa</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#logos">Logo</a>
+        <a href="#app-icons">App Icon</a>
+        <a href="#colors">Màu sắc</a>
+        <a href="#stamps">Con dấu Toàn cầu (27)</a>
+        <a href="#stamp-skill">Design Skill &amp; Builder</a>
+      </nav>
+
+      <button type="button" class="btn btn-ghost btn-sm" id="themeToggleBtn">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Giấy sáng</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-badge">Brand System + Global Stamps + Reusable Skill • v2.0</div>
+          <h1>Stampa — Your E-Passport Memories</h1>
+          <p class="lead">
+            Trọn bộ nhận diện thương hiệu, hệ thống <strong>27 con dấu hộ chiếu theo 10 vùng địa lý toàn cầu</strong> (Việt Nam, Đông Nam Á, Đông Á, Nam Á, Tây Á, Trung Á, Bắc Á, Châu Âu, Châu Mỹ, Châu Phi &amp; Đại Dương) có biểu tượng đặc trưng, kèm <strong>Skill chuẩn hoá</strong> để thiết kế con dấu mới cho bất kỳ quốc gia nào.
+          </p>
+          <div class="tagline-row">
+            <div class="tagline-chip">
+              <span>Tiếng Việt</span>
+              <strong>“Đi đâu cũng có dấu.”</strong>
+            </div>
+            <div class="tagline-chip">
+              <span>Quốc tế</span>
+              <strong>“Collect the world.”</strong>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#stamps" class="btn btn-celebrate">Khám phá 27 Con dấu Quốc tế</a>
+            <a href="#stamp-skill" class="btn btn-primary">Lấy Skill Thiết kế Stamp</a>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div style="display:flex; justify-content:center;">
+            <svg width="160" height="160" viewBox="0 0 160 160" fill="none" aria-label="Stampa Primary Seal">
+              <circle cx="80" cy="80" r="70" stroke="#7CC49A" stroke-width="3" stroke-dasharray="6 4" />
+              <circle cx="80" cy="80" r="59" stroke="rgba(242,242,238,0.28)" stroke-width="1.5" />
+              <path d="M80 40C64.536 40 52 52.536 52 68C52 89 80 118 80 118C80 118 108 89 108 68C108 52.536 95.464 40 80 40Z" stroke="#F2F2EE" stroke-width="5" stroke-linejoin="round" />
+              <circle cx="80" cy="68" r="10.5" fill="#D9553F" />
+              <circle cx="80" cy="68" r="4" fill="#F4EFE4" />
+            </svg>
+          </div>
+          <div style="margin-top:10px; font-size:22px; font-weight:800; letter-spacing:-0.02em;">Stampa</div>
+          <div style="font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase; color:#7CC49A; margin-top:2px;">Your E-Passport Memories</div>
+          <div class="hero-showcase-meta">
+            <div><strong>Forest Stamp</strong><br />#1F4D36</div>
+            <div><strong>Mint Trail</strong><br />#7CC49A</div>
+            <div><strong>Ink Red</strong><br />#D9553F</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Logo System -->
+    <section id="logos">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">01 • Hệ thống Logo Vector</div>
+          <h2>Con dấu răng cưa ôm Ghim bản đồ</h2>
+          <p>Chuyển đổi màu nền và 3 hệ màu được phép, sau đó tải trực tiếp từng biến thể SVG.</p>
+        </div>
+
+        <div class="control-bar">
+          <div class="segmented" role="group" aria-label="Chọn nền xem trước">
+            <button type="button" class="active" data-logo-bg="bg-dark">Night Atlas</button>
+            <button type="button" data-logo-bg="bg-paper">Giấy Paper</button>
+            <button type="button" data-logo-bg="bg-forest">Forest Stamp</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Chọn hệ màu logo">
+            <button type="button" class="active" data-logo-color="color">Bản màu chuẩn</button>
+            <button type="button" data-logo-color="mono-light">Đơn sắc sáng</button>
+            <button type="button" data-logo-color="mono-dark">Đơn sắc tối</button>
+          </div>
+        </div>
+
+        <div class="logo-grid" id="logoGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: App Icons -->
+    <section id="app-icons">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">02 • Biểu tượng Ứng dụng</div>
+          <h2>App Icon iOS &amp; Android Adaptive</h2>
+          <p>Biểu tượng con dấu đơn sắc rõ nét trên nền <code>Forest Stamp (#1F4D36)</code>, không chữ.</p>
+        </div>
+
+        <div class="app-icon-grid">
+          <div class="icon-card">
+            <div class="ios-icon-box" id="iosIconPreview"></div>
+            <div>
+              <h3 style="font-size:15px; font-weight:700;">iOS App Icon (1024px)</h3>
+              <p style="font-size:12.5px; color:var(--fg-muted); margin-top:4px;">Tối ưu hiển thị trên cả màn hình chính sáng &amp; tối.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="downloadAppIconBtn">Tải App Icon SVG</button>
+          </div>
+
+          <div class="icon-card">
+            <div class="android-mask shape-circle" id="androidMask">
+              <div id="androidIconPreview"></div>
+              <div class="safe-zone-ring" id="safeZoneRing"></div>
+            </div>
+            <div>
+              <h3 style="font-size:15px; font-weight:700;">Android Adaptive (108dp)</h3>
+              <p style="font-size:12.5px; color:var(--fg-muted); margin-top:4px;">Vùng an toàn 66dp không bị cắt bởi khuôn hình máy.</p>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+              <button type="button" class="btn btn-ghost btn-sm" data-mask="shape-circle">Tròn</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mask="shape-squircle">Squircle</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-mask="shape-teardrop">Giọt nước</button>
+              <button type="button" class="btn btn-primary btn-sm" id="toggleSafeZoneBtn">Vùng 66dp</button>
+            </div>
+          </div>
+
+          <div class="icon-card">
+            <div class="themed-icon-box" id="themedIconPreview"></div>
+            <div>
+              <h3 style="font-size:15px; font-weight:700;">Android 13+ Themed Icon</h3>
+              <p style="font-size:12.5px; color:var(--fg-muted); margin-top:4px;">Bản vector 1 màu tương thích Material You.</p>
+            </div>
+            <span style="font-size:12px; color:var(--accent); font-weight:600;">Vector đơn sắc chuẩn</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Color System -->
+    <section id="colors">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">03 • Hệ thống Màu sắc</div>
+          <h2>Bảng màu Cốt lõi &amp; 8 Màu Vùng / Châu lục</h2>
+          <p>Nhấn vào bất kỳ ô màu nào để sao chép mã Hex. Dùng <code>ink-red (#D9553F)</code> tối đa 1 chỗ mỗi màn hình.</p>
+        </div>
+        <div class="color-grid" id="coreColorGrid"></div>
+        <div class="pastel-grid" id="pastelColorGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Global Destination Stamps (10 Regions, 27 Stamps) -->
+    <section id="stamps">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">04 • Bộ Sưu Tập Con Dấu Toàn Cầu (27 Biến Thể)</div>
+          <h2>Việt Nam, 6 Phân vùng Châu Á &amp; Các Châu lục khác</h2>
+          <p>Mỗi con dấu đều mang <strong>biểu tượng địa danh đặc trưng vẽ nét mảnh</strong>, chữ bản gốc kèm mã quốc gia ISO-2 và hệ màu mực theo vùng. Chọn khu vực và bấm vào từng con dấu để đóng thử với hiệu ứng 400ms &amp; tải SVG.</p>
+        </div>
+
+        <div class="control-bar">
+          <div class="segmented" id="regionTabs" role="group" aria-label="Chọn khu vực địa lý">
+            <button type="button" class="active" data-stamp-region="vn">Việt Nam (4)</button>
+            <button type="button" data-stamp-region="sea">Đông Nam Á (3)</button>
+            <button type="button" data-stamp-region="east-asia">Đông Á (3)</button>
+            <button type="button" data-stamp-region="south-asia">Nam Á (3)</button>
+            <button type="button" data-stamp-region="west-asia">Tây Á (3)</button>
+            <button type="button" data-stamp-region="central-asia">Trung Á (2)</button>
+            <button type="button" data-stamp-region="north-asia">Bắc Á (2)</button>
+            <button type="button" data-stamp-region="europe">Châu Âu (3)</button>
+            <button type="button" data-stamp-region="americas">Châu Mỹ (2)</button>
+            <button type="button" data-stamp-region="africa-oceania">Châu Phi &amp; Đại Dương (2)</button>
+          </div>
+        </div>
+
+        <div class="stamps-layout">
+          <div class="stamps-gallery" id="stampsGallery"></div>
+
+          <div class="passport-playground">
+            <div class="passport-page-badge">
+              <span>STAMPA E-PASSPORT</span>
+              <span id="playgroundRegionBadge">VIỆT NAM</span>
+            </div>
+            <div style="margin-top: 16px; text-align:center;">
+              <div style="font-size: 15px; font-weight: 800; color: #1F4D36;" id="playgroundTitle">Lâm Đồng</div>
+              <div style="font-size: 12.5px; color: #5A625C; margin-top: 3px;" id="playgroundSub">Đã đóng dấu Lâm Đồng. Còn 24 tỉnh nữa!</div>
+              <div style="font-size: 11.5px; font-weight: 700; color: #1F4D36; margin-top: 6px; background: rgba(31,77,54,0.08); display:inline-block; padding: 3px 10px; border-radius: 999px;" id="playgroundLandmark">Biểu tượng: Rừng thông &amp; Đồi Langbiang</div>
+            </div>
+
+            <div class="stamp-drop-zone">
+              <div class="ink-ripple" id="inkRipple"></div>
+              <div id="activeStampContainer" class="active-stamp-svg"></div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px dashed rgba(24,28,25,0.16); padding-top:14px;">
+              <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#4A524C; cursor:pointer;">
+                <input type="checkbox" id="soundToggle" checked />
+                Âm thanh "cộp"
+              </label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" id="downloadStampBtn" type="button" style="background:#EBE4D4; color:#181C19; border-color:rgba(24,28,25,0.18);">Tải SVG</button>
+                <button class="btn btn-celebrate btn-sm" id="stampNowBtn" type="button">Đóng dấu (400ms)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Reusable Stamp Design Skill & Interactive Builder -->
+    <section id="stamp-skill">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">05 • Skill Thiết Kế Con Dấu &amp; Trình Tạo Nhanh</div>
+          <h2>Stampa Stamp Design Skill (Tái sử dụng cho mọi quốc gia)</h2>
+          <p>Sao chép bộ <strong>Skill Prompt / Spec</strong> bên trái để dùng lại với AI hoặc đội Designer bất cứ khi nào cần sản xuất thêm hàng trăm con dấu mới. Hoặc dùng ngay <strong>Trình tạo nhanh</strong> bên phải để xuất file SVG tức thì.</p>
+        </div>
+
+        <div class="skill-layout">
+          <!-- Left: Copyable Skill Spec -->
+          <div class="skill-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <h3 style="font-size:16px; font-weight:800;">SKILL.md — Stampa Passport Stamp Designer</h3>
+                <p style="font-size:12.5px; color:var(--fg-muted);">Dán vào System Prompt / Custom Gem / Cursor Rules để tạo stamp chuẩn 100%.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="copySkillBtn">Sao chép Skill</button>
+            </div>
+            <pre class="skill-code-box" id="skillCodeBox"></pre>
+          </div>
+
+          <!-- Right: Live Stamp Builder -->
+          <div class="skill-card">
+            <div>
+              <h3 style="font-size:16px; font-weight:800;">Trình Tạo Con Dấu Nhanh (Live SVG Builder)</h3>
+              <p style="font-size:12.5px; color:var(--fg-muted);">Tự nhập bất kỳ quốc gia/tỉnh thành nào, chọn biểu tượng đặc trưng và tải SVG.</p>
+            </div>
+
+            <div class="builder-grid">
+              <div class="field-group">
+                <label for="bCity">Tên thành phố / Tỉnh</label>
+                <input id="bCity" type="text" value="REYKJAVIK" maxlength="16" />
+              </div>
+              <div class="field-group">
+                <label for="bNative">Chữ bản gốc / Quốc gia</label>
+                <input id="bNative" type="text" value="ISLAND • IS" maxlength="18" />
+              </div>
+              <div class="field-group">
+                <label for="bDate">Ngày đóng dấu</label>
+                <input id="bDate" type="text" value="13 DEC 2026" maxlength="14" />
+              </div>
+              <div class="field-group">
+                <label for="bFrame">Khuôn dấu hải quan</label>
+                <select id="bFrame">
+                  <option value="circle">Tròn (Thành phố / Thiên nhiên)</option>
+                  <option value="rect">Chữ nhật (Cửa khẩu / Sân bay)</option>
+                  <option value="oval">Oval (Biển đảo / Vịnh)</option>
+                  <option value="octagon">Bát giác (Di sản / Lịch sử)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="bColor">Màu mực Châu lục</label>
+                <select id="bColor">
+                  <option value="#2E5F8A">Châu Âu (Xanh lam #2E5F8A)</option>
+                  <option value="#1F4D36">Việt Nam / ĐNA (Forest #1F4D36)</option>
+                  <option value="#9E3B3B">Đông Á (Đỏ son #9E3B3B)</option>
+                  <option value="#B86B2B">Nam Á (Nghệ đất #B86B2B)</option>
+                  <option value="#A05A3B">Tây Á (Đất nung #A05A3B)</option>
+                  <option value="#286E78">Trung Á (Ngọc lam #286E78)</option>
+                  <option value="#3D5A6C">Bắc Á (Xanh băng #3D5A6C)</option>
+                  <option value="#634B8A">Châu Mỹ (Tím chàm #634B8A)</option>
+                  <option value="#8C6D23">Châu Phi (Vàng sa mạc #8C6D23)</option>
+                  <option value="#1D6F72">Châu Đại Dương (Xanh biển #1D6F72)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="bIcon">Biểu tượng đặc trưng</label>
+                <select id="bIcon">
+                  <option value="mountain">Đỉnh núi &amp; Tuyết</option>
+                  <option value="torii">Cổng đền / Chùa Á Đông</option>
+                  <option value="dome">Mái vòm Hồi giáo / Trung Á</option>
+                  <option value="tower">Tháp biểu tượng</option>
+                  <option value="wave">Sóng biển &amp; Đảo</option>
+                  <option value="pyramid">Kim tự tháp</option>
+                  <option value="yurt">Lều du mục Yurt / Ger</option>
+                  <option value="pine">Rừng thông &amp; Đồi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="builder-preview-box">
+              <div id="builderSvgPreview"></div>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="downloadBuilderSvgBtn">Tải SVG Con dấu này</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>Stampa — Your E-Passport Memories</strong> • Brand Identity, 27 Global Stamps &amp; Reusable Design Skill.
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UTILITIES (Toast, Safe Clipboard, SVG Export)
+    // =========================================================================
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+    }
+
+    function copyText(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg || `Đã sao chép: ${text}`);
+      } catch (e) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen để sao chép.');
+      }
+    }
+
+    function downloadSvgString(svgStr, filename) {
+      const cleanSvg = svgStr.replace(/ filter="url\(#ink-grunge\)"/g, '');
+      const blob = new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã tải xuống ${filename}`);
+    }
+
+    // =========================================================================
+    // 2. THEME TOGGLE
+    // =========================================================================
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = isDark ? 'Night Atlas' : 'Giấy sáng';
+    });
+
+    // =========================================================================
+    // 3. LOGO SYSTEM
+    // =========================================================================
+    let currentLogoBg = 'bg-dark';
+    let currentLogoColor = 'color';
+
+    function getLogoPalette(bg, mode) {
+      if (mode === 'mono-light') return { ring: '#F2F2EE', pin: '#F2F2EE', dot: '#F2F2EE', text: '#F2F2EE', sub: 'rgba(242,242,238,0.75)' };
+      if (mode === 'mono-dark') return { ring: '#181C19', pin: '#181C19', dot: '#181C19', text: '#181C19', sub: 'rgba(24,28,25,0.7)' };
+      if (bg === 'bg-paper') return { ring: '#1F4D36', pin: '#1F4D36', dot: '#D9553F', text: '#1F4D36', sub: '#5A625C' };
+      return { ring: '#7CC49A', pin: '#F2F2EE', dot: '#D9553F', text: '#F2F2EE', sub: '#7CC49A' };
+    }
+
+    function renderLogos() {
+      const p = getLogoPalette(currentLogoBg, currentLogoColor);
+      const variants = [
+        {
+          id: 'horizontal',
+          title: 'Logo Ngang (Horizontal)',
+          desc: 'Header, website & tài liệu trình bày.',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" width="236" height="64" viewBox="0 0 236 64" fill="none">
+            <circle cx="32" cy="32" r="25" stroke="${p.ring}" stroke-width="2.5" stroke-dasharray="5 3.2"/>
+            <path d="M32 16C25.925 16 21 20.925 21 27C21 35.25 32 46 32 46C32 46 43 35.25 43 27C43 20.925 38.075 16 32 16Z" stroke="${p.pin}" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="32" cy="27" r="4.2" fill="${p.dot}"/>
+            <text x="70" y="38" fill="${p.text}" font-family="'Be Vietnam Pro',sans-serif" font-size="30" font-weight="800" letter-spacing="-0.6">Stampa</text>
+            <text x="71" y="53" fill="${p.sub}" font-family="'Be Vietnam Pro',sans-serif" font-size="9" font-weight="600" letter-spacing="1.3">E-PASSPORT MEMORIES</text>
+          </svg>`
+        },
+        {
+          id: 'vertical',
+          title: 'Logo Dọc (Stacked)',
+          desc: 'Splash screen & bìa cuốn hộ chiếu in.',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" width="176" height="140" viewBox="0 0 176 140" fill="none">
+            <circle cx="88" cy="46" r="34" stroke="${p.ring}" stroke-width="3" stroke-dasharray="6 3.5"/>
+            <path d="M88 25C79.716 25 73 31.716 73 40C73 51.25 88 66 88 66C88 66 103 51.25 103 40C103 31.716 96.284 25 88 25Z" stroke="${p.pin}" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="88" cy="40" r="5.2" fill="${p.dot}"/>
+            <text x="88" y="109" text-anchor="middle" fill="${p.text}" font-family="'Be Vietnam Pro',sans-serif" font-size="25" font-weight="800">Stampa</text>
+            <text x="88" y="126" text-anchor="middle" fill="${p.sub}" font-family="'Be Vietnam Pro',sans-serif" font-size="8.8" font-weight="600" letter-spacing="1.2">YOUR E-PASSPORT MEMORIES</text>
+          </svg>`
+        },
+        {
+          id: 'seal',
+          title: 'Con dấu Tròn (Seal Badge)',
+          desc: 'Watermark chia sẻ 9:16, sticker & merch.',
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 150 150" fill="none">
+            <circle cx="75" cy="75" r="64" stroke="${p.ring}" stroke-width="3" stroke-dasharray="6 3.5"/>
+            <circle cx="75" cy="75" r="54" stroke="${p.ring}" stroke-width="1.2" stroke-opacity="0.45"/>
+            <path d="M75 42C66.716 42 60 48.716 60 57C60 68.25 75 83 75 83C75 83 90 68.25 90 57C90 48.716 83.284 42 75 42Z" stroke="${p.pin}" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="75" cy="57" r="5.2" fill="${p.dot}"/>
+            <text x="75" y="106" text-anchor="middle" fill="${p.text}" font-family="'Be Vietnam Pro',sans-serif" font-size="14" font-weight="800" letter-spacing="2.4">STAMPA</text>
+            <text x="75" y="120" text-anchor="middle" fill="${p.sub}" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700">EST • 2026</text>
+          </svg>`
+        }
+      ];
+
+      const grid = document.getElementById('logoGrid');
+      grid.innerHTML = '';
+      variants.forEach(v => {
+        const card = document.createElement('div');
+        card.className = 'logo-card';
+        card.innerHTML = `
+          <div class="logo-stage ${currentLogoBg}">${v.svg}</div>
+          <div class="logo-card-footer">
+            <div><h3>${v.title}</h3><p>${v.desc}</p></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-dl="${v.id}">Tải SVG</button>
+          </div>`;
+        card.querySelector(`[data-dl="${v.id}"]`).addEventListener('click', () => {
+          downloadSvgString(v.svg, `stampa-logo-${v.id}-${currentLogoColor}.svg`);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('[data-logo-bg]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-logo-bg]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLogoBg = btn.dataset.logoBg;
+        renderLogos();
+      });
+    });
+
+    document.querySelectorAll('[data-logo-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-logo-color]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLogoColor = btn.dataset.logoColor;
+        renderLogos();
+      });
+    });
+
+    // =========================================================================
+    // 4. APP ICONS & COLORS
+    // =========================================================================
+    const appFgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="46" stroke="#7CC49A" stroke-width="4" stroke-dasharray="8 4.5"/>
+      <path d="M60 30C48.402 30 39 39.402 39 51C39 66.75 60 88 60 88C60 88 81 66.75 81 51C81 39.402 71.598 30 60 30Z" stroke="#F2F2EE" stroke-width="4.8" stroke-linejoin="round"/>
+      <circle cx="60" cy="51" r="8" fill="#D9553F"/>
+    </svg>`;
+    const appExportSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 120 120" fill="none">
+      <rect width="120" height="120" rx="26" fill="#1F4D36"/>
+      <circle cx="60" cy="60" r="42" stroke="#7CC49A" stroke-width="3.6" stroke-dasharray="7 4"/>
+      <path d="M60 32C49.507 32 41 40.507 41 51C41 65.25 60 85 60 85C60 85 79 65.25 79 51C79 40.507 70.493 32 60 32Z" stroke="#F2F2EE" stroke-width="4.4" stroke-linejoin="round"/>
+      <circle cx="60" cy="51" r="7.5" fill="#D9553F"/>
+    </svg>`;
+    const themedSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="46" stroke="#1F4D36" stroke-width="4.2" stroke-dasharray="8 4.5"/>
+      <path d="M60 30C48.402 30 39 39.402 39 51C39 66.75 60 88 60 88C60 88 81 66.75 81 51C81 39.402 71.598 30 60 30Z" stroke="#1F4D36" stroke-width="4.8" stroke-linejoin="round"/>
+      <circle cx="60" cy="51" r="8" fill="#1F4D36"/>
+    </svg>`;
+
+    document.getElementById('iosIconPreview').innerHTML = appFgSvg;
+    document.getElementById('androidIconPreview').innerHTML = appFgSvg;
+    document.getElementById('themedIconPreview').innerHTML = themedSvg;
+    document.getElementById('downloadAppIconBtn').addEventListener('click', () => downloadSvgString(appExportSvg, 'stampa-app-icon-1024.svg'));
+    document.querySelectorAll('[data-mask]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('androidMask').className = 'android-mask ' + b.dataset.mask;
+    }));
+    document.getElementById('toggleSafeZoneBtn').addEventListener('click', () => {
+      document.getElementById('safeZoneRing').classList.toggle('visible');
+    });
+
+    const coreColors = [
+      { token: 'night-atlas', hex: '#121412', role: 'Nền chế độ tối chủ đạo', wcag: 'AAA' },
+      { token: 'surface', hex: '#1E211F', role: 'Thẻ, sheet trên nền tối', wcag: 'AA' },
+      { token: 'paper', hex: '#F4EFE4', role: 'Nền sáng (giấy hộ chiếu)', wcag: 'AAA' },
+      { token: 'forest-stamp', hex: '#1F4D36', role: 'Màu chính: nút, app icon', wcag: 'AAA' },
+      { token: 'mint-trail', hex: '#7CC49A', role: 'Tuyến đường, số liệu', wcag: 'AA' },
+      { token: 'ink-red', hex: '#D9553F', role: 'Dấu mới, ăn mừng (1 chỗ)', wcag: 'AA' }
+    ];
+    const coreGrid = document.getElementById('coreColorGrid');
+    coreColors.forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'swatch-card';
+      el.innerHTML = `<div class="swatch-top" style="background:${c.hex};"><span class="wcag-pill">WCAG ${c.wcag}</span></div>
+        <div class="swatch-body"><div class="swatch-name"><span>${c.token}</span><span class="swatch-hex">${c.hex}</span></div><div class="swatch-role">${c.role}</div></div>`;
+      el.addEventListener('click', () => copyText(c.hex, `Đã sao chép ${c.token} (${c.hex})`));
+      coreGrid.appendChild(el);
+    });
+
+    const pastelColors = [
+      { name: 'Châu Âu', hex: '#7DAAD6' },
+      { name: 'Việt Nam / ĐNA', hex: '#86C798' },
+      { name: 'Châu Phi', hex: '#D6BE76' },
+      { name: 'Tây Á / Nam Mỹ', hex: '#DF9B74' },
+      { name: 'Đông Á', hex: '#CFA0A2' },
+      { name: 'Bắc Mỹ', hex: '#B19CD9' },
+      { name: 'Trung Á / Đại Dương', hex: '#76C7C0' },
+      { name: 'Nam Á / Di sản', hex: '#E38F8B' }
+    ];
+    const pastelGrid = document.getElementById('pastelColorGrid');
+    pastelColors.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'pastel-chip';
+      el.innerHTML = `<div class="pastel-dot" style="background:${p.hex};"></div><div style="font-size:12px;font-weight:700;">${p.name}</div><div style="font-size:10.5px;font-family:ui-monospace,monospace;color:var(--accent);margin-top:2px;">${p.hex}</div>`;
+      el.addEventListener('click', () => copyText(p.hex, `Đã sao chép ${p.hex}`));
+      pastelGrid.appendChild(el);
+    });
+
+    // =========================================================================
+    // 5. STAMP COMPOSER ENGINE (4 Frames + Custom Landmark Silhouettes)
+    // =========================================================================
+    function composeStampSvg({ frame, color, accent = '#D9553F', topText, city, date, landmarkSvg }) {
+      let frameMarkup = '';
+      if (frame === 'circle') {
+        frameMarkup = `
+          <circle cx="90" cy="90" r="78" stroke="${color}" stroke-width="3"/>
+          <circle cx="90" cy="90" r="71" stroke="${color}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        `;
+      } else if (frame === 'rect') {
+        frameMarkup = `
+          <rect x="12" y="24" width="156" height="132" rx="14" stroke="${color}" stroke-width="3"/>
+          <rect x="19" y="31" width="142" height="118" rx="9" stroke="${color}" stroke-width="1.2" stroke-dasharray="5 3"/>
+        `;
+      } else if (frame === 'oval') {
+        frameMarkup = `
+          <ellipse cx="90" cy="90" rx="80" ry="64" stroke="${color}" stroke-width="3"/>
+          <ellipse cx="90" cy="90" rx="73" ry="57" stroke="${color}" stroke-width="1.2" stroke-dasharray="4 3"/>
+        `;
+      } else {
+        // octagon
+        frameMarkup = `
+          <polygon points="56,14 124,14 166,56 166,124 124,166 56,166 14,124 14,56" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="60,22 120,22 158,60 158,120 120,158 60,158 22,120 22,60" stroke="${color}" stroke-width="1.2" stroke-dasharray="4 3" stroke-linejoin="round"/>
+        `;
+      }
+
+      const topY = frame === 'oval' ? 50 : frame === 'rect' ? 49 : 44;
+      const cityY = frame === 'oval' ? 124 : frame === 'rect' ? 126 : 130;
+      const dateY = frame === 'oval' ? 139 : frame === 'rect' ? 141 : 145;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none" filter="url(#ink-grunge)">
+        ${frameMarkup}
+        <text x="90" y="${topY}" text-anchor="middle" fill="${color}" font-family="'Be Vietnam Pro',sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.4">${topText}</text>
+        <g stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          ${landmarkSvg}
+        </g>
+        <text x="90" y="${cityY}" text-anchor="middle" fill="${color}" font-family="'Be Vietnam Pro',sans-serif" font-size="14" font-weight="800" letter-spacing="1.1">${city}</text>
+        <text x="90" y="${dateY}" text-anchor="middle" fill="${accent}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700" letter-spacing="1">${date}</text>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 6. 27 GLOBAL STAMPS ACROSS 10 REGIONS (Each with Iconic Landmark Art)
+    // =========================================================================
+    const regionLabels = {
+      'vn': 'VIỆT NAM',
+      'sea': 'ĐÔNG NAM Á',
+      'east-asia': 'ĐÔNG Á',
+      'south-asia': 'NAM Á',
+      'west-asia': 'TÂY Á',
+      'central-asia': 'TRUNG Á',
+      'north-asia': 'BẮC Á',
+      'europe': 'CHÂU ÂU',
+      'americas': 'CHÂU MỸ',
+      'africa-oceania': 'CHÂU PHI & ĐẠI DƯƠNG'
+    };
+
+    const globalStamps = [
+      // --- VIỆT NAM (4) ---
+      {
+        id: 'lam-dong', region: 'vn', name: 'Lâm Đồng', meta: 'VN • Tròn • Rừng thông',
+        landmark: 'Rừng thông & Đồi Langbiang',
+        microcopy: 'Đã đóng dấu Lâm Đồng. Còn 24 tỉnh nữa!',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#1F4D36', topText: 'VIỆT NAM • TÂY NGUYÊN', city: 'LÂM ĐỒNG', date: '17 FEB 2026',
+          landmarkSvg: `<path d="M52 104 Q72 86 90 98 T128 104"/><path d="M72 95 L72 68 M65 82 L72 72 L79 82 M63 90 L72 79 L81 90"/><path d="M96 98 L96 61 M88 77 L96 65 L104 77 M85 88 L96 74 L107 88"/><circle cx="114" cy="68" r="5" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'ha-giang', region: 'vn', name: 'Hà Giang', meta: 'VN • Chữ nhật • Cột cờ Lũng Cú',
+        landmark: 'Cột cờ Lũng Cú & Đèo Mã Pí Lèng',
+        microcopy: 'Chạm điểm cực Bắc! Đã mở khoá 1/4 Điểm cực Việt Nam.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#2F5D46', topText: 'CỰC BẮC • LŨNG CÚ • VN', city: 'HÀ GIANG', date: '04 MAR 2026',
+          landmarkSvg: `<path d="M46 106 L68 74 L84 92 L106 66 L134 106"/><path d="M90 106 L90 60"/><path d="M90 60 L108 65 L90 71" stroke="#D9553F" fill="none"/>`
+        })
+      },
+      {
+        id: 'phu-quoc', region: 'vn', name: 'Phú Quốc', meta: 'VN • Oval • Biển đảo & Dừa',
+        landmark: 'Đảo Ngọc, Hàng dừa & Sóng biển',
+        microcopy: 'Đã đóng dấu Phú Quốc! Gió biển và hoàng hôn Kiên Giang.',
+        svg: composeStampSvg({
+          frame: 'oval', color: '#1D6B68', topText: 'ĐẢO NGỌC • KIÊN GIANG', city: 'PHÚ QUỐC', date: '22 APR 2026',
+          landmarkSvg: `<path d="M48 98 Q62 91 76 98 T104 98 T132 98"/><path d="M62 95 Q70 74 78 66"/><path d="M78 66 Q65 62 58 70 M78 66 Q88 58 96 68 M78 66 Q82 75 88 80"/><circle cx="112" cy="74" r="8" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'hoi-an', region: 'vn', name: 'Hội An', meta: 'VN • Bát giác • Đèn lồng phố cổ',
+        landmark: 'Đèn lồng Hội An & Mái ngói phố cổ',
+        microcopy: 'Phố cổ Hội An đã lên màu trên bản đồ Di sản UNESCO!',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#8C432B', topText: 'DI SẢN • QUẢNG NAM', city: 'HỘI AN', date: '11 MAY 2026',
+          landmarkSvg: `<path d="M90 56 L90 63 M82 63 L98 63 M82 99 L98 99 M90 99 L90 108"/><ellipse cx="90" cy="81" rx="18" ry="18"/><ellipse cx="90" cy="81" rx="9" ry="18"/><line x1="72" y1="81" x2="108" y2="81" stroke="#D9553F"/>`
+        })
+      },
+
+      // --- ĐÔNG NAM Á (3) ---
+      {
+        id: 'chiang-mai', region: 'sea', name: 'Chiang Mai', meta: 'TH • Tròn • Chùa Lanna',
+        landmark: 'Mái chùa Lanna (Wat Phra That Doi Suthep)',
+        microcopy: 'Sawasdee Chiang Mai! Con dấu Thái Lan đầu tiên trên hộ chiếu.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#2B6448', topText: 'เชียงใหม่ • THAILAND • TH', city: 'CHIANG MAI', date: '14 AUG 2026',
+          landmarkSvg: `<path d="M90 56 L90 64"/><path d="M74 76 L90 64 L106 76"/><path d="M64 88 L90 72 L116 88"/><path d="M56 102 L124 102 M66 102 L66 88 M114 102 L114 88"/><path d="M84 102 L84 90 Q90 84 96 90 L96 102" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'bali', region: 'sea', name: 'Bali', meta: 'ID • Oval • Cổng trời Bali',
+        landmark: 'Cổng trời chẻ đôi Candi Bentar',
+        microcopy: 'Bali stamped! Khám phá đảo ngọc Indonesia.',
+        svg: composeStampSvg({
+          frame: 'oval', color: '#1F6A62', topText: 'BALI • INDONESIA • ID', city: 'BALI', date: '09 SEP 2026',
+          landmarkSvg: `<path d="M62 104 L68 64 L82 64 L82 104"/><path d="M118 104 L112 64 L98 64 L98 104"/><path d="M56 104 L124 104"/><path d="M66 76 L82 76 M64 88 L82 88 M98 76 L114 76 M98 88 L116 88"/><circle cx="90" cy="76" r="4" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'singapore', region: 'sea', name: 'Singapore', meta: 'SG • Chữ nhật • Marina Bay',
+        landmark: 'Ba tòa tháp Marina Bay Sands',
+        microcopy: 'Changi Entry stamped! Chào mừng tới đảo quốc Sư tử.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#1E5B4C', topText: 'ARRIVAL • CHANGI • SG', city: 'SINGAPORE', date: '21 OCT 2026',
+          landmarkSvg: `<path d="M52 72 Q90 64 128 72 L124 77 Q90 70 56 77 Z" stroke="#D9553F"/><path d="M64 76 L60 105 M74 76 L72 105 M86 75 L84 105 M96 75 L96 105 M108 76 L110 105 M118 76 L122 105"/><line x1="50" y1="105" x2="130" y2="105"/>`
+        })
+      },
+
+      // --- ĐÔNG Á (3) ---
+      {
+        id: 'kyoto', region: 'east-asia', name: 'Kyoto', meta: 'JP • Tròn • Cổng Torii',
+        landmark: 'Cổng thần xã Torii (Fushimi Inari)',
+        microcopy: 'Konbanwa Kyoto! Đã đóng dấu cố đô Nhật Bản.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#9E3B3B', topText: '京都 • JAPAN • JP', city: 'KYOTO', date: '03 NOV 2026',
+          landmarkSvg: `<path d="M52 68 Q90 61 128 68" stroke-width="2.8"/><line x1="58" y1="77" x2="122" y2="77"/><line x1="68" y1="67" x2="66" y2="106"/><line x1="112" y1="67" x2="114" y2="106"/><line x1="90" y1="67" x2="90" y2="77" stroke="#1F4D36"/>`
+        })
+      },
+      {
+        id: 'seoul', region: 'east-asia', name: 'Seoul', meta: 'KR • Bát giác • Tháp Namsan',
+        landmark: 'Tháp N Seoul & Mái Hanok',
+        microcopy: 'Annyeong Seoul! Dấu Hàn Quốc đã sẵn sàng trên hộ chiếu.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#3E5B84', topText: '서울 • KOREA • KR', city: 'SEOUL', date: '18 NOV 2026',
+          landmarkSvg: `<path d="M90 54 L90 66 M80 66 L100 66 L97 78 L83 78 Z"/><line x1="87" y1="78" x2="86" y2="104"/><line x1="93" y1="78" x2="94" y2="104"/><path d="M58 104 Q72 94 86 104 M94 104 Q108 94 122 104" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'taipei', region: 'east-asia', name: 'Taipei', meta: 'TW • Chữ nhật • Taipei 101',
+        landmark: 'Tháp đốt tre Taipei 101',
+        microcopy: 'Taipei stamped! Hành trình vòng quanh Đài Loan.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#28645B', topText: '台北 • TAIWAN • TW', city: 'TAIPEI', date: '02 DEC 2026',
+          landmarkSvg: `<line x1="90" y1="54" x2="90" y2="62" stroke="#D9553F"/><path d="M84 62 L96 62 L94 72 L86 72 Z"/><path d="M80 72 L100 72 L97 83 L83 83 Z"/><path d="M77 83 L103 83 L99 94 L81 94 Z"/><path d="M74 94 L106 94 L103 106 L77 106 Z"/>`
+        })
+      },
+
+      // --- NAM Á (3) ---
+      {
+        id: 'agra', region: 'south-asia', name: 'Agra (Ấn Độ)', meta: 'IN • Bát giác • Đền Taj Mahal',
+        landmark: 'Mái vòm củ hành Taj Mahal & 2 tháp Minaret',
+        microcopy: 'Namaste India! Đã mở khoá khu vực Nam Á.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#B55D2B', topText: 'आगरा • INDIA • IN', city: 'AGRA', date: '12 JAN 2027',
+          landmarkSvg: `<path d="M90 56 C76 66 74 80 74 86 L106 86 C106 80 104 66 90 56 Z"/><path d="M64 104 L64 86 L116 86 L116 104 M54 104 L126 104"/><line x1="58" y1="104" x2="58" y2="68"/><line x1="122" y1="104" x2="122" y2="68"/><path d="M84 104 L84 94 Q90 88 96 94 L96 104" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'kathmandu', region: 'south-asia', name: 'Kathmandu', meta: 'NP • Tròn • Đỉnh Everest',
+        landmark: 'Dãy Himalaya, Đỉnh Everest & Bảo tháp Stupa',
+        microcopy: 'Chạm nóc nhà thế giới! Nepal stamped.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#8F3E3B', topText: 'नेपाल • NEPAL • NP', city: 'KATHMANDU', date: '25 JAN 2027',
+          landmarkSvg: `<path d="M46 104 L74 66 L90 84 L106 60 L134 104"/><path d="M67 75 L74 79 L80 74 M99 70 L106 75 L113 70"/><path d="M56 76 Q90 86 124 76" stroke="#D9553F" stroke-dasharray="3 3"/>`
+        })
+      },
+      {
+        id: 'ella', region: 'south-asia', name: 'Sri Lanka', meta: 'LK • Oval • Cầu Chín Vòm',
+        landmark: 'Cầu Chín Vòm (Nine Arches Bridge) & Đồi trà',
+        microcopy: 'Ayubowan Sri Lanka! Hòn ngọc Ấn Độ Dương.',
+        svg: composeStampSvg({
+          frame: 'oval', color: '#2F684A', topText: 'ශ්‍රී ලංකා • LK', city: 'SRI LANKA', date: '08 FEB 2027',
+          landmarkSvg: `<line x1="50" y1="78" x2="130" y2="78"/><path d="M56 102 L56 88 Q64 80 72 88 L72 102 M72 88 Q81 80 90 88 L90 102 M90 88 Q99 80 108 88 L108 102 M108 88 Q116 80 124 88 L124 102"/><path d="M66 74 L114 74" stroke="#D9553F" stroke-dasharray="5 3"/>`
+        })
+      },
+
+      // --- TÂY Á (3) ---
+      {
+        id: 'dubai', region: 'west-asia', name: 'Dubai (UAE)', meta: 'AE • Chữ nhật • Burj Khalifa',
+        landmark: 'Tháp Burj Khalifa & Cồn cát sa mạc',
+        microcopy: 'Marhaba Dubai! Đã đóng dấu cửa ngõ Tây Á.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#9C5B2D', topText: 'دبي • UAE • DXB', city: 'DUBAI', date: '19 FEB 2027',
+          landmarkSvg: `<line x1="90" y1="53" x2="90" y2="105"/><path d="M84 105 L84 72 L96 72 L96 105"/><path d="M76 105 L76 86 L104 86 L104 105"/><path d="M52 105 Q72 95 90 102 T128 105" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'cappadocia', region: 'west-asia', name: 'Cappadocia', meta: 'TR • Tròn • Khinh khí cầu',
+        landmark: 'Khinh khí cầu bình minh & Thung lũng nấm đá',
+        microcopy: 'Merhaba Türkiye! Bình minh khinh khí cầu Cappadocia.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#A34832', topText: 'TÜRKİYE • TR', city: 'CAPPADOCIA', date: '04 MAR 2027',
+          landmarkSvg: `<path d="M90 58 C76 58 70 68 74 80 C77 88 83 92 84 95 L96 95 C97 92 103 88 106 80 C110 68 104 58 90 58 Z"/><rect x="85" y="99" width="10" height="6" rx="1.5"/><path d="M90 58 L90 95 M78 64 Q84 78 85 95 M102 64 Q96 78 95 95" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'petra', region: 'west-asia', name: 'Petra (Jordan)', meta: 'JO • Bát giác • Đền Al-Khazneh',
+        landmark: 'Mặt tiền đền đá hồng Al-Khazneh (Petra)',
+        microcopy: 'Petra stamped! Kỳ quan thành phố đá hồng Trung Đông.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#9E4C3B', topText: 'البتراء • JORDAN • JO', city: 'PETRA', date: '15 MAR 2027',
+          landmarkSvg: `<path d="M62 74 L90 60 L118 74 Z"/><line x1="60" y1="104" x2="120" y2="104"/><line x1="68" y1="74" x2="68" y2="104"/><line x1="80" y1="74" x2="80" y2="104"/><line x1="100" y1="74" x2="100" y2="104"/><line x1="112" y1="74" x2="112" y2="104"/><rect x="86" y="88" width="8" height="16" stroke="#D9553F"/>`
+        })
+      },
+
+      // --- TRUNG Á (2) ---
+      {
+        id: 'samarkand', region: 'central-asia', name: 'Samarkand', meta: 'UZ • Bát giác • Mái vòm Registan',
+        landmark: 'Quảng trường Registan & Cổng vòm Con đường Tơ lụa',
+        microcopy: 'Salom Uzbekistan! Dấu ấn Con đường Tơ lụa Trung Á.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#1F6A75', topText: 'SAMARQAND • UZ', city: 'UZBEKISTAN', date: '02 APR 2027',
+          landmarkSvg: `<path d="M62 104 L62 66 L118 66 L118 104"/><path d="M74 104 L74 84 Q90 68 106 84 L106 104"/><path d="M76 66 C76 56 104 56 104 66" stroke="#D9553F"/><circle cx="90" cy="86" r="4"/>`
+        })
+      },
+      {
+        id: 'almaty', region: 'central-asia', name: 'Almaty', meta: 'KZ • Tròn • Lều Yurt & Thiên Sơn',
+        landmark: 'Lều du mục Yurt & Đỉnh núi Thiên Sơn',
+        microcopy: 'Kazakhstan stamped! Thảo nguyên và núi tuyết Trung Á.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#276B78', topText: 'АЛМАТЫ • KAZAKHSTAN • KZ', city: 'ALMATY', date: '18 APR 2027',
+          landmarkSvg: `<path d="M52 104 L70 72 L84 88 L108 66 L128 104" stroke-opacity="0.45"/><path d="M68 104 L68 88 Q90 70 112 88 L112 104 Z"/><path d="M84 104 L84 92 L96 92 L96 104" stroke="#D9553F"/><line x1="82" y1="78" x2="98" y2="78"/>`
+        })
+      },
+
+      // --- BẮC Á (2) ---
+      {
+        id: 'baikal', region: 'north-asia', name: 'Hồ Baikal', meta: 'RU • Tròn • Băng hồ & Rừng Taiga',
+        landmark: 'Tinh thể băng hồ Baikal & Rừng thông Siberia',
+        microcopy: 'Siberia stamped! Chinh phục hồ nước ngọt sâu nhất thế giới.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#335870', topText: 'БАЙКАЛ • SIBERIA • RU', city: 'BAIKAL', date: '10 MAY 2027',
+          landmarkSvg: `<path d="M90 58 L90 98 M72 68 L108 88 M108 68 L72 88"/><path d="M85 63 L90 67 L95 63 M85 93 L90 89 L95 93"/><path d="M54 104 Q72 99 90 104 T126 104" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'ulaanbaatar', region: 'north-asia', name: 'Mông Cổ', meta: 'MN • Oval • Lều Ger thảo nguyên',
+        landmark: 'Lều Ger Mông Cổ & Mặt trời thảo nguyên',
+        microcopy: 'Sain baina uu! Thảo nguyên bao la Mông Cổ đã được ghi dấu.',
+        svg: composeStampSvg({
+          frame: 'oval', color: '#4B5E73', topText: 'МОНГОЛ • MONGOLIA • MN', city: 'ULAANBAATAR', date: '24 MAY 2027',
+          landmarkSvg: `<path d="M62 102 L62 86 L90 72 L118 86 L118 102 Z"/><path d="M84 102 L84 88 L96 88 L96 102" stroke="#D9553F"/><line x1="62" y1="86" x2="118" y2="86"/><circle cx="114" cy="68" r="5" stroke="#D9553F"/>`
+        })
+      },
+
+      // --- CHÂU ÂU (3) ---
+      {
+        id: 'paris', region: 'europe', name: 'Paris (Pháp)', meta: 'FR • Bát giác • Tháp Eiffel',
+        landmark: 'Tháp Eiffel (Tour Eiffel)',
+        microcopy: 'Bonjour Paris! Mở khoá bản đồ Châu Âu.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#2E5885', topText: 'FRANCE • EU • FR', city: 'PARIS', date: '14 JUL 2027',
+          landmarkSvg: `<path d="M90 54 L84 78 L72 106 M90 54 L96 78 L108 106"/><line x1="80" y1="78" x2="100" y2="78"/><line x1="75" y1="90" x2="105" y2="90"/><path d="M78 106 Q90 92 102 106" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'rome', region: 'europe', name: 'Rome (Ý)', meta: 'IT • Tròn • Đấu trường Colosseum',
+        landmark: 'Đấu trường La Mã Colosseum',
+        microcopy: 'Ciao Roma! Nơi khởi nguồn cái tên Stampa.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#7D4B3A', topText: 'ITALIA • EU • IT', city: 'ROMA', date: '26 JUL 2027',
+          landmarkSvg: `<path d="M56 104 L56 72 L96 72 L106 82 L124 82 L124 104 Z"/><line x1="56" y1="88" x2="124" y2="88"/><path d="M66 104 L66 94 Q70 90 74 94 L74 104 M84 104 L84 94 Q88 90 92 94 L92 104 M102 104 L102 94 Q106 90 110 94 L110 104" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'zermatt', region: 'europe', name: 'Thụy Sĩ', meta: 'CH • Chữ nhật • Đỉnh Matterhorn',
+        landmark: 'Đỉnh Matterhorn & Chữ thập Thụy Sĩ',
+        microcopy: 'Grüezi Schweiz! Tuyến tàu xuyên dãy Alps.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#2E5885', topText: 'SCHWEIZ • ALPS • CH', city: 'ZERMATT', date: '05 AUG 2027',
+          landmarkSvg: `<path d="M52 104 L82 64 L98 70 L128 104"/><path d="M82 64 L88 86 L104 104"/><path d="M114 64 L114 74 M109 69 L119 69" stroke="#D9553F" stroke-width="2.6"/>`
+        })
+      },
+
+      // --- CHÂU MỸ (2) ---
+      {
+        id: 'new-york', region: 'americas', name: 'New York (Mỹ)', meta: 'US • Chữ nhật • Skyline Manhattan',
+        landmark: 'Đường chân trời Manhattan & Empire State',
+        microcopy: 'New York stamped! Bạn đã đặt chân lên Châu Mỹ.',
+        svg: composeStampSvg({
+          frame: 'rect', color: '#5E4B8A', topText: 'USA • JFK ENTRY • US', city: 'NEW YORK', date: '22 OCT 2027',
+          landmarkSvg: `<path d="M52 104 L52 82 L64 82 L64 104 M70 104 L70 72 L82 72 L82 104 M88 104 L88 64 L94 56 L100 64 L100 104 M106 104 L106 78 L124 78 L124 104"/><line x1="94" y1="50" x2="94" y2="56" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'cusco', region: 'americas', name: 'Machu Picchu', meta: 'PE • Bát giác • Thành cổ Inca',
+        landmark: 'Đỉnh Huayna Picchu & Bậc thang đá Inca',
+        microcopy: 'Peru stamped! Chinh phục thành cổ trên mây Nam Mỹ.',
+        svg: composeStampSvg({
+          frame: 'octagon', color: '#A35C36', topText: 'PERÚ • ANDES • PE', city: 'MACHU PICCHU', date: '11 NOV 2027',
+          landmarkSvg: `<path d="M52 104 L76 66 L94 84 L110 62 L130 104"/><path d="M64 92 L96 92 M58 98 L104 98" stroke="#D9553F"/>`
+        })
+      },
+
+      // --- CHÂU PHI & CHÂU ĐẠI DƯƠNG (2) ---
+      {
+        id: 'cairo', region: 'africa-oceania', name: 'Cairo (Ai Cập)', meta: 'EG • Tròn • Kim tự tháp Giza',
+        landmark: 'Bộ ba Kim tự tháp Giza & Mặt trời sa mạc',
+        microcopy: 'Ahlan Egypt! Dấu ấn Châu Phi đầu tiên trên hộ chiếu.',
+        svg: composeStampSvg({
+          frame: 'circle', color: '#8C6B23', topText: 'مصر • EGYPT • EG', city: 'CAIRO', date: '03 DEC 2027',
+          landmarkSvg: `<path d="M48 104 L76 66 L104 104 Z"/><path d="M84 104 L106 76 L128 104 Z"/><line x1="76" y1="66" x2="82" y2="104"/><circle cx="114" cy="64" r="6" stroke="#D9553F"/>`
+        })
+      },
+      {
+        id: 'sydney', region: 'africa-oceania', name: 'Sydney (Úc)', meta: 'AU • Oval • Nhà hát Opera',
+        landmark: 'Cánh buồm Nhà hát Opera Sydney',
+        microcopy: 'G’day Sydney! Mở khoá bản đồ Châu Đại Dương.',
+        svg: composeStampSvg({
+          frame: 'oval', color: '#1D6B73', topText: 'AUSTRALIA • AU', city: 'SYDNEY', date: '28 DEC 2027',
+          landmarkSvg: `<path d="M52 100 Q62 72 80 74 Q76 88 78 100"/><path d="M72 100 Q84 64 106 68 Q100 86 102 100"/><path d="M98 100 Q108 78 124 80 Q120 92 122 100"/><line x1="48" y1="100" x2="130" y2="100" stroke="#D9553F"/>`
+        })
+      }
+    ];
+
+    let selectedStamp = globalStamps[0];
+    const stampsGallery = document.getElementById('stampsGallery');
+    const activeStampContainer = document.getElementById('activeStampContainer');
+    const inkRipple = document.getElementById('inkRipple');
+
+    function playStampSound() {
+      if (!document.getElementById('soundToggle').checked) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.32, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch (e) { /* Ignore audio policy block */ }
+    }
+
+    function selectAndStamp(stampObj, withSound = true) {
+      selectedStamp = stampObj;
+      document.getElementById('playgroundRegionBadge').textContent = regionLabels[stampObj.region] || 'GLOBAL';
+      document.getElementById('playgroundTitle').textContent = stampObj.name;
+      document.getElementById('playgroundSub').textContent = stampObj.microcopy;
+      document.getElementById('playgroundLandmark').textContent = `Biểu tượng: ${stampObj.landmark}`;
+      activeStampContainer.innerHTML = stampObj.svg;
+
+      document.querySelectorAll('.stamp-tile').forEach(el => {
+        el.classList.toggle('active-tile', el.dataset.stampId === stampObj.id);
+      });
+
+      activeStampContainer.classList.remove('stamping');
+      inkRipple.classList.remove('animate');
+      void activeStampContainer.offsetWidth; // Force reflow
+      activeStampContainer.classList.add('stamping');
+      inkRipple.classList.add('animate');
+      if (withSound) playStampSound();
+    }
+
+    function renderStampRegion(regionKey) {
+      const list = globalStamps.filter(s => s.region === regionKey);
+      stampsGallery.innerHTML = '';
+      list.forEach(st => {
+        const tile = document.createElement('div');
+        tile.className = 'stamp-tile';
+        tile.dataset.stampId = st.id;
+        tile.innerHTML = `${st.svg}<div class="stamp-caption">${st.name}</div><div class="stamp-sub">${st.meta}</div>`;
+        tile.addEventListener('click', () => selectAndStamp(st, true));
+        stampsGallery.appendChild(tile);
+      });
+      if (list.length > 0) selectAndStamp(list[0], false);
+    }
+
+    document.querySelectorAll('[data-stamp-region]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-stamp-region]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderStampRegion(btn.dataset.stampRegion);
+      });
+    });
+
+    document.getElementById('stampNowBtn').addEventListener('click', () => selectAndStamp(selectedStamp, true));
+    document.getElementById('downloadStampBtn').addEventListener('click', () => {
+      downloadSvgString(selectedStamp.svg, `stampa-stamp-${selectedStamp.id}.svg`);
+    });
+
+    // =========================================================================
+    // 7. REUSABLE STAMP DESIGN SKILL SPEC & LIVE BUILDER
+    // =========================================================================
+    const skillMarkdown = `# SKILL: Stampa Passport Stamp Designer
+# Mục tiêu: Thiết kế con dấu hộ chiếu SVG nhất quán cho bất kỳ tỉnh/thành phố/quốc gia nào.
+
+## 1. QUY CHUẨN KHUNG HÌNH (FRAME GRAMMAR)
+Chọn 1 trong 4 khuôn hải quan dựa trên tính chất điểm đến (viewBox="0 0 180 180"):
+- TRÒN (circle r=78, viền trong r=71 nét đứt): Thành phố, thiên nhiên, núi rừng.
+- CHỮ NHẬT BO GÓC (rect 156x132 rx=14): Cửa khẩu, sân bay quốc tế, điểm cực.
+- OVAL (ellipse rx=80 ry=64): Biển đảo, vịnh, quần đảo.
+- BÁT GIÁC (polygon 8 cạnh): Di sản UNESCO, cố đô, kỳ quan kiến trúc.
+
+## 2. BIỂU TƯỢNG ĐẶC TRƯNG (ICONIC LANDMARK — BẮT BUỘC)
+- Phải vẽ 1 biểu tượng địa danh dễ nhận diện ngay lập tức của vùng/quốc gia đó ở trung tâm (vùng y: 54..106, x: 48..132).
+- Ví dụ: Nhật (Cổng Torii), Ấn Độ (Taj Mahal), Pháp (Tháp Eiffel), Trung Á (Mái vòm / Lều Yurt), Ai Cập (Kim tự tháp).
+- Kỹ thuật nét: stroke-width="2.1", stroke-linecap="round", stroke-linejoin="round", tối đa 8–12 path cơ bản.
+- TUYỆT ĐỐI KHÔNG chèn ảnh chụp, không dùng gradient phức tạp hay mảng màu đặc nặng.
+
+## 3. HỆ MÀU MỰC (MAX 2 MÀU)
+- Màu chủ đạo (khung, chữ, nét địa danh) theo khu vực:
+  • Việt Nam / ĐNA: #1F4D36 / #2B6448
+  • Đông Á: #9E3B3B / #3E5B84
+  • Nam Á: #B55D2B / #8F3E3B
+  • Tây Á: #9C5B2D / #A34832
+  • Trung Á: #1F6A75 / #276B78
+  • Bắc Á: #335870 / #4B5E73
+  • Châu Âu: #2E5885
+  • Châu Mỹ: #5E4B8A / #A35C36
+  • Châu Phi: #8C6B23 | Châu Đại Dương: #1D6B73
+- Màu nhấn (duy nhất 1 điểm nhỏ trên biểu tượng + dòng ngày đóng): #D9553F (ink-red).
+
+## 4. CHỮ & ĐA NGÔN NGỮ
+- Dòng trên (9.5px Bold, letter-spacing 1.4): [Chữ bản gốc] • [Mã ISO-2] (VD: "京都 • JAPAN • JP").
+- Dòng dưới (14px ExtraBold): Tên thành phố/tỉnh viết HOA (font 'Be Vietnam Pro').
+- Dòng ngày (9.5px Monospace, màu #D9553F): DD MMM YYYY (VD: "13 DEC 2026").
+
+## 5. ĐỊNH DẠNG ĐẦU RA KHI YÊU CẦU
+Khi người dùng yêu cầu: "Tạo stamp cho [Tên địa danh]", trả về:
+1) Mã SVG thuần (viewBox="0 0 180 180", sạch, tự chạy).
+2) Tên biểu tượng đặc trưng đã chọn + 1 câu microcopy ấm áp kiểu Stampa.`;
+
+    document.getElementById('skillCodeBox').textContent = skillMarkdown;
+    document.getElementById('copySkillBtn').addEventListener('click', () => {
+      copyText(skillMarkdown, 'Đã sao chép trọn bộ SKILL.md thiết kế Stamp!');
+    });
+
+    const builderIcons = {
+      mountain: `<path d="M48 104 L76 66 L92 84 L108 60 L132 104"/><path d="M69 76 L76 80 L83 75 M101 70 L108 75 L115 70"/><circle cx="118" cy="64" r="5" stroke="#D9553F"/>`,
+      torii: `<path d="M52 68 Q90 61 128 68" stroke-width="2.8"/><line x1="58" y1="77" x2="122" y2="77"/><line x1="68" y1="67" x2="66" y2="106"/><line x1="112" y1="67" x2="114" y2="106"/><line x1="90" y1="67" x2="90" y2="77" stroke="#D9553F"/>`,
+      dome: `<path d="M90 56 C76 66 74 80 74 86 L106 86 C106 80 104 66 90 56 Z"/><path d="M64 104 L64 86 L116 86 L116 104 M54 104 L126 104"/><path d="M84 104 L84 94 Q90 88 96 94 L96 104" stroke="#D9553F"/>`,
+      tower: `<path d="M90 54 L84 78 L72 106 M90 54 L96 78 L108 106"/><line x1="80" y1="78" x2="100" y2="78"/><line x1="75" y1="90" x2="105" y2="90"/><path d="M78 106 Q90 92 102 106" stroke="#D9553F"/>`,
+      wave: `<path d="M48 98 Q62 90 76 98 T104 98 T132 98"/><path d="M56 86 Q72 78 88 86 T120 86"/><circle cx="90" cy="68" r="8" stroke="#D9553F"/>`,
+      pyramid: `<path d="M48 104 L76 66 L104 104 Z"/><path d="M84 104 L106 76 L128 104 Z"/><circle cx="114" cy="64" r="6" stroke="#D9553F"/>`,
+      yurt: `<path d="M62 102 L62 86 L90 72 L118 86 L118 102 Z"/><path d="M84 102 L84 88 L96 88 L96 102" stroke="#D9553F"/><line x1="62" y1="86" x2="118" y2="86"/>`,
+      pine: `<path d="M52 104 Q72 86 90 98 T128 104"/><path d="M72 95 L72 68 M65 82 L72 72 L79 82"/><path d="M96 98 L96 61 M88 77 L96 65 L104 77"/><circle cx="114" cy="68" r="5" stroke="#D9553F"/>`
+    };
+
+    let currentBuilderSvg = '';
+    function updateBuilder() {
+      const city = (document.getElementById('bCity').value || 'CITY').toUpperCase();
+      const topText = (document.getElementById('bNative').value || 'COUNTRY • XX').toUpperCase();
+      const date = (document.getElementById('bDate').value || '13 DEC 2026').toUpperCase();
+      const frame = document.getElementById('bFrame').value;
+      const color = document.getElementById('bColor').value;
+      const iconKey = document.getElementById('bIcon').value;
+
+      currentBuilderSvg = composeStampSvg({
+        frame,
+        color,
+        topText,
+        city,
+        date,
+        landmarkSvg: builderIcons[iconKey]
+      });
+      document.getElementById('builderSvgPreview').innerHTML = currentBuilderSvg;
+    }
+
+    ['bCity', 'bNative', 'bDate', 'bFrame', 'bColor', 'bIcon'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateBuilder);
+      document.getElementById(id).addEventListener('change', updateBuilder);
+    });
+
+    document.getElementById('downloadBuilderSvgBtn').addEventListener('click', () => {
+      const slug = (document.getElementById('bCity').value || 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      downloadSvgString(currentBuilderSvg, `stampa-custom-${slug}.svg`);
+    });
+
+    // =========================================================================
+    // 8. INITIAL RENDER
+    // =========================================================================
+    renderLogos();
+    renderStampRegion('vn');
+    updateBuilder();
+  </script>
+</body>
+</html>

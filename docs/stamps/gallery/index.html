@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bộ dấu Stampa Thế giới</title>
+<meta name="claude:search" content="Thư viện con dấu hộ chiếu SVG của ứng dụng du lịch Stampa cho mọi quốc gia và vùng lãnh thổ trên thế giới — châu Á, châu Âu, châu Mỹ, châu Phi, châu Đại Dương, Nam Cực và Bắc Cực — từng tỉnh thành, mỗi nơi có bốn khuôn tròn, chữ nhật, oval và bát giác. Lọc theo châu lục, tiểu vùng và quốc gia, chọn khuôn, đổi giữa bốn biến thể màu, tìm theo tên, bấm một con dấu để xem địa danh, lời chào song ngữ và sao chép mã SVG. Giao diện như một trang hộ chiếu, mỗi khu vực một màu mực riêng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Noto+Sans+Thai:wght@700&family=Noto+Sans+Lao:wght@700&family=Noto+Sans+Khmer:wght@700&family=Noto+Sans+Myanmar:wght@700&family=Noto+Sans+SC:wght@700&family=Noto+Sans+TC:wght@700&family=Noto+Sans+JP:wght@700&family=Noto+Sans+KR:wght@700&family=Noto+Sans+Arabic:wght@700&family=Noto+Sans+Hebrew:wght@700&family=Noto+Sans+Devanagari:wght@700&family=Noto+Sans+Bengali:wght@700&family=Noto+Sans+Sinhala:wght@700&family=Noto+Sans+Thaana:wght@700&family=Noto+Sans+Georgian:wght@700&family=Noto+Sans+Armenian:wght@700&family=Noto+Serif+Tibetan:wght@700&family=Noto+Sans+Ethiopic:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4EFE4,#121412);--ink:light-dark(#18231c,#F2F2EE);--soft:light-dark(#5d675f,#9DA39E);--line:light-dark(#ddd5c3,#2a2e2b);--surf:light-dark(#fbf8f1,#1E211F);--green:#1F4D36;--mint:#7CC49A;--red:#D9553F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+header{background:#1F4D36;color:#F4EFE4;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0 0 22px;max-width:62ch;color:#cfe3d6}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#2f6a4c;border-top:1px solid #2f6a4c;margin-top:8px}
+.figs div{background:#1F4D36;padding:14px 0 18px}
+.figs b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1;font-weight:800;color:#fff}
+.figs span{font-size:14px;color:#cfe3d6}
+.peek{display:flex;gap:10px;justify-content:flex-end;align-items:flex-end;transform:translateY(22px)}
+.peek .st{background:#F4EFE4;border-radius:18px;padding:8px;box-shadow:0 10px 30px #0004;width:min(30%,170px)}
+.peek .st:nth-child(2){transform:rotate(-6deg) translateY(-14px);width:min(36%,200px)}
+.peek .st:nth-child(3){transform:rotate(5deg)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:42px max(5vw,16px) 12px}
+.bar .wrap{display:flex;flex-direction:column;gap:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-self:flex-start;max-width:100%;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surf)}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;white-space:nowrap;font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:38px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+input,select{font:inherit;font-size:15px;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surf);color:var(--ink)}
+select{appearance:none;cursor:pointer;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+#fc{flex:1 1 190px;max-width:260px}#ff,#fv{flex:0 1 auto}
+#q{flex:1 1 180px}
+@media(max-width:700px){#fc{max-width:none;flex-basis:100%}#ff,#fv{flex:1 1 40%}#dt{flex:1 1 40%}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding:20px max(5vw,16px) 60px}
+.count{color:var(--soft);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:16px;padding:10px 10px 12px;background:var(--surf);border:1px solid var(--line);transition:transform .15s}
+.card:hover{transform:translateY(-2px)}.card:focus-visible{outline:3px solid var(--red)}
+.st{border-radius:12px;aspect-ratio:1;display:grid;place-items:center}
+.st svg{width:100%;height:auto;display:block}
+.v-dark .st{background:#121412}.v-light .st{background:#F4EFE4}
+.card b{font-size:14px;line-height:1.25}.card small{font-size:13px;color:var(--soft);line-height:1.3}
+h2{font-size:22px;margin:30px 0 12px}
+h2.rg{font-size:15px;text-transform:uppercase;letter-spacing:.12em;color:var(--soft);margin:44px 0 0;padding-top:14px;border-top:2px solid var(--line)}
+section{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.more{height:1px}
+#fr[hidden]{display:none}
+#fr{flex:0 1 220px}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(760px,94vw);background:var(--surf);color:var(--ink)}
+dialog::backdrop{background:#0009}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:22px}
+.dl h3{font-size:28px;line-height:1.1;margin:0 0 6px}
+.dl dl{margin:12px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
+.dl dt{color:var(--soft)}.dl dd{margin:0}
+.mc{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:10px 0;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer}
+.acts button.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.note{font-size:13px;color:var(--soft)}
+.alts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.alts button{all:unset;cursor:pointer;border-radius:10px;padding:4px;border:2px solid transparent;text-align:center;font-size:12px;color:var(--soft)}
+.alts button[aria-pressed=true]{border-color:var(--red)}
+.alts .st{border-radius:8px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.peek{justify-content:center}.dl{grid-template-columns:1fr}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="hero">
+  <div>
+   <h1>Bộ dấu Stampa — Thế giới</h1>
+   <p>Đủ 249 quốc gia và vùng lãnh thổ theo ISO, thêm Bắc Cực và Kosovo — mỗi tỉnh, bang, vùng một con dấu (Việt Nam theo 63 tỉnh trước sáp nhập), mỗi khu vực một màu mực. Mỗi dấu có 4 khuôn để chọn: tròn, chữ nhật, oval, bát giác; khuôn đề xuất theo loại địa danh. Bấm vào dấu để xem cả 4 khuôn, lời chào và sao chép SVG.</p>
+  </div>
+  <div class="peek" id="peek"></div>
+ </div>
+ <div class="figs" id="figs"></div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+ <div class="seg" id="fk" role="group" aria-label="Châu lục"></div>
+ <div class="tools">
+  <select id="fr" aria-label="Tiểu vùng"></select>
+  <select id="fc" aria-label="Quốc gia"></select>
+  <select id="ff" aria-label="Khuôn"></select>
+  <select id="fv" aria-label="Biến thể màu"></select>
+  <input id="q" type="search" placeholder="Tìm tỉnh, địa danh…" aria-label="Tìm">
+  <input id="dt" type="date" aria-label="Ngày đóng dấu">
+ </div>
+</div></div>
+
+<main><div class="wrap">
+ <p class="count" id="count">Đang tải bộ dấu…</p>
+ <div id="out"></div>
+</div></main>
+
+<dialog id="dlg"><div class="dl">
+ <div><div class="st" id="dst"></div><div class="alts" id="alts"></div></div>
+ <div>
+  <h3 id="dn"></h3><div class="note" id="dnat"></div>
+  <dl><dt>Địa danh</dt><dd id="dlm"></dd><dt>Khuôn</dt><dd id="dfr"></dd><dt>Biểu tượng</dt><dd id="dic"></dd><dt>File</dt><dd id="dfile" class="note"></dd></dl>
+  <div class="mc" id="mvi"></div><div class="mc" id="men"></div>
+  <div class="acts"><button class="pri" id="cp">Sao chép SVG</button><button id="cl">Đóng</button></div>
+  <p class="note" id="msg"></p>
+ </div>
+</div></dialog>
+
+<script>
+{
+const V={primary:['Mặc định',0,'light'],alt:['Màu phụ',1,'light'],dark:['Nền tối',2,'dark'],unvisited:['Chưa đến',-1,'light']};
+const INK={SEA:['#1F4D36','#2B6448','#7CC49A'],EA:['#9E3B3B','#3E5B84','#E8938B'],NA:['#335870','#4B5E73','#93BAD6'],CA:['#1F6A75','#276B78','#7CC6D0'],SA:['#B55D2B','#8F3E3B','#EDA474'],WA:['#9C5B2D','#A34832','#E2AB7C'],EU:['#2E5885','#4A4E8C','#8FB1DB'],AM:['#5E4B8A','#A35C36','#B3A6DD'],AF:['#8C6B23','#5F6B2E','#D9BC74'],OC:['#1D6B73','#2D6E5A','#7FC8CF'],PO:['#355C7D','#5A6F8A','#A9C6DE']};
+const INKOF={AMN:'AM',AMC:'AM',AMS:'AM',AFN:'AF',AFW:'AF',AFC:'AF',AFE:'AF',AFS:'AF'};
+const R={all:'Tất cả',SEA:'Đông Nam Á',EA:'Đông Á',NA:'Bắc Á',CA:'Trung Á',SA:'Nam Á',WA:'Tây Á',EU:'Châu Âu',AMN:'Bắc Mỹ',AMC:'Trung Mỹ & Caribe',AMS:'Nam Mỹ',AFN:'Bắc Phi',AFW:'Tây Phi',AFC:'Trung Phi',AFE:'Đông Phi',AFS:'Nam Phi',OC:'Châu Đại Dương',PO:'Vùng cực'};
+const CONT={all:['Tất cả',[]],AS:['Châu Á',['SEA','EA','NA','CA','SA','WA']],EU:['Châu Âu',['EU']],AM:['Châu Mỹ',['AMN','AMC','AMS']],AF:['Châu Phi',['AFN','AFW','AFC','AFE','AFS']],OC:['Châu Đại Dương',['OC']],PO:['Vùng cực',['PO']]};
+const RK=Object.values(CONT).flatMap(x=>x[1]),contOf=r=>Object.keys(CONT).find(k=>CONT[k][1].includes(r));
+const CN={VN:'Việt Nam',TH:'Thái Lan',LA:'Lào',KH:'Campuchia',MM:'Myanmar',MY:'Malaysia',SG:'Singapore',ID:'Indonesia',PH:'Philippines',BN:'Brunei',TL:'Timor-Leste',
+CN:'Trung Quốc',HK:'Hồng Kông',MO:'Ma Cao',TW:'Đài Loan',JP:'Nhật Bản',KR:'Hàn Quốc',KP:'Triều Tiên',MN:'Mông Cổ',RU:'Nga (phần châu Á)',
+KZ:'Kazakhstan',UZ:'Uzbekistan',KG:'Kyrgyzstan',TJ:'Tajikistan',TM:'Turkmenistan',IN:'Ấn Độ',PK:'Pakistan',BD:'Bangladesh',NP:'Nepal',BT:'Bhutan',LK:'Sri Lanka',MV:'Maldives',AF:'Afghanistan',
+TR:'Thổ Nhĩ Kỳ',IR:'Iran',IQ:'Iraq',GE:'Gruzia',AM:'Armenia',AZ:'Azerbaijan',CY:'Síp',SA:'Ả Rập Xê Út',AE:'UAE',QA:'Qatar',BH:'Bahrain',KW:'Kuwait',OM:'Oman',YE:'Yemen',JO:'Jordan',IL:'Israel',PS:'Palestine',LB:'Liban',SY:'Syria',EG:'Ai Cập (Bán đảo Sinai)',CX:'Đảo Christmas',CC:'Quần đảo Cocos (Keeling)',
+FR:'Pháp',MC:'Monaco',BE:'Bỉ',NL:'Hà Lan',LU:'Luxembourg',CH:'Thụy Sĩ',LI:'Liechtenstein',AT:'Áo',DE:'Đức',GB:'Vương quốc Anh',IE:'Ireland',IM:'Đảo Man',JE:'Jersey',GG:'Guernsey',GI:'Gibraltar',ES:'Tây Ban Nha',PT:'Bồ Đào Nha',AD:'Andorra',
+IT:'Ý',SM:'San Marino',VA:'Vatican',MT:'Malta',SI:'Slovenia',HR:'Croatia',BA:'Bosnia và Herzegovina',ME:'Montenegro',AL:'Albania',GR:'Hy Lạp',NO:'Na Uy',SJ:'Svalbard & Jan Mayen',SE:'Thụy Điển',FI:'Phần Lan',DK:'Đan Mạch',FO:'Quần đảo Faroe',IS:'Iceland',EE:'Estonia',LV:'Latvia',LT:'Litva',
+PL:'Ba Lan',CZ:'Séc',SK:'Slovakia',HU:'Hungary',RO:'Romania',BG:'Bulgaria',RS:'Serbia',XK:'Kosovo',MK:'Bắc Macedonia',MD:'Moldova',UA:'Ukraina',BY:'Belarus',RU_EU:'Nga (phần châu Âu)',FR_AM:'Pháp hải ngoại – Caribe & Bắc Mỹ',FR_AF:'Pháp hải ngoại – Ấn Độ Dương & Nam Cực',FR_OC:'Pháp hải ngoại – Thái Bình Dương',GL:'Greenland',EG_SINAI:'Ai Cập (Bán đảo Sinai)',
+US:'Hoa Kỳ',CA:'Canada',MX:'Mexico',BM:'Bermuda',PR:'Puerto Rico',VI:'Quần đảo Virgin (Mỹ)',
+GT:'Guatemala',BZ:'Belize',HN:'Honduras',SV:'El Salvador',NI:'Nicaragua',CR:'Costa Rica',PA:'Panama',
+CU:'Cuba',JM:'Jamaica',HT:'Haiti',DO:'Cộng hòa Dominica',BS:'Bahamas',TT:'Trinidad và Tobago',BB:'Barbados',GD:'Grenada',LC:'Saint Lucia',VC:'Saint Vincent và Grenadines',AG:'Antigua và Barbuda',DM:'Dominica',KN:'Saint Kitts và Nevis',VG:'Quần đảo Virgin (Anh)',AI:'Anguilla',MS:'Montserrat',KY:'Quần đảo Cayman',TC:'Turks và Caicos',AW:'Aruba',CW:'Curaçao',SX:'Sint Maarten',BQ:'Caribe Hà Lan',
+BR:'Brazil',AR:'Argentina',CL:'Chile',UY:'Uruguay',PY:'Paraguay',FK:'Quần đảo Falkland',CO:'Colombia',VE:'Venezuela',EC:'Ecuador',PE:'Peru',BO:'Bolivia',GY:'Guyana',SR:'Suriname',
+EG:'Ai Cập',MA:'Maroc',DZ:'Algeria',TN:'Tunisia',LY:'Libya',EH:'Tây Sahara',SD:'Sudan',SS:'Nam Sudan',ER:'Eritrea',DJ:'Djibouti',SO:'Somalia',ET:'Ethiopia',
+MR:'Mauritania',SN:'Senegal',GM:'Gambia',GW:'Guinea-Bissau',GN:'Guinea',SL:'Sierra Leone',LR:'Liberia',CI:'Bờ Biển Ngà',ML:'Mali',BF:'Burkina Faso',GH:'Ghana',TG:'Togo',BJ:'Benin',NE:'Niger',NG:'Nigeria',CV:'Cabo Verde',
+TD:'Tchad',CM:'Cameroon',CF:'Cộng hòa Trung Phi',GQ:'Guinea Xích Đạo',GA:'Gabon',CG:'Congo',CD:'CHDC Congo',ST:'São Tomé và Príncipe',AO:'Angola',RW:'Rwanda',BI:'Burundi',
+KE:'Kenya',UG:'Uganda',TZ:'Tanzania',MW:'Malawi',MG:'Madagascar',KM:'Comoros',MU:'Mauritius',SC:'Seychelles',IO:'Lãnh thổ Ấn Độ Dương (Anh)',
+ZA:'Nam Phi',NA:'Namibia',BW:'Botswana',ZW:'Zimbabwe',ZM:'Zambia',MZ:'Mozambique',LS:'Lesotho',SZ:'Eswatini',SH:'Saint Helena',
+AU:'Úc',NZ:'New Zealand',PG:'Papua New Guinea',FJ:'Fiji',SB:'Quần đảo Solomon',VU:'Vanuatu',WS:'Samoa',TO:'Tonga',KI:'Kiribati',TV:'Tuvalu',NR:'Nauru',FM:'Micronesia',MH:'Quần đảo Marshall',PW:'Palau',AS:'Samoa thuộc Mỹ',GU:'Guam',MP:'Quần đảo Bắc Mariana',UM:'Các tiểu đảo xa của Mỹ',CK:'Quần đảo Cook',NU:'Niue',TK:'Tokelau',NF:'Đảo Norfolk',PN:'Quần đảo Pitcairn',
+AQ:'Châu Nam Cực',ARC:'Vùng Bắc Cực',BV:'Đảo Bouvet',HM:'Đảo Heard và McDonald',GS:'Nam Georgia và Nam Sandwich'};
+const K=s=>s.group||s.country;
+const ink=(reg)=>{const k=V[st.v][1];return k<0?['#A3A8A4','#A3A8A4']:[INK[INKOF[reg]||reg][k],'#D9553F']};
+const inkVars=reg=>{const [i,a]=ink(reg);return `--ink:${i};--acc:${a}`};
+const F={rec:'Khuôn đề xuất',C:'Tròn',R:'Chữ nhật',O:'Oval',G:'Bát giác'};
+const FS={C:'tron',R:'chu-nhat',O:'oval',G:'bat-giac'};
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+let S=[],ORDER=[],st={k:'all',r:'all',c:'all',v:'primary',f:'rec',q:'',d:''},df='C';
+try{Object.assign(st,JSON.parse(localStorage.getItem('stampa-gal')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+const fmt=d=>{const [y,m,dd]=d.split('-');return `${dd} ${MON[+m-1]} ${y}`};
+const dateTxt=()=>st.v==='unvisited'?'· · ·':fmt(st.d||today());
+const fr=s=>st.f==='rec'?s.recommended:st.f;
+const FONT='\'Be Vietnam Pro\', \'Noto Sans\', \'Noto Sans Thai\', \'Noto Sans Lao\', \'Noto Sans Khmer\', \'Noto Sans Myanmar\', \'Noto Sans SC\', \'Noto Sans TC\', \'Noto Sans JP\', \'Noto Sans KR\', \'Noto Sans Arabic\', \'Noto Sans Hebrew\', \'Noto Sans Devanagari\', \'Noto Sans Bengali\', \'Noto Sans Sinhala\', \'Noto Sans Thaana\', \'Noto Serif Tibetan\', \'Noto Sans Georgian\', \'Noto Sans Armenian\', \'Noto Sans Ethiopic\', sans-serif',MONO='ui-monospace, \'SF Mono\', Menlo, monospace';
+const live=(s,f)=>s.svgs[f||fr(s)].replace('§DATE§',dateTxt()).replaceAll('§F§',FONT).replaceAll('§M§',MONO);
+const solid=(s,f)=>{const [i,a]=ink(s.region);return live(s,f).replaceAll('var(--ink)',i).replaceAll('var(--acc)',a)};
+const save=()=>{try{localStorage.setItem('stampa-gal',JSON.stringify(st))}catch(e){}};
+function seg(el,obj,key){el.innerHTML=Object.entries(obj).map(([k,v])=>`<button data-k="${k}" aria-pressed="${st[key]===k}">${Array.isArray(v)?v[0]:v}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.k;if(key==='k'){st.r='all';st.c='all';rseg();cseg()}save();el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}}
+function sel(el,obj,key,label){el.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}"${st[key]===k?' selected':''}>${(t=>label&&!t.startsWith(label)?label+': '+t.toLowerCase():t)(Array.isArray(v)?v[0]:v)}</option>`).join('');
+ el.onchange=()=>{st[key]=el.value;save();render()}}
+const regsOfK=()=>st.k==='all'?RK:CONT[st.k][1];
+function rseg(){const el=$('fr'),rs=regsOfK();el.hidden=rs.length<2;
+ el.innerHTML=`<option value="all">${st.k==='all'?'Mọi tiểu vùng':'Mọi tiểu vùng · '+CONT[st.k][0]}</option>`+rs.map(r=>`<option value="${r}"${st.r===r?' selected':''}>${R[r]}</option>`).join('');
+ el.onchange=()=>{st.r=el.value;st.c='all';cseg();save();render()}}
+function cseg(){const el=$('fc'),reg=c=>S.find(s=>K(s)===c).region,opt=c=>`<option value="${c}"${st.c===c?' selected':''}>${esc(CN[c]||c)}</option>`;
+ const rs=st.r!=='all'?[st.r]:regsOfK();
+ const lab=st.r!=='all'?R[st.r]:st.k!=='all'?CONT[st.k][0]:'';
+ el.innerHTML=`<option value="all">Mọi quốc gia${lab?' · '+lab:''}</option>`+rs.map(r=>{const cs=ORDER.filter(c=>reg(c)===r);if(!cs.length)return '';return rs.length>1?`<optgroup label="${R[r]}">${cs.map(opt).join('')}</optgroup>`:cs.map(opt).join('')}).join('');
+ el.onchange=()=>{st.c=el.value;save();render()}}
+function card(s,i){return `<button class="card" data-i="${i}"><div class="st">${live(s)}</div><b>${esc(s.is_country?s.name+' (quốc gia)':s.name)}</b><small>${esc(s.landmark_vi)}</small></button>`}
+let pend=[],io=null;
+function more(){const out=$('out');out.querySelector('.more')?.remove();out.insertAdjacentHTML('beforeend',pend.splice(0,8).join(''));
+ if(pend.length){out.insertAdjacentHTML('beforeend','<div class="more" aria-hidden="true"></div>');io.observe(out.querySelector('.more'))}}
+function render(){
+ const mode=V[st.v][2];const out=$('out');out.className='v-'+mode;
+ const q=st.q.trim().toLowerCase(),rs=st.r!=='all'?[st.r]:regsOfK();
+ const hit=S.map((s,i)=>[s,i]).filter(([s])=>rs.includes(s.region)&&(st.c==='all'||K(s)===st.c)&&(!q||(s.name+' '+s.native+' '+s.landmark_vi+' '+s.landmark_en+' '+s.slug+' '+(CN[K(s)]||'')).toLowerCase().includes(q)));
+ const parts=[];let lastR='';
+ for(const c of ORDER){const prov=hit.filter(([s])=>K(s)===c&&!s.is_country),cty=hit.filter(([s])=>K(s)===c&&s.is_country);
+  if(!prov.length&&!cty.length)continue;
+  const reg=(prov[0]||cty[0])[0].region;
+  let h='';if(st.c==='all'&&reg!==lastR){h+=`<h2 class="rg">${st.k==='all'?CONT[contOf(reg)][0]+' · ':''}${R[reg]}</h2>`;lastR=reg}
+  parts.push(h+`<section style="${inkVars(reg)}"><h2>${CN[c]||c} <span class="note">· ${prov.length} tỉnh thành${cty.length?' + dấu quốc gia':''}</span></h2><div class="grid">${cty.concat(prov).map(([s,i])=>card(s,i)).join('')}</div></section>`)}
+ io&&io.disconnect();io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))more()},{rootMargin:'1200px'});
+ out.innerHTML=parts.length?'':'<p>Không có con dấu nào khớp.</p>';pend=parts;if(parts.length)more();
+ $('count').textContent=`${hit.length.toLocaleString('vi-VN')} con dấu · ${F[st.f].toLowerCase()} · biến thể ${V[st.v][0].toLowerCase()} · ngày ${dateTxt()}`;
+}
+function open(i){const s=S[i];df=fr(s);
+ const mode=V[st.v][2],bg=mode==='dark'?'#121412':'#F4EFE4',[i0,a0]=ink(s.region);
+ for(const el of [$('dst'),$('alts')]){el.style.setProperty('--ink',i0);el.style.setProperty('--acc',a0)}
+ $('dst').style.background=bg;
+ const show=()=>{$('dst').innerHTML=live(s,df);
+  $('alts').innerHTML='CROG'.split('').map(f=>`<button data-f="${f}" aria-pressed="${f===df}"><div class="st" style="background:${bg}">${live(s,f)}</div>${F[f]}${f===s.recommended?' ★':''}</button>`).join('');
+  $('dfr').textContent=`${F[df]}${df===s.recommended?' (đề xuất — '+s.frame_reason+')':' (khuôn đề xuất: '+F[s.recommended]+')'}`;
+  $('dfile').textContent=`svg/${st.v}/${s.country}/${s.is_country?'_country':s.slug}--${FS[df]}.svg`;$('msg').textContent=''};
+ $('alts').onclick=e=>{const b=e.target.closest('button');if(b){df=b.dataset.f;show()}};
+ $('dn').textContent=s.name;$('dnat').textContent=[s.native,(CN[K(s)]||s.country)+' · '+R[s.region]+(R[s.region]===CONT[contOf(s.region)][0]?'':' · '+CONT[contOf(s.region)][0])].filter(Boolean).join(' · ');$('dlm').textContent=`${s.landmark_vi} (${s.landmark_en})`;
+ $('dic').textContent=s.icon;$('mvi').textContent=s.microcopy_vi;$('men').textContent=s.microcopy_en;show();
+ $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(solid(s,df));$('msg').textContent='Đã sao chép SVG ('+F[df].toLowerCase()+', '+V[st.v][0].toLowerCase()+').'}catch(e){$('msg').textContent='Trình duyệt không cho sao chép ở đây.'}};
+ $('dlg').showModal()}
+$('cl').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('out').onclick=e=>{const b=e.target.closest('.card');if(b)open(+b.dataset.i)};
+$('q').value=st.q;$('q').oninput=e=>{st.q=e.target.value;save();render()};
+$('dt').value=st.d||today();$('dt').onchange=e=>{st.d=e.target.value;save();render()};
+seg($('fk'),Object.fromEntries(Object.entries(CONT).map(([k,v])=>[k,v[0]])),'k');sel($('ff'),F,'f','Khuôn');sel($('fv'),V,'v','Màu');
+fetch('stamps.json').then(r=>r.json()).then(d=>{S=d;ORDER=[...new Set(S.map(K))];const rg=c=>RK.indexOf(S.find(s=>K(s)===c).region);ORDER=ORDER.map((c,i)=>[c,i]).sort((a,b)=>rg(a[0])-rg(b[0])||a[1]-b[1]).map(x=>x[0]);if(!CONT[st.k])st.k='all';if(!regsOfK().includes(st.r))st.r='all';if(!ORDER.includes(st.c))st.c='all';rseg();cseg();
+ const prov=S.filter(s=>!s.is_country).length;
+ $('figs').innerHTML=[[new Set(S.map(s=>s.country)).size,'quốc gia & vùng lãnh thổ'],[prov,'tỉnh thành'],[S.length*4,'con dấu (× 4 khuôn)'],[S.length*16,'file SVG (× 4 biến thể)']].map(([n,l])=>`<div><b>${n.toLocaleString('vi-VN')}</b><span>${l}</span></div>`).join('');
+ const pk=[['JP','kyoto'],['VN','da-nang'],['BR','br-country']].map(([c,x])=>S.find(s=>s.country===c&&s.slug===x)||S.find(s=>s.country===c&&s.is_country)).filter(Boolean);
+ $('peek').innerHTML=pk.map(s=>`<div class="st" style="--ink:${INK[s.region][0]};--acc:#D9553F">${s.svgs[s.recommended].replace('§DATE§',fmt(today()))}</div>`).join('');
+ render()}).catch(()=>{$('count').textContent='Không tải được dữ liệu con dấu.'});
+}
+</script>
+</body>
+</html>
