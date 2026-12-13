@@ -1,0 +1,50 @@
+{
+ "unread_count": 3,
+ "items": [
+  {
+   "id": "n1",
+   "type": "like",
+   "actor": "Hà",
+   "seed": 7,
+   "text": "Hà đã thích hành trình Đà Lạt mùa dã quỳ",
+   "at": "2026-12-13T08:30:00+07:00",
+   "read": false
+  },
+  {
+   "id": "n2",
+   "type": "comment",
+   "actor": "Minh",
+   "seed": 5,
+   "text": "Minh bình luận: \"Đường lên Langbiang có khó đi không?\"",
+   "at": "2026-12-12T21:10:00+07:00",
+   "read": false
+  },
+  {
+   "id": "n3",
+   "type": "follow",
+   "actor": "Linh",
+   "seed": 6,
+   "text": "Linh đã bắt đầu theo dõi bạn",
+   "at": "2026-12-12T09:00:00+07:00",
+   "read": false
+  },
+  {
+   "id": "n4",
+   "type": "milestone",
+   "actor": null,
+   "seed": 0,
+   "text": "Bạn đã đi được 2.500 km với Stampa!",
+   "at": "2026-05-01T20:00:00+07:00",
+   "read": true
+  },
+  {
+   "id": "n5",
+   "type": "stamp_reminder",
+   "actor": null,
+   "seed": 0,
+   "text": "Còn 53 tỉnh đang chờ con dấu của bạn.",
+   "at": "2026-04-02T09:00:00+07:00",
+   "read": true
+  }
+ ]
+}

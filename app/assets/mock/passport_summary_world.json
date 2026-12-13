@@ -1,0 +1,32 @@
+{
+ "scope": "world",
+ "headline": {
+  "stamped": 6,
+  "total": 238,
+  "percent": 2.5
+ },
+ "stats": {
+  "distance_km": 2586.4,
+  "moving_seconds": 169200,
+  "trips_count": 3,
+  "landmarks_count": 16,
+  "likes_received": 15
+ },
+ "quick": {
+  "collection": {
+   "stamped": 6,
+   "total": 238
+  },
+  "extreme_points": {
+   "touched": 1,
+   "total": 4
+  }
+ },
+ "covered_continents": [
+  {
+   "code": "AS",
+   "stamped": 6,
+   "total": 52
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "items": [
+  {
+   "slug": "ha-noi",
+   "status": "stamped",
+   "stamped_at": "2025-09-20T10:05:00+07:00",
+   "method": "gps_auto",
+   "frame": "C",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "ha-giang",
+   "status": "stamped",
+   "stamped_at": "2025-10-02T07:40:00+07:00",
+   "method": "gps_auto",
+   "frame": "R",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "ninh-binh",
+   "status": "stamped",
+   "stamped_at": "2025-10-06T15:20:00+07:00",
+   "method": "gps_auto",
+   "frame": "G",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "quang-ninh",
+   "status": "stamped",
+   "stamped_at": "2025-11-11T09:00:00+07:00",
+   "method": "manual_checkin",
+   "frame": "O",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "thua-thien-hue",
+   "status": "stamped",
+   "stamped_at": "2025-12-24T16:30:00+07:00",
+   "method": "gps_auto",
+   "frame": "G",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "da-nang",
+   "status": "stamped",
+   "stamped_at": "2025-12-26T11:10:00+07:00",
+   "method": "gps_auto",
+   "frame": "C",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "ho-chi-minh",
+   "status": "stamped",
+   "stamped_at": "2026-01-03T08:00:00+07:00",
+   "method": "gps_auto",
+   "frame": "C",
+   "variant": "primary",
+   "trips_count": 2
+  },
+  {
+   "slug": "lam-dong",
+   "status": "stamped",
+   "stamped_at": "2026-02-17T09:12:00+07:00",
+   "method": "gps_auto",
+   "frame": "C",
+   "variant": "primary",
+   "trips_count": 2
+  },
+  {
+   "slug": "binh-thuan",
+   "status": "stamped",
+   "stamped_at": "2026-04-28T14:45:00+07:00",
+   "method": "gps_auto",
+   "frame": "C",
+   "variant": "primary",
+   "trips_count": 1
+  },
+  {
+   "slug": "khanh-hoa",
+   "status": "stamped",
+   "stamped_at": "2026-04-30T17:20:00+07:00",
+   "method": "gps_auto",
+   "frame": "O",
+   "variant": "primary",
+   "trips_count": 1
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "featured_trips": [
+  {
+   "trip_id": "trp_x1",
+   "title": "Hà Giang mùa tam giác mạch",
+   "author": "Minh",
+   "author_seed": 5,
+   "distance_km": 412,
+   "days": 4,
+   "likes_count": 892,
+   "cover_seed": 41
+  },
+  {
+   "trip_id": "trp_x2",
+   "title": "Tà Xùa săn mây",
+   "author": "Tuấn",
+   "author_seed": 8,
+   "distance_km": 356,
+   "days": 3,
+   "likes_count": 540,
+   "cover_seed": 42
+  },
+  {
+   "trip_id": "trp_x3",
+   "title": "Côn Đảo 3 ngày",
+   "author": "Hà",
+   "author_seed": 7,
+   "distance_km": 120,
+   "days": 3,
+   "likes_count": 311,
+   "cover_seed": 43
+  }
+ ],
+ "popular_destinations": [
+  {
+   "slug": "lam-dong",
+   "name": "Lâm Đồng",
+   "visited_by_me": true,
+   "visitors_count": 15230,
+   "seed": 13
+  },
+  {
+   "slug": "ha-giang",
+   "name": "Hà Giang",
+   "visited_by_me": true,
+   "visitors_count": 12100,
+   "seed": 22
+  },
+  {
+   "slug": "quang-ninh",
+   "name": "Quảng Ninh",
+   "visited_by_me": true,
+   "visitors_count": 11800,
+   "seed": 44
+  },
+  {
+   "slug": "kien-giang",
+   "name": "Kiên Giang",
+   "visited_by_me": false,
+   "visitors_count": 9800,
+   "seed": 45
+  },
+  {
+   "slug": "lao-cai",
+   "name": "Lào Cai",
+   "visited_by_me": false,
+   "visitors_count": 9400,
+   "seed": 46
+  },
+  {
+   "slug": "quang-nam",
+   "name": "Quảng Nam",
+   "visited_by_me": false,
+   "visitors_count": 8800,
+   "seed": 47
+  }
+ ],
+ "regions": [
+  {
+   "code": "VN-RRD",
+   "name": "Đồng bằng sông Hồng"
+  },
+  {
+   "code": "VN-NMM",
+   "name": "Trung du & Miền núi Bắc Bộ"
+  },
+  {
+   "code": "VN-NCC",
+   "name": "Bắc Trung Bộ"
+  },
+  {
+   "code": "VN-SCC",
+   "name": "Duyên hải Nam Trung Bộ"
+  },
+  {
+   "code": "VN-CHSE",
+   "name": "Tây Nguyên & Đông Nam Bộ"
+  },
+  {
+   "code": "VN-MKD",
+   "name": "Đồng bằng sông Cửu Long"
+  }
+ ]
+}

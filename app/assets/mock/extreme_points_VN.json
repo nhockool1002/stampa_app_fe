@@ -1,0 +1,43 @@
+{
+ "country": "VN",
+ "points": [
+  {
+   "code": "north",
+   "name": "Cột cờ Lũng Cú",
+   "province": "Hà Giang",
+   "lat": 23.3638,
+   "lng": 105.3164,
+   "touched": true,
+   "touched_at": "2025-10-02T07:40:00+07:00"
+  },
+  {
+   "code": "west",
+   "name": "Ngã ba biên giới A Pa Chải",
+   "province": "Điện Biên",
+   "lat": 22.4032,
+   "lng": 102.1442,
+   "touched": false,
+   "touched_at": null
+  },
+  {
+   "code": "east",
+   "name": "Mũi Đôi",
+   "province": "Khánh Hoà",
+   "lat": 12.6478,
+   "lng": 109.4626,
+   "touched": false,
+   "touched_at": null
+  },
+  {
+   "code": "south",
+   "name": "Mũi Cà Mau",
+   "province": "Cà Mau",
+   "lat": 8.6111,
+   "lng": 104.7247,
+   "touched": false,
+   "touched_at": null
+  }
+ ],
+ "touched": 1,
+ "total": 4
+}

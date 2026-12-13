@@ -1,0 +1,88 @@
+{
+ "groups": [
+  {
+   "type": "pass",
+   "type_name": "Đèo dốc",
+   "items": [
+    {
+     "place_id": "plc_mapileng",
+     "name": "Đèo Mã Pí Lèng",
+     "province": "Hà Giang",
+     "visits": 1
+    },
+    {
+     "place_id": "plc_prenn",
+     "name": "Đèo Prenn",
+     "province": "Lâm Đồng",
+     "visits": 2
+    }
+   ]
+  },
+  {
+   "type": "lighthouse",
+   "type_name": "Hải đăng",
+   "items": [
+    {
+     "place_id": "plc_kega",
+     "name": "Hải đăng Kê Gà",
+     "province": "Bình Thuận",
+     "visits": 3
+    }
+   ]
+  },
+  {
+   "type": "peak",
+   "type_name": "Đỉnh núi",
+   "items": [
+    {
+     "place_id": "plc_langbiang",
+     "name": "Đỉnh Langbiang",
+     "province": "Lâm Đồng",
+     "visits": 2
+    }
+   ]
+  },
+  {
+   "type": "waterfall",
+   "type_name": "Thác",
+   "items": [
+    {
+     "place_id": "plc_datanla",
+     "name": "Thác Datanla",
+     "province": "Lâm Đồng",
+     "visits": 1
+    }
+   ]
+  },
+  {
+   "type": "extreme",
+   "type_name": "Điểm cực",
+   "items": [
+    {
+     "place_id": "plc_lungcu",
+     "name": "Cột cờ Lũng Cú",
+     "province": "Hà Giang",
+     "visits": 1
+    }
+   ]
+  },
+  {
+   "type": "beach",
+   "type_name": "Bãi biển",
+   "items": [
+    {
+     "place_id": "plc_muine",
+     "name": "Đồi cát & biển Mũi Né",
+     "province": "Bình Thuận",
+     "visits": 1
+    },
+    {
+     "place_id": "plc_vinhhy",
+     "name": "Vịnh Vĩnh Hy",
+     "province": "Ninh Thuận",
+     "visits": 1
+    }
+   ]
+  }
+ ]
+}

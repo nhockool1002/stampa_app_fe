@@ -1,0 +1,54 @@
+{
+ "types": [
+  {
+   "code": "pass",
+   "name": "Đèo dốc",
+   "color": "#DF9B74"
+  },
+  {
+   "code": "lighthouse",
+   "name": "Hải đăng",
+   "color": "#76C7C0"
+  },
+  {
+   "code": "island",
+   "name": "Đảo",
+   "color": "#7DAAD6"
+  },
+  {
+   "code": "peak",
+   "name": "Đỉnh núi",
+   "color": "#86C798"
+  },
+  {
+   "code": "waterfall",
+   "name": "Thác",
+   "color": "#76C7C0"
+  },
+  {
+   "code": "cave",
+   "name": "Hang động",
+   "color": "#CFA0A2"
+  },
+  {
+   "code": "extreme",
+   "name": "Điểm cực",
+   "color": "#E38F8B"
+  },
+  {
+   "code": "lake",
+   "name": "Hồ & sông",
+   "color": "#7DAAD6"
+  },
+  {
+   "code": "border",
+   "name": "Mốc biên giới",
+   "color": "#D6BE76"
+  },
+  {
+   "code": "beach",
+   "name": "Bãi biển",
+   "color": "#B19CD9"
+  }
+ ]
+}

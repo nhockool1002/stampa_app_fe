@@ -1,0 +1,25 @@
+{
+ "items": [
+  {
+   "id": "c1",
+   "author": "Minh",
+   "seed": 5,
+   "text": "Đẹp quá! Đường lên Langbiang có khó đi không?",
+   "at": "2026-02-20T08:00:00+07:00"
+  },
+  {
+   "id": "c2",
+   "author": "Nhựt Nguyễn",
+   "seed": 3,
+   "text": "Đi xe jeep lên đỉnh là nhẹ nhàng nhất nha.",
+   "at": "2026-02-20T09:12:00+07:00"
+  },
+  {
+   "id": "c3",
+   "author": "Hà",
+   "seed": 7,
+   "text": "Dã quỳ năm nay nở sớm ghê.",
+   "at": "2026-02-21T07:30:00+07:00"
+  }
+ ]
+}

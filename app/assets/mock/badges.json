@@ -1,0 +1,22 @@
+{
+ "badges": [
+  {
+   "code": "passes_100",
+   "name": "100 con đèo",
+   "progress": 12,
+   "target": 100
+  },
+  {
+   "code": "coastal_28",
+   "name": "28 tỉnh ven biển",
+   "progress": 7,
+   "target": 28
+  },
+  {
+   "code": "unesco_vn",
+   "name": "Di sản UNESCO Việt Nam",
+   "progress": 3,
+   "target": 8
+  }
+ ]
+}

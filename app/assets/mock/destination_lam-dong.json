@@ -1,0 +1,36 @@
+{
+ "slug": "lam-dong",
+ "country": "VN",
+ "name": "Lâm Đồng",
+ "region_name": "Tây Nguyên",
+ "hero_seed": 13,
+ "my_status": {
+  "stamped": true,
+  "stamped_at": "2026-02-17T09:12:00+07:00"
+ },
+ "best_season": {
+  "months": [
+   11,
+   12,
+   1,
+   2,
+   3
+  ],
+  "text": "Tháng 11 – Tháng 3: Mùa hoa dã quỳ & nắng hanh"
+ },
+ "stats": {
+  "places_count": 31,
+  "my_visits": 11,
+  "types_count": 10
+ },
+ "place_ids": [
+  "plc_langbiang",
+  "plc_xuanhuong",
+  "plc_datanla",
+  "plc_prenn",
+  "plc_tuyenlam",
+  "plc_pongour",
+  "plc_tadung",
+  "plc_baoloc"
+ ]
+}

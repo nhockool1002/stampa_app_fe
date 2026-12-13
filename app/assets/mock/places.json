@@ -1,0 +1,164 @@
+{
+ "places": [
+  {
+   "name": "Đỉnh Langbiang",
+   "type": "peak",
+   "summary": "Nóc nhà Đà Lạt, săn mây buổi sớm.",
+   "lat": 12.0469,
+   "lng": 108.4414,
+   "elevation_m": 2167,
+   "visited": true,
+   "visits": 2,
+   "wishlisted": false,
+   "visitors_count": 5230,
+   "seed": 13,
+   "place_id": "plc_langbiang",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Đỉnh núi"
+  },
+  {
+   "name": "Hồ Xuân Hương",
+   "type": "lake",
+   "summary": "Trái tim thành phố, đẹp nhất lúc sương tan.",
+   "lat": 11.9414,
+   "lng": 108.4419,
+   "elevation_m": 1480,
+   "visited": true,
+   "visits": 2,
+   "wishlisted": false,
+   "visitors_count": 12030,
+   "seed": 12,
+   "place_id": "plc_xuanhuong",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Hồ & sông"
+  },
+  {
+   "name": "Thác Datanla",
+   "type": "waterfall",
+   "summary": "Máng trượt xuyên rừng thông xuống chân thác.",
+   "lat": 11.9036,
+   "lng": 108.4497,
+   "elevation_m": 1350,
+   "visited": true,
+   "visits": 1,
+   "wishlisted": false,
+   "visitors_count": 8100,
+   "seed": 15,
+   "place_id": "plc_datanla",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Thác"
+  },
+  {
+   "name": "Đèo Prenn",
+   "type": "pass",
+   "summary": "Cửa ngõ phía nam vào Đà Lạt giữa rừng thông.",
+   "lat": 11.8761,
+   "lng": 108.4632,
+   "elevation_m": 1300,
+   "visited": true,
+   "visits": 2,
+   "wishlisted": false,
+   "visitors_count": 4300,
+   "seed": 17,
+   "place_id": "plc_prenn",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Đèo dốc"
+  },
+  {
+   "name": "Hồ Tuyền Lâm",
+   "type": "lake",
+   "summary": "Hồ lớn giữa rừng thông, chèo SUP lúc bình minh.",
+   "lat": 11.8964,
+   "lng": 108.4211,
+   "elevation_m": 1350,
+   "visited": false,
+   "visits": 0,
+   "wishlisted": true,
+   "visitors_count": 3900,
+   "seed": 18,
+   "place_id": "plc_tuyenlam",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Hồ & sông"
+  },
+  {
+   "name": "Thác Pongour",
+   "type": "waterfall",
+   "summary": "Thác bậc thang 'Nam thiên đệ nhất thác'.",
+   "lat": 11.6889,
+   "lng": 108.2639,
+   "elevation_m": 900,
+   "visited": false,
+   "visits": 0,
+   "wishlisted": false,
+   "visitors_count": 2100,
+   "seed": 19,
+   "place_id": "plc_pongour",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Thác"
+  },
+  {
+   "name": "Hồ Tà Đùng",
+   "type": "lake",
+   "summary": "'Vịnh Hạ Long trên cao nguyên' lúc sương sớm.",
+   "lat": 11.8417,
+   "lng": 107.9667,
+   "elevation_m": 780,
+   "visited": false,
+   "visits": 0,
+   "wishlisted": true,
+   "visitors_count": 1800,
+   "seed": 20,
+   "place_id": "plc_tadung",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Hồ & sông"
+  },
+  {
+   "name": "Đồi chè Bảo Lộc",
+   "type": "peak",
+   "summary": "Đồi chè xanh mướt, hương trà B'Lao.",
+   "lat": 11.548,
+   "lng": 107.807,
+   "elevation_m": 850,
+   "visited": true,
+   "visits": 1,
+   "wishlisted": false,
+   "visitors_count": 2600,
+   "seed": 11,
+   "place_id": "plc_baoloc",
+   "province": {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "country": "VN"
+   },
+   "type_name": "Đỉnh núi"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "privacy": {
+  "home_zone_enabled": true,
+  "home_zone_radius_m": 1000,
+  "publish_delay_hours": 24,
+  "strip_exif_on_public": true,
+  "default_trip_visibility": "private"
+ },
+ "appearance": {
+  "theme": "system",
+  "language": "vi",
+  "stamp_sound": true,
+  "haptic": true,
+  "reduce_motion": false
+ }
+}

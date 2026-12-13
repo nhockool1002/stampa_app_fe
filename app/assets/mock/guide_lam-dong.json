@@ -1,0 +1,182 @@
+{
+ "durations": {
+  "2d": [
+   {
+    "day": 1,
+    "distance_km": 42,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Săn mây đỉnh Langbiang"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Thác Datanla",
+       "Hồ Tuyền Lâm"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Chợ đêm Đà Lạt, ăn bánh tráng nướng"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "distance_km": 28,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Đồi chè Cầu Đất"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Đèo Prenn, cà phê view rừng thông"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Dạo hồ Xuân Hương"
+      ]
+     }
+    ]
+   }
+  ],
+  "3-4d": [
+   {
+    "day": 1,
+    "distance_km": 42,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Săn mây đỉnh Langbiang"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Thác Datanla"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Chợ đêm Đà Lạt"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "distance_km": 120,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Hồ Tà Đùng (đi sớm)"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Cắm trại ven hồ"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Về Đà Lạt"
+      ]
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "distance_km": 60,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Thác Pongour"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Đồi chè Cầu Đất"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Lẩu gà lá é"
+      ]
+     }
+    ]
+   }
+  ],
+  "5d+": [
+   {
+    "day": 1,
+    "distance_km": 42,
+    "slots": [
+     {
+      "part": "morning",
+      "items": [
+       "Langbiang"
+      ]
+     },
+     {
+      "part": "afternoon",
+      "items": [
+       "Datanla"
+      ]
+     },
+     {
+      "part": "evening",
+      "items": [
+       "Chợ đêm"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "faq": [
+  {
+   "key": "weather",
+   "question": "Không khí & Thời tiết",
+   "answer": "Mát quanh năm 15–24°C; sáng sớm và tối se lạnh, mang áo khoác mỏng."
+  },
+  {
+   "key": "stay",
+   "question": "Chỗ ngủ gợi ý",
+   "answer": "Homestay quanh hồ Xuân Hương tiện đi bộ; muốn yên tĩnh chọn khu Trại Mát hoặc Tà Nung."
+  },
+  {
+   "key": "local_tips",
+   "question": "Mẹo của dân địa phương",
+   "answer": "Săn mây Langbiang trước 5h30; tránh cuối tuần lễ để không kẹt đèo Prenn."
+  },
+  {
+   "key": "best_season",
+   "question": "Mùa đẹp nhất",
+   "answer": "Tháng 11 – 3: dã quỳ, nắng hanh; tháng 1–2 có mai anh đào."
+  },
+  {
+   "key": "transport",
+   "question": "Đường đi & Lưu ý xe máy/ô tô",
+   "answer": "Từ TP.HCM ~300 km qua đèo Bảo Lộc; đèo dốc, đi xe máy nên kiểm tra phanh và tránh đi đêm."
+  }
+ ]
+}

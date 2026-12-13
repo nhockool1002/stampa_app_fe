@@ -1,0 +1,172 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+
+import 'models.dart';
+
+/// Hợp đồng dữ liệu của app. Bản hiện tại dùng [MockStampaRepository] (đọc assets/mock/*.json);
+/// khi api-center sẵn sàng sẽ có ApiStampaRepository gọi `https://dev100-api-center.nhutnm.id.vn/api/v1/stampaapp`.
+abstract class StampaRepository {
+  Future<Profile> me();
+  Future<PassportSummary> passportSummary({required bool world});
+  Future<List<Destination>> destinations(String country);
+  Future<List<CountryInfo>> countries();
+  Future<List<VnRegion>> vnRegions();
+  Future<List<MyStamp>> myStamps(String country);
+  Future<Map<String, DateTime>> myCountryStamps();
+  Future<List<ExtremePoint>> extremePoints(String country);
+  Future<List<VisitedGroup>> visitedPlaces();
+  Future<List<Badge>> badges();
+  Future<List<PlaceType>> placeTypes();
+  Future<List<Trip>> myTrips();
+  Future<Trip> trip(String id);
+  Future<List<Comment>> comments(String tripId);
+  Future<DestinationPage> destinationPage(String slug);
+  Future<Guide> guide(String slug);
+  Future<Place> place(String id);
+  Future<List<FeedItem>> feed();
+  Future<List<FeedItem>> featuredTrips();
+  Future<List<({String slug, String name, bool visited, int visitors, int seed})>> popularDestinations();
+  Future<List<AppNotification>> notifications();
+  Future<({String headline, List<ProPlan> plans, List<List<String>> compare})> proPlans();
+  Future<String> stampSvgTemplate(String country, String slug, String frame);
+}
+
+class MockStampaRepository implements StampaRepository {
+  final _cache = <String, dynamic>{};
+
+  Future<dynamic> _j(String path) async => _cache[path] ??= jsonDecode(await rootBundle.loadString(path));
+  Future<Json> _m(String name) async => (await _j('assets/mock/$name.json')) as Json;
+  Future<void> _lag() => Future.delayed(const Duration(milliseconds: 250)); // mô phỏng mạng
+
+  @override
+  Future<Profile> me() async => Profile.fromJson(await _m('me'));
+
+  @override
+  Future<PassportSummary> passportSummary({required bool world}) async {
+    await _lag();
+    return PassportSummary.fromJson(await _m(world ? 'passport_summary_world' : 'passport_summary_VN'));
+  }
+
+  @override
+  Future<List<Destination>> destinations(String country) async {
+    final idx = (await _j('assets/stamps/index.json')) as Json;
+    return [for (final d in (idx['destinations'][country] as List? ?? const [])) Destination.fromJson(d)];
+  }
+
+  @override
+  Future<List<CountryInfo>> countries() async {
+    final idx = (await _j('assets/stamps/index.json')) as Json;
+    return [for (final c in idx['countries'] as List) CountryInfo.fromJson(c)];
+  }
+
+  @override
+  Future<List<VnRegion>> vnRegions() async {
+    final j = await _m('vn_regions');
+    return [
+      for (final r in j['regions'] as List)
+        VnRegion(r['code'], r['name'], [
+          for (final p in r['provinces'] as List) ProvincePoint(p['slug'], r['code'], LatLng((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble()))
+        ])
+    ];
+  }
+
+  @override
+  Future<List<MyStamp>> myStamps(String country) async {
+    if (country != 'VN') return const [];
+    return [for (final s in (await _m('stamps_VN'))['items'] as List) MyStamp.fromJson(s)];
+  }
+
+  @override
+  Future<Map<String, DateTime>> myCountryStamps() async =>
+      {for (final s in (await _m('stamps_world'))['items'] as List) s['iso'] as String: DateTime.parse(s['stamped_at'])};
+
+  @override
+  Future<List<ExtremePoint>> extremePoints(String country) async =>
+      [for (final p in (await _m('extreme_points_VN'))['points'] as List) ExtremePoint.fromJson(p)];
+
+  @override
+  Future<List<VisitedGroup>> visitedPlaces() async => [for (final g in (await _m('visited_places'))['groups'] as List) VisitedGroup.fromJson(g)];
+
+  @override
+  Future<List<Badge>> badges() async => [for (final b in (await _m('badges'))['badges'] as List) Badge.fromJson(b)];
+
+  @override
+  Future<List<PlaceType>> placeTypes() async => [for (final t in (await _m('place_types'))['types'] as List) PlaceType.fromJson(t)];
+
+  @override
+  Future<List<Trip>> myTrips() async {
+    await _lag();
+    return [for (final t in (await _m('trips'))['items'] as List) Trip.fromJson(t)];
+  }
+
+  @override
+  Future<Trip> trip(String id) async => (await myTrips()).firstWhere((t) => t.id == id);
+
+  @override
+  Future<List<Comment>> comments(String tripId) async {
+    if (tripId != 'trp_dalat') return const [];
+    return [for (final c in (await _m('comments_trp_dalat'))['items'] as List) Comment.fromJson(c)];
+  }
+
+  @override
+  Future<DestinationPage> destinationPage(String slug) async {
+    final j = Map<String, dynamic>.from(await _m('destination_lam-dong'));
+    if (slug != 'lam-dong') {
+      // Mock: tỉnh chưa có nội dung cẩm nang → chỉ tên + trạng thái (đúng mô tả GET_DESTINATION_PAGE).
+      final d = (await destinations('VN')).firstWhere((e) => e.slug == slug);
+      final mine = (await myStamps('VN')).where((s) => s.slug == slug).firstOrNull;
+      return DestinationPage(
+          slug: slug, name: d.name, regionName: 'Việt Nam', heroSeed: slug.hashCode % 50, stamped: mine != null, stampedAt: mine?.stampedAt,
+          seasonText: 'Cẩm nang cho nơi này đang được biên soạn.', placesCount: 0, myVisits: mine == null ? 0 : 1, typesCount: 0, placeIds: const []);
+    }
+    return DestinationPage.fromJson(j);
+  }
+
+  @override
+  Future<Guide> guide(String slug) async => Guide.fromJson(await _m('guide_lam-dong'));
+
+  @override
+  Future<Place> place(String id) async {
+    final all = ((await _m('places'))['places'] as List).cast<Json>();
+    return Place.fromJson(all.firstWhere((p) => p['place_id'] == id, orElse: () => all.first));
+  }
+
+  Future<List<Place>> places(List<String> ids) async => [for (final id in ids) await place(id)];
+
+  @override
+  Future<List<FeedItem>> feed() async {
+    await _lag();
+    return [for (final f in (await _m('feed'))['items'] as List) FeedItem.fromJson(f)];
+  }
+
+  @override
+  Future<List<FeedItem>> featuredTrips() => feed();
+
+  @override
+  Future<List<({String slug, String name, bool visited, int visitors, int seed})>> popularDestinations() async => [
+        for (final d in (await _m('explore_home'))['popular_destinations'] as List)
+          (slug: d['slug'] as String, name: d['name'] as String, visited: d['visited_by_me'] as bool, visitors: d['visitors_count'] as int, seed: d['seed'] as int)
+      ];
+
+  @override
+  Future<List<AppNotification>> notifications() async =>
+      [for (final n in (await _m('notifications'))['items'] as List) AppNotification.fromJson(n)];
+
+  @override
+  Future<({String headline, List<ProPlan> plans, List<List<String>> compare})> proPlans() async {
+    final j = await _m('pro_plans');
+    return (
+      headline: j['headline'] as String,
+      plans: [for (final p in j['plans'] as List) ProPlan.fromJson(p)],
+      compare: [for (final r in j['compare'] as List) List<String>.from(r)]
+    );
+  }
+
+  @override
+  Future<String> stampSvgTemplate(String country, String slug, String frame) async {
+    const fs = {'C': 'tron', 'R': 'chu-nhat', 'O': 'oval', 'G': 'bat-giac'};
+    final path = slug == '_country' ? 'assets/stamps/countries/$country.svg' : 'assets/stamps/$country/$slug--${fs[frame]}.svg';
+    return _cache[path] ??= await rootBundle.loadString(path);
+  }
+}

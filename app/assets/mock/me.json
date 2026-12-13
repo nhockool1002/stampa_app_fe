@@ -1,0 +1,17 @@
+{
+ "user_id": "usr_01JF2K9X7Q",
+ "username": "nhut.travel",
+ "display_name": "Nhựt Nguyễn",
+ "bio": "Đi để kể. Gom dấu khắp 63 tỉnh.",
+ "avatar_seed": 3,
+ "home_country": "VN",
+ "followers_count": 128,
+ "following_count": 64,
+ "is_pro": false,
+ "passport_mini": {
+  "vn_stamped": 10,
+  "vn_total": 63,
+  "countries_stamped": 6,
+  "total_distance_km": 2586
+ }
+}

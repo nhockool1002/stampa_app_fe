@@ -1,0 +1,2655 @@
+{
+ "version": "2026.12.13",
+ "countries": [
+  {
+   "iso": "VN",
+   "name": "Vietnam",
+   "native": "",
+   "region": "SEA",
+   "icon": "lotus",
+   "landmark_vi": "Hoa sen",
+   "landmark_en": "the lotus"
+  },
+  {
+   "iso": "TH",
+   "name": "Thailand",
+   "native": "ประเทศไทย",
+   "region": "SEA",
+   "icon": "prang",
+   "landmark_vi": "Tháp prang Wat Arun",
+   "landmark_en": "Wat Arun's prang"
+  },
+  {
+   "iso": "LA",
+   "name": "Laos",
+   "native": "ລາວ",
+   "region": "SEA",
+   "icon": "that_luang",
+   "landmark_vi": "Pha That Luang",
+   "landmark_en": "Pha That Luang"
+  },
+  {
+   "iso": "KH",
+   "name": "Cambodia",
+   "native": "កម្ពុជា",
+   "region": "SEA",
+   "icon": "angkor",
+   "landmark_vi": "Angkor Wat",
+   "landmark_en": "Angkor Wat"
+  },
+  {
+   "iso": "MM",
+   "name": "Myanmar",
+   "native": "မြန်မာ",
+   "region": "SEA",
+   "icon": "chedi",
+   "landmark_vi": "Chùa Shwedagon",
+   "landmark_en": "Shwedagon Pagoda"
+  },
+  {
+   "iso": "MY",
+   "name": "Malaysia",
+   "native": "",
+   "region": "SEA",
+   "icon": "twin_towers",
+   "landmark_vi": "Tháp đôi Petronas",
+   "landmark_en": "the Petronas Towers"
+  },
+  {
+   "iso": "SG",
+   "name": "Singapore",
+   "native": "",
+   "region": "SEA",
+   "icon": "marina_bay",
+   "landmark_vi": "Marina Bay Sands",
+   "landmark_en": "Marina Bay Sands"
+  },
+  {
+   "iso": "ID",
+   "name": "Indonesia",
+   "native": "",
+   "region": "SEA",
+   "icon": "stupa_terrace",
+   "landmark_vi": "Đền Borobudur",
+   "landmark_en": "Borobudur"
+  },
+  {
+   "iso": "PH",
+   "name": "Philippines",
+   "native": "",
+   "region": "SEA",
+   "icon": "rice_terrace",
+   "landmark_vi": "Ruộng bậc thang Banaue",
+   "landmark_en": "the Banaue rice terraces"
+  },
+  {
+   "iso": "BN",
+   "name": "Brunei",
+   "native": "",
+   "region": "SEA",
+   "icon": "mosque",
+   "landmark_vi": "Thánh đường Omar Ali Saifuddien",
+   "landmark_en": "Omar Ali Saifuddien Mosque"
+  },
+  {
+   "iso": "TL",
+   "name": "Timor-Leste",
+   "native": "",
+   "region": "SEA",
+   "icon": "statue",
+   "landmark_vi": "Tượng Cristo Rei",
+   "landmark_en": "Cristo Rei of Dili"
+  },
+  {
+   "iso": "CN",
+   "name": "China",
+   "native": "中国",
+   "region": "EA",
+   "icon": "great_wall",
+   "landmark_vi": "Vạn Lý Trường Thành",
+   "landmark_en": "the Great Wall"
+  },
+  {
+   "iso": "HK",
+   "name": "Hong Kong",
+   "native": "香港",
+   "region": "EA",
+   "icon": "skyline",
+   "landmark_vi": "Cảng Victoria",
+   "landmark_en": "Victoria Harbour"
+  },
+  {
+   "iso": "MO",
+   "name": "Macau",
+   "native": "澳門",
+   "region": "EA",
+   "icon": "church",
+   "landmark_vi": "Tàn tích nhà thờ Thánh Phaolô",
+   "landmark_en": "the Ruins of St. Paul's"
+  },
+  {
+   "iso": "TW",
+   "name": "Taiwan",
+   "native": "臺灣",
+   "region": "EA",
+   "icon": "taipei101",
+   "landmark_vi": "Tháp Taipei 101",
+   "landmark_en": "Taipei 101"
+  },
+  {
+   "iso": "JP",
+   "name": "Japan",
+   "native": "日本",
+   "region": "EA",
+   "icon": "fuji",
+   "landmark_vi": "Núi Phú Sĩ",
+   "landmark_en": "Mount Fuji"
+  },
+  {
+   "iso": "KR",
+   "name": "South Korea",
+   "native": "대한민국",
+   "region": "EA",
+   "icon": "hanok",
+   "landmark_vi": "Làng hanok Bukchon",
+   "landmark_en": "the Bukchon Hanok Village"
+  },
+  {
+   "iso": "KP",
+   "name": "North Korea",
+   "native": "조선",
+   "region": "EA",
+   "icon": "mountains",
+   "landmark_vi": "Núi Kumgang",
+   "landmark_en": "Mount Kumgang"
+  },
+  {
+   "iso": "MN",
+   "name": "Mongolia",
+   "native": "Монгол Улс",
+   "region": "EA",
+   "icon": "yurt",
+   "landmark_vi": "Lều ger trên thảo nguyên",
+   "landmark_en": "the ger of the steppe"
+  },
+  {
+   "iso": "RU",
+   "name": "Russia",
+   "native": "Россия",
+   "region": "NA",
+   "icon": "onion_dome",
+   "landmark_vi": "Nhà thờ Chính thống mái củ hành",
+   "landmark_en": "the onion-domed Orthodox churches"
+  },
+  {
+   "iso": "KZ",
+   "name": "Kazakhstan",
+   "native": "Қазақстан",
+   "region": "CA",
+   "icon": "yurt",
+   "landmark_vi": "Lều yurt trên thảo nguyên",
+   "landmark_en": "the yurts of the steppe"
+  },
+  {
+   "iso": "UZ",
+   "name": "Uzbekistan",
+   "native": "",
+   "region": "CA",
+   "icon": "madrasa",
+   "landmark_vi": "Quảng trường Registan",
+   "landmark_en": "the Registan"
+  },
+  {
+   "iso": "KG",
+   "name": "Kyrgyzstan",
+   "native": "Кыргызстан",
+   "region": "CA",
+   "icon": "yurt",
+   "landmark_vi": "Lều boz üy của dân du mục",
+   "landmark_en": "the nomads' boz üy yurts"
+  },
+  {
+   "iso": "TJ",
+   "name": "Tajikistan",
+   "native": "Тоҷикистон",
+   "region": "CA",
+   "icon": "peak_flag",
+   "landmark_vi": "Dãy núi Pamir",
+   "landmark_en": "the Pamir Mountains"
+  },
+  {
+   "iso": "TM",
+   "name": "Turkmenistan",
+   "native": "",
+   "region": "CA",
+   "icon": "horse",
+   "landmark_vi": "Ngựa Akhal-Teke",
+   "landmark_en": "the Akhal-Teke horses"
+  },
+  {
+   "iso": "IN",
+   "name": "India",
+   "native": "भारत",
+   "region": "SA",
+   "icon": "taj_mahal",
+   "landmark_vi": "Đền Taj Mahal",
+   "landmark_en": "the Taj Mahal"
+  },
+  {
+   "iso": "PK",
+   "name": "Pakistan",
+   "native": "پاکستان",
+   "region": "SA",
+   "icon": "mosque",
+   "landmark_vi": "Thánh đường Badshahi",
+   "landmark_en": "the Badshahi Mosque"
+  },
+  {
+   "iso": "BD",
+   "name": "Bangladesh",
+   "native": "বাংলাদেশ",
+   "region": "SA",
+   "icon": "lotus",
+   "landmark_vi": "Hoa súng shapla – quốc hoa",
+   "landmark_en": "the shapla water lily"
+  },
+  {
+   "iso": "NP",
+   "name": "Nepal",
+   "native": "नेपाल",
+   "region": "SA",
+   "icon": "stupa_eyes",
+   "landmark_vi": "Bảo tháp Boudhanath",
+   "landmark_en": "the Boudhanath Stupa"
+  },
+  {
+   "iso": "BT",
+   "name": "Bhutan",
+   "native": "འབྲུག་ཡུལ་",
+   "region": "SA",
+   "icon": "dzong",
+   "landmark_vi": "Pháo đài-tu viện Punakha Dzong",
+   "landmark_en": "Punakha Dzong"
+  },
+  {
+   "iso": "LK",
+   "name": "Sri Lanka",
+   "native": "ශ්‍රී ලංකා",
+   "region": "SA",
+   "icon": "rock_fortress",
+   "landmark_vi": "Đá Sư Tử Sigiriya",
+   "landmark_en": "Sigiriya Lion Rock"
+  },
+  {
+   "iso": "MV",
+   "name": "Maldives",
+   "native": "ދިވެހިރާއްޖެ",
+   "region": "SA",
+   "icon": "water_villa",
+   "landmark_vi": "Biệt thự trên mặt nước",
+   "landmark_en": "the overwater villas"
+  },
+  {
+   "iso": "AF",
+   "name": "Afghanistan",
+   "native": "افغانستان",
+   "region": "SA",
+   "icon": "lake",
+   "landmark_vi": "Hồ Band-e Amir",
+   "landmark_en": "the lakes of Band-e Amir"
+  },
+  {
+   "iso": "TR",
+   "name": "Türkiye",
+   "native": "",
+   "region": "WA",
+   "icon": "ottoman_mosque",
+   "landmark_vi": "Thánh đường Xanh (Sultan Ahmed)",
+   "landmark_en": "the Blue Mosque"
+  },
+  {
+   "iso": "IR",
+   "name": "Iran",
+   "native": "ایران",
+   "region": "WA",
+   "icon": "ruins",
+   "landmark_vi": "Phế tích Persepolis",
+   "landmark_en": "the ruins of Persepolis"
+  },
+  {
+   "iso": "IQ",
+   "name": "Iraq",
+   "native": "العراق",
+   "region": "WA",
+   "icon": "ziggurat",
+   "landmark_vi": "Ziggurat thành Ur",
+   "landmark_en": "the Ziggurat of Ur"
+  },
+  {
+   "iso": "GE",
+   "name": "Georgia",
+   "native": "საქართველო",
+   "region": "WA",
+   "icon": "caucasus_church",
+   "landmark_vi": "Nhà thờ Gergeti Trinity",
+   "landmark_en": "Gergeti Trinity Church"
+  },
+  {
+   "iso": "AM",
+   "name": "Armenia",
+   "native": "Հայաստան",
+   "region": "WA",
+   "icon": "caucasus_church",
+   "landmark_vi": "Tu viện Khor Virap",
+   "landmark_en": "Khor Virap Monastery"
+  },
+  {
+   "iso": "AZ",
+   "name": "Azerbaijan",
+   "native": "",
+   "region": "WA",
+   "icon": "flame_towers",
+   "landmark_vi": "Tháp Ngọn Lửa Baku",
+   "landmark_en": "the Flame Towers of Baku"
+  },
+  {
+   "iso": "CY",
+   "name": "Cyprus",
+   "native": "Κύπρος",
+   "region": "WA",
+   "icon": "beach",
+   "landmark_vi": "Đá Aphrodite (Petra tou Romiou)",
+   "landmark_en": "Aphrodite's Rock"
+  },
+  {
+   "iso": "SA",
+   "name": "Saudi Arabia",
+   "native": "السعودية",
+   "region": "WA",
+   "icon": "petra",
+   "landmark_vi": "Lăng mộ đá Hegra ở AlUla",
+   "landmark_en": "the rock-cut tombs of Hegra"
+  },
+  {
+   "iso": "AE",
+   "name": "United Arab Emirates",
+   "native": "الإمارات",
+   "region": "WA",
+   "icon": "burj",
+   "landmark_vi": "Tháp Burj Khalifa",
+   "landmark_en": "the Burj Khalifa"
+  },
+  {
+   "iso": "QA",
+   "name": "Qatar",
+   "native": "قطر",
+   "region": "WA",
+   "icon": "dhow",
+   "landmark_vi": "Thuyền dhow vịnh Doha",
+   "landmark_en": "the dhows of Doha Bay"
+  },
+  {
+   "iso": "BH",
+   "name": "Bahrain",
+   "native": "البحرين",
+   "region": "WA",
+   "icon": "fort",
+   "landmark_vi": "Pháo đài Qal'at al-Bahrain",
+   "landmark_en": "Qal'at al-Bahrain fort"
+  },
+  {
+   "iso": "KW",
+   "name": "Kuwait",
+   "native": "الكويت",
+   "region": "WA",
+   "icon": "kuwait_towers",
+   "landmark_vi": "Tháp Kuwait",
+   "landmark_en": "the Kuwait Towers"
+  },
+  {
+   "iso": "OM",
+   "name": "Oman",
+   "native": "عُمان",
+   "region": "WA",
+   "icon": "fort",
+   "landmark_vi": "Pháo đài Nizwa",
+   "landmark_en": "Nizwa Fort"
+  },
+  {
+   "iso": "YE",
+   "name": "Yemen",
+   "native": "اليمن",
+   "region": "WA",
+   "icon": "mudbrick_towers",
+   "landmark_vi": "Phố nhà tháp Shibam",
+   "landmark_en": "the mudbrick towers of Shibam"
+  },
+  {
+   "iso": "JO",
+   "name": "Jordan",
+   "native": "الأردن",
+   "region": "WA",
+   "icon": "petra",
+   "landmark_vi": "Al-Khazneh ở Petra",
+   "landmark_en": "Al-Khazneh at Petra"
+  },
+  {
+   "iso": "IL",
+   "name": "Israel",
+   "native": "ישראל",
+   "region": "WA",
+   "icon": "lake",
+   "landmark_vi": "Biển Chết",
+   "landmark_en": "the Dead Sea"
+  },
+  {
+   "iso": "PS",
+   "name": "Palestine",
+   "native": "فلسطين",
+   "region": "WA",
+   "icon": "dome_rock",
+   "landmark_vi": "Mái vòm Đá",
+   "landmark_en": "the Dome of the Rock"
+  },
+  {
+   "iso": "LB",
+   "name": "Lebanon",
+   "native": "لبنان",
+   "region": "WA",
+   "icon": "cedar",
+   "landmark_vi": "Cây tuyết tùng Lebanon",
+   "landmark_en": "the cedars of Lebanon"
+  },
+  {
+   "iso": "SY",
+   "name": "Syria",
+   "native": "سوريا",
+   "region": "WA",
+   "icon": "ruins",
+   "landmark_vi": "Phế tích Palmyra",
+   "landmark_en": "the ruins of Palmyra"
+  },
+  {
+   "iso": "CX",
+   "name": "Christmas Island",
+   "native": "",
+   "region": "SEA",
+   "icon": "crab",
+   "landmark_vi": "Cua đỏ di cư",
+   "landmark_en": "the red crab migration"
+  },
+  {
+   "iso": "CC",
+   "name": "Cocos (Keeling) Islands",
+   "native": "",
+   "region": "SEA",
+   "icon": "island",
+   "landmark_vi": "Đảo san hô Cocos",
+   "landmark_en": "the Cocos atoll"
+  },
+  {
+   "iso": "FR",
+   "name": "France",
+   "native": "",
+   "region": "EU",
+   "icon": "eiffel",
+   "landmark_vi": "Tháp Eiffel",
+   "landmark_en": "the Eiffel Tower"
+  },
+  {
+   "iso": "MC",
+   "name": "Monaco",
+   "native": "",
+   "region": "EU",
+   "icon": "palace",
+   "landmark_vi": "Cung điện Hoàng gia Monaco",
+   "landmark_en": "the Prince's Palace of Monaco"
+  },
+  {
+   "iso": "BE",
+   "name": "Belgium",
+   "native": "",
+   "region": "EU",
+   "icon": "atomium",
+   "landmark_vi": "Tượng đài Atomium",
+   "landmark_en": "the Atomium"
+  },
+  {
+   "iso": "NL",
+   "name": "Netherlands",
+   "native": "",
+   "region": "EU",
+   "icon": "windmill",
+   "landmark_vi": "Cối xay gió Kinderdijk",
+   "landmark_en": "the windmills of Kinderdijk"
+  },
+  {
+   "iso": "LU",
+   "name": "Luxembourg",
+   "native": "",
+   "region": "EU",
+   "icon": "fort",
+   "landmark_vi": "Thành cổ Bock Casemates",
+   "landmark_en": "the Bock Casemates"
+  },
+  {
+   "iso": "CH",
+   "name": "Switzerland",
+   "native": "",
+   "region": "EU",
+   "icon": "matterhorn",
+   "landmark_vi": "Núi Matterhorn",
+   "landmark_en": "the Matterhorn"
+  },
+  {
+   "iso": "LI",
+   "name": "Liechtenstein",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Vaduz",
+   "landmark_en": "Vaduz Castle"
+  },
+  {
+   "iso": "AT",
+   "name": "Austria",
+   "native": "",
+   "region": "EU",
+   "icon": "palace",
+   "landmark_vi": "Cung điện Schönbrunn",
+   "landmark_en": "Schönbrunn Palace"
+  },
+  {
+   "iso": "DE",
+   "name": "Germany",
+   "native": "",
+   "region": "EU",
+   "icon": "brandenburg_gate",
+   "landmark_vi": "Cổng Brandenburg",
+   "landmark_en": "the Brandenburg Gate"
+  },
+  {
+   "iso": "GB",
+   "name": "United Kingdom",
+   "native": "",
+   "region": "EU",
+   "icon": "tower_bridge",
+   "landmark_vi": "Cầu Tháp London",
+   "landmark_en": "Tower Bridge"
+  },
+  {
+   "iso": "IE",
+   "name": "Ireland",
+   "native": "",
+   "region": "EU",
+   "icon": "cliffs",
+   "landmark_vi": "Vách đá Moher",
+   "landmark_en": "the Cliffs of Moher"
+  },
+  {
+   "iso": "IM",
+   "name": "Isle of Man",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Peel",
+   "landmark_en": "Peel Castle"
+  },
+  {
+   "iso": "JE",
+   "name": "Jersey",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Mont Orgueil",
+   "landmark_en": "Mont Orgueil Castle"
+  },
+  {
+   "iso": "GG",
+   "name": "Guernsey",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Cornet",
+   "landmark_en": "Castle Cornet"
+  },
+  {
+   "iso": "GI",
+   "name": "Gibraltar",
+   "native": "",
+   "region": "EU",
+   "icon": "gibraltar_rock",
+   "landmark_vi": "Núi đá Gibraltar",
+   "landmark_en": "the Rock of Gibraltar"
+  },
+  {
+   "iso": "ES",
+   "name": "Spain",
+   "native": "",
+   "region": "EU",
+   "icon": "sagrada_familia",
+   "landmark_vi": "Vương cung thánh đường Sagrada Família",
+   "landmark_en": "the Sagrada Família"
+  },
+  {
+   "iso": "PT",
+   "name": "Portugal",
+   "native": "",
+   "region": "EU",
+   "icon": "belem_tower",
+   "landmark_vi": "Tháp Belém",
+   "landmark_en": "Belém Tower"
+  },
+  {
+   "iso": "AD",
+   "name": "Andorra",
+   "native": "",
+   "region": "EU",
+   "icon": "mountains",
+   "landmark_vi": "Thung lũng Madriu-Perafita-Claror",
+   "landmark_en": "the Madriu-Perafita-Claror Valley"
+  },
+  {
+   "iso": "IT",
+   "name": "Italy",
+   "native": "",
+   "region": "EU",
+   "icon": "colosseum",
+   "landmark_vi": "Đấu trường Colosseum",
+   "landmark_en": "the Colosseum"
+  },
+  {
+   "iso": "SM",
+   "name": "San Marino",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Tháp Guaita trên núi Titano",
+   "landmark_en": "the Guaita Tower on Monte Titano"
+  },
+  {
+   "iso": "VA",
+   "name": "Vatican City",
+   "native": "",
+   "region": "EU",
+   "icon": "basilica_dome",
+   "landmark_vi": "Vương cung thánh đường Thánh Phêrô",
+   "landmark_en": "St Peter's Basilica"
+  },
+  {
+   "iso": "MT",
+   "name": "Malta",
+   "native": "",
+   "region": "EU",
+   "icon": "fort",
+   "landmark_vi": "Thành phố pháo đài Valletta",
+   "landmark_en": "the fortified city of Valletta"
+  },
+  {
+   "iso": "SI",
+   "name": "Slovenia",
+   "native": "",
+   "region": "EU",
+   "icon": "lake",
+   "landmark_vi": "Hồ Bled",
+   "landmark_en": "Lake Bled"
+  },
+  {
+   "iso": "HR",
+   "name": "Croatia",
+   "native": "",
+   "region": "EU",
+   "icon": "fort",
+   "landmark_vi": "Tường thành Dubrovnik",
+   "landmark_en": "the city walls of Dubrovnik"
+  },
+  {
+   "iso": "BA",
+   "name": "Bosnia and Herzegovina",
+   "native": "",
+   "region": "EU",
+   "icon": "stone_bridge",
+   "landmark_vi": "Cầu cổ Mostar",
+   "landmark_en": "the Old Bridge of Mostar"
+  },
+  {
+   "iso": "ME",
+   "name": "Montenegro",
+   "native": "",
+   "region": "EU",
+   "icon": "fort",
+   "landmark_vi": "Phố cổ Kotor",
+   "landmark_en": "the old town of Kotor"
+  },
+  {
+   "iso": "AL",
+   "name": "Albania",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Thành cổ Gjirokastër",
+   "landmark_en": "Gjirokastër Castle"
+  },
+  {
+   "iso": "GR",
+   "name": "Greece",
+   "native": "Ελλάδα",
+   "region": "EU",
+   "icon": "greek_temple",
+   "landmark_vi": "Đền Parthenon",
+   "landmark_en": "the Parthenon"
+  },
+  {
+   "iso": "NO",
+   "name": "Norway",
+   "native": "",
+   "region": "EU",
+   "icon": "fjord",
+   "landmark_vi": "Vịnh hẹp Geiranger",
+   "landmark_en": "the Geirangerfjord"
+  },
+  {
+   "iso": "SJ",
+   "name": "Svalbard & Jan Mayen",
+   "native": "",
+   "region": "EU",
+   "icon": "glacier",
+   "landmark_vi": "Sông băng Svalbard",
+   "landmark_en": "the glaciers of Svalbard"
+  },
+  {
+   "iso": "SE",
+   "name": "Sweden",
+   "native": "",
+   "region": "EU",
+   "icon": "old_town_spires",
+   "landmark_vi": "Phố cổ Gamla stan (Stockholm)",
+   "landmark_en": "Gamla stan in Stockholm"
+  },
+  {
+   "iso": "FI",
+   "name": "Finland",
+   "native": "",
+   "region": "EU",
+   "icon": "aurora",
+   "landmark_vi": "Bắc cực quang xứ Lapland",
+   "landmark_en": "the northern lights of Lapland"
+  },
+  {
+   "iso": "DK",
+   "name": "Denmark",
+   "native": "",
+   "region": "EU",
+   "icon": "gabled_houses",
+   "landmark_vi": "Bến cảng Nyhavn",
+   "landmark_en": "Nyhavn harbour"
+  },
+  {
+   "iso": "FO",
+   "name": "Faroe Islands",
+   "native": "",
+   "region": "EU",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Múlafossur",
+   "landmark_en": "Múlafossur Waterfall"
+  },
+  {
+   "iso": "IS",
+   "name": "Iceland",
+   "native": "",
+   "region": "EU",
+   "icon": "geyser",
+   "landmark_vi": "Mạch nước phun Strokkur",
+   "landmark_en": "the Strokkur geyser"
+  },
+  {
+   "iso": "EE",
+   "name": "Estonia",
+   "native": "",
+   "region": "EU",
+   "icon": "old_town_spires",
+   "landmark_vi": "Phố cổ Tallinn",
+   "landmark_en": "Tallinn Old Town"
+  },
+  {
+   "iso": "LV",
+   "name": "Latvia",
+   "native": "",
+   "region": "EU",
+   "icon": "old_town_spires",
+   "landmark_vi": "Phố cổ Riga",
+   "landmark_en": "Riga Old Town"
+  },
+  {
+   "iso": "LT",
+   "name": "Lithuania",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài đảo Trakai",
+   "landmark_en": "Trakai Island Castle"
+  },
+  {
+   "iso": "PL",
+   "name": "Poland",
+   "native": "",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Wawel",
+   "landmark_en": "Wawel Castle"
+  },
+  {
+   "iso": "CZ",
+   "name": "Czechia",
+   "native": "",
+   "region": "EU",
+   "icon": "stone_bridge",
+   "landmark_vi": "Cầu Charles",
+   "landmark_en": "the Charles Bridge"
+  },
+  {
+   "iso": "SK",
+   "name": "Slovakia",
+   "native": "",
+   "region": "EU",
+   "icon": "mountains",
+   "landmark_vi": "Dãy Tatra Cao",
+   "landmark_en": "the High Tatras"
+  },
+  {
+   "iso": "HU",
+   "name": "Hungary",
+   "native": "",
+   "region": "EU",
+   "icon": "parliament",
+   "landmark_vi": "Tòa nhà Quốc hội Hungary",
+   "landmark_en": "the Hungarian Parliament Building"
+  },
+  {
+   "iso": "RO",
+   "name": "Romania",
+   "native": "",
+   "region": "EU",
+   "icon": "wooden_church",
+   "landmark_vi": "Nhà thờ gỗ Maramureș",
+   "landmark_en": "the wooden churches of Maramureș"
+  },
+  {
+   "iso": "BG",
+   "name": "Bulgaria",
+   "native": "България",
+   "region": "EU",
+   "icon": "church",
+   "landmark_vi": "Tu viện Rila",
+   "landmark_en": "Rila Monastery"
+  },
+  {
+   "iso": "RS",
+   "name": "Serbia",
+   "native": "Србија",
+   "region": "EU",
+   "icon": "basilica_dome",
+   "landmark_vi": "Đền thờ Thánh Sava",
+   "landmark_en": "the Temple of Saint Sava"
+  },
+  {
+   "iso": "XK",
+   "name": "Kosovo",
+   "native": "",
+   "region": "EU",
+   "icon": "mountains",
+   "landmark_vi": "Hẻm núi Rugova",
+   "landmark_en": "the Rugova Canyon"
+  },
+  {
+   "iso": "MK",
+   "name": "North Macedonia",
+   "native": "Северна Македонија",
+   "region": "EU",
+   "icon": "church",
+   "landmark_vi": "Nhà thờ Thánh John tại Kaneo, hồ Ohrid",
+   "landmark_en": "the Church of St John at Kaneo, Lake Ohrid"
+  },
+  {
+   "iso": "MD",
+   "name": "Moldova",
+   "native": "",
+   "region": "EU",
+   "icon": "cave",
+   "landmark_vi": "Tu viện hang Orheiul Vechi",
+   "landmark_en": "the Orheiul Vechi cave monastery"
+  },
+  {
+   "iso": "UA",
+   "name": "Ukraine",
+   "native": "Україна",
+   "region": "EU",
+   "icon": "onion_dome",
+   "landmark_vi": "Tu viện Hang động Kyiv Pechersk Lavra",
+   "landmark_en": "the Kyiv Pechersk Lavra"
+  },
+  {
+   "iso": "BY",
+   "name": "Belarus",
+   "native": "Беларусь",
+   "region": "EU",
+   "icon": "castle",
+   "landmark_vi": "Lâu đài Mir",
+   "landmark_en": "Mir Castle"
+  },
+  {
+   "iso": "GL",
+   "name": "Greenland",
+   "native": "",
+   "region": "AMN",
+   "icon": "iceberg",
+   "landmark_vi": "Vịnh băng Ilulissat",
+   "landmark_en": "the Ilulissat Icefjord"
+  },
+  {
+   "iso": "US",
+   "name": "United States",
+   "native": "",
+   "region": "AMN",
+   "icon": "statue_liberty",
+   "landmark_vi": "Tượng Nữ thần Tự do",
+   "landmark_en": "the Statue of Liberty"
+  },
+  {
+   "iso": "CA",
+   "name": "Canada",
+   "native": "",
+   "region": "AMN",
+   "icon": "maple_leaf",
+   "landmark_vi": "Rừng phong mùa thu",
+   "landmark_en": "the autumn maple forests"
+  },
+  {
+   "iso": "MX",
+   "name": "Mexico",
+   "native": "",
+   "region": "AMN",
+   "icon": "maya_pyramid",
+   "landmark_vi": "Kim tự tháp Chichén Itzá",
+   "landmark_en": "the pyramid of Chichén Itzá"
+  },
+  {
+   "iso": "BM",
+   "name": "Bermuda",
+   "native": "",
+   "region": "AMN",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển cát hồng Bermuda",
+   "landmark_en": "the pink-sand beaches of Bermuda"
+  },
+  {
+   "iso": "PR",
+   "name": "Puerto Rico",
+   "native": "",
+   "region": "AMC",
+   "icon": "fort",
+   "landmark_vi": "Pháo đài El Morro ở San Juan",
+   "landmark_en": "El Morro fortress in San Juan"
+  },
+  {
+   "iso": "VI",
+   "name": "U.S. Virgin Islands",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Vịnh Trunk Bay",
+   "landmark_en": "Trunk Bay"
+  },
+  {
+   "iso": "GT",
+   "name": "Guatemala",
+   "native": "",
+   "region": "AMC",
+   "icon": "maya_pyramid",
+   "landmark_vi": "Thành cổ Maya Tikal",
+   "landmark_en": "the Maya city of Tikal"
+  },
+  {
+   "iso": "BZ",
+   "name": "Belize",
+   "native": "",
+   "region": "AMC",
+   "icon": "toucan",
+   "landmark_vi": "Chim toucan mỏ sừng, quốc điểu Belize",
+   "landmark_en": "the keel-billed toucan of Belize"
+  },
+  {
+   "iso": "HN",
+   "name": "Honduras",
+   "native": "",
+   "region": "AMC",
+   "icon": "ruins",
+   "landmark_vi": "Phế tích Maya Copán",
+   "landmark_en": "the Maya ruins of Copán"
+  },
+  {
+   "iso": "SV",
+   "name": "El Salvador",
+   "native": "",
+   "region": "AMC",
+   "icon": "volcano",
+   "landmark_vi": "Núi lửa Izalco",
+   "landmark_en": "the Izalco volcano"
+  },
+  {
+   "iso": "NI",
+   "name": "Nicaragua",
+   "native": "",
+   "region": "AMC",
+   "icon": "volcano",
+   "landmark_vi": "Đảo Ometepe giữa hồ Nicaragua",
+   "landmark_en": "Ometepe Island in Lake Nicaragua"
+  },
+  {
+   "iso": "CR",
+   "name": "Costa Rica",
+   "native": "",
+   "region": "AMC",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Arenal",
+   "landmark_en": "the Arenal volcano"
+  },
+  {
+   "iso": "PA",
+   "name": "Panama",
+   "native": "",
+   "region": "AMC",
+   "icon": "canal_lock",
+   "landmark_vi": "Kênh đào Panama",
+   "landmark_en": "the Panama Canal"
+  },
+  {
+   "iso": "CU",
+   "name": "Cuba",
+   "native": "",
+   "region": "AMC",
+   "icon": "classic_car",
+   "landmark_vi": "Phố cổ La Habana",
+   "landmark_en": "Old Havana"
+  },
+  {
+   "iso": "JM",
+   "name": "Jamaica",
+   "native": "",
+   "region": "AMC",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Dunn's River",
+   "landmark_en": "Dunn's River Falls"
+  },
+  {
+   "iso": "HT",
+   "name": "Haiti",
+   "native": "",
+   "region": "AMC",
+   "icon": "fort",
+   "landmark_vi": "Thành Citadelle Laferrière",
+   "landmark_en": "the Citadelle Laferrière"
+  },
+  {
+   "iso": "DO",
+   "name": "Dominican Republic",
+   "native": "",
+   "region": "AMC",
+   "icon": "cathedral",
+   "landmark_vi": "Khu thuộc địa Santo Domingo",
+   "landmark_en": "the Colonial City of Santo Domingo"
+  },
+  {
+   "iso": "BS",
+   "name": "Bahamas",
+   "native": "",
+   "region": "AMC",
+   "icon": "island",
+   "landmark_vi": "Quần đảo Exuma",
+   "landmark_en": "the Exuma Cays"
+  },
+  {
+   "iso": "TT",
+   "name": "Trinidad and Tobago",
+   "native": "",
+   "region": "AMC",
+   "icon": "palm_hut",
+   "landmark_vi": "Bãi Pigeon Point ở Tobago",
+   "landmark_en": "Pigeon Point on Tobago"
+  },
+  {
+   "iso": "BB",
+   "name": "Barbados",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Crane",
+   "landmark_en": "Crane Beach"
+  },
+  {
+   "iso": "GD",
+   "name": "Grenada",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Grand Anse",
+   "landmark_en": "Grand Anse Beach"
+  },
+  {
+   "iso": "LC",
+   "name": "Saint Lucia",
+   "native": "",
+   "region": "AMC",
+   "icon": "mountains",
+   "landmark_vi": "Hai đỉnh núi Pitons",
+   "landmark_en": "the Pitons"
+  },
+  {
+   "iso": "VC",
+   "name": "Saint Vincent and the Grenadines",
+   "native": "",
+   "region": "AMC",
+   "icon": "island",
+   "landmark_vi": "Quần đảo Tobago Cays",
+   "landmark_en": "the Tobago Cays"
+  },
+  {
+   "iso": "AG",
+   "name": "Antigua and Barbuda",
+   "native": "",
+   "region": "AMC",
+   "icon": "colonial_house",
+   "landmark_vi": "Xưởng tàu Nelson's Dockyard",
+   "landmark_en": "Nelson's Dockyard"
+  },
+  {
+   "iso": "DM",
+   "name": "Dominica",
+   "native": "",
+   "region": "AMC",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Trafalgar",
+   "landmark_en": "Trafalgar Falls"
+  },
+  {
+   "iso": "KN",
+   "name": "Saint Kitts and Nevis",
+   "native": "",
+   "region": "AMC",
+   "icon": "fort",
+   "landmark_vi": "Pháo đài Brimstone Hill",
+   "landmark_en": "Brimstone Hill Fortress"
+  },
+  {
+   "iso": "VG",
+   "name": "British Virgin Islands",
+   "native": "",
+   "region": "AMC",
+   "icon": "cave",
+   "landmark_vi": "Bãi đá The Baths",
+   "landmark_en": "The Baths"
+  },
+  {
+   "iso": "AI",
+   "name": "Anguilla",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Vịnh Shoal Bay",
+   "landmark_en": "Shoal Bay"
+  },
+  {
+   "iso": "MS",
+   "name": "Montserrat",
+   "native": "",
+   "region": "AMC",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Soufrière Hills",
+   "landmark_en": "the Soufrière Hills volcano"
+  },
+  {
+   "iso": "KY",
+   "name": "Cayman Islands",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Seven Mile",
+   "landmark_en": "Seven Mile Beach"
+  },
+  {
+   "iso": "TC",
+   "name": "Turks and Caicos Islands",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Grace Bay",
+   "landmark_en": "Grace Bay Beach"
+  },
+  {
+   "iso": "AW",
+   "name": "Aruba",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Eagle Beach",
+   "landmark_en": "Eagle Beach"
+  },
+  {
+   "iso": "CW",
+   "name": "Curaçao",
+   "native": "",
+   "region": "AMC",
+   "icon": "gabled_houses",
+   "landmark_vi": "Phố cổ Willemstad",
+   "landmark_en": "historic Willemstad"
+  },
+  {
+   "iso": "SX",
+   "name": "Sint Maarten",
+   "native": "",
+   "region": "AMC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Maho",
+   "landmark_en": "Maho Beach"
+  },
+  {
+   "iso": "BQ",
+   "name": "Caribbean Netherlands",
+   "native": "",
+   "region": "AMC",
+   "icon": "flamingo",
+   "landmark_vi": "Hồng hạc Bonaire",
+   "landmark_en": "the flamingos of Bonaire"
+  },
+  {
+   "iso": "BR",
+   "name": "Brazil",
+   "native": "",
+   "region": "AMS",
+   "icon": "sugarloaf",
+   "landmark_vi": "Núi Sugarloaf ở Rio de Janeiro",
+   "landmark_en": "Sugarloaf Mountain in Rio de Janeiro"
+  },
+  {
+   "iso": "AR",
+   "name": "Argentina",
+   "native": "",
+   "region": "AMS",
+   "icon": "glacier",
+   "landmark_vi": "Sông băng Perito Moreno",
+   "landmark_en": "the Perito Moreno Glacier"
+  },
+  {
+   "iso": "CL",
+   "name": "Chile",
+   "native": "",
+   "region": "AMS",
+   "icon": "moai",
+   "landmark_vi": "Tượng Moai trên đảo Phục Sinh",
+   "landmark_en": "the moai of Easter Island"
+  },
+  {
+   "iso": "UY",
+   "name": "Uruguay",
+   "native": "",
+   "region": "AMS",
+   "icon": "colonial_house",
+   "landmark_vi": "Khu phố cổ Colonia del Sacramento",
+   "landmark_en": "the historic quarter of Colonia del Sacramento"
+  },
+  {
+   "iso": "PY",
+   "name": "Paraguay",
+   "native": "",
+   "region": "AMS",
+   "icon": "ruins",
+   "landmark_vi": "Tàn tích truyền giáo Dòng Tên Trinidad",
+   "landmark_en": "the Jesuit mission ruins of Trinidad"
+  },
+  {
+   "iso": "FK",
+   "name": "Falkland Islands",
+   "native": "",
+   "region": "AMS",
+   "icon": "penguin",
+   "landmark_vi": "Chim cánh cụt vua ở Volunteer Point",
+   "landmark_en": "the king penguins of Volunteer Point"
+  },
+  {
+   "iso": "CO",
+   "name": "Colombia",
+   "native": "",
+   "region": "AMS",
+   "icon": "coffee",
+   "landmark_vi": "Vùng văn hoá cà phê Colombia",
+   "landmark_en": "the Coffee Cultural Landscape of Colombia"
+  },
+  {
+   "iso": "VE",
+   "name": "Venezuela",
+   "native": "",
+   "region": "AMS",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Angel",
+   "landmark_en": "Angel Falls"
+  },
+  {
+   "iso": "EC",
+   "name": "Ecuador",
+   "native": "",
+   "region": "AMS",
+   "icon": "tortoise",
+   "landmark_vi": "Rùa khổng lồ Galápagos",
+   "landmark_en": "the giant tortoises of Galápagos"
+  },
+  {
+   "iso": "PE",
+   "name": "Peru",
+   "native": "",
+   "region": "AMS",
+   "icon": "machu_picchu",
+   "landmark_vi": "Thành cổ Machu Picchu",
+   "landmark_en": "Machu Picchu"
+  },
+  {
+   "iso": "BO",
+   "name": "Bolivia",
+   "native": "",
+   "region": "AMS",
+   "icon": "llama",
+   "landmark_vi": "Lạc đà llama trên cao nguyên Altiplano",
+   "landmark_en": "the llamas of the Altiplano"
+  },
+  {
+   "iso": "GY",
+   "name": "Guyana",
+   "native": "",
+   "region": "AMS",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Kaieteur",
+   "landmark_en": "Kaieteur Falls"
+  },
+  {
+   "iso": "SR",
+   "name": "Suriname",
+   "native": "",
+   "region": "AMS",
+   "icon": "colonial_house",
+   "landmark_vi": "Phố cổ gỗ Paramaribo",
+   "landmark_en": "the historic inner city of Paramaribo"
+  },
+  {
+   "iso": "EG",
+   "name": "Egypt",
+   "native": "مصر",
+   "region": "AFN",
+   "icon": "pyramids",
+   "landmark_vi": "Kim tự tháp Giza",
+   "landmark_en": "the Pyramids of Giza"
+  },
+  {
+   "iso": "MA",
+   "name": "Morocco",
+   "native": "المغرب",
+   "region": "AFN",
+   "icon": "horseshoe_gate",
+   "landmark_vi": "Cổng Bab Bou Jeloud ở Fès",
+   "landmark_en": "the Bab Bou Jeloud gate in Fez"
+  },
+  {
+   "iso": "DZ",
+   "name": "Algeria",
+   "native": "الجزائر",
+   "region": "AFN",
+   "icon": "ruins",
+   "landmark_vi": "Phế tích La Mã Timgad",
+   "landmark_en": "the Roman ruins of Timgad"
+  },
+  {
+   "iso": "TN",
+   "name": "Tunisia",
+   "native": "تونس",
+   "region": "AFN",
+   "icon": "colosseum",
+   "landmark_vi": "Đấu trường La Mã El Jem",
+   "landmark_en": "the Amphitheatre of El Jem"
+  },
+  {
+   "iso": "LY",
+   "name": "Libya",
+   "native": "ليبيا",
+   "region": "AFN",
+   "icon": "arch_gate",
+   "landmark_vi": "Phế tích Leptis Magna",
+   "landmark_en": "the ruins of Leptis Magna"
+  },
+  {
+   "iso": "EH",
+   "name": "Western Sahara",
+   "native": "الصحراء الغربية",
+   "region": "AFN",
+   "icon": "dunes",
+   "landmark_vi": "Đồi cát Sahara bên bờ Đại Tây Dương",
+   "landmark_en": "the Saharan dunes on the Atlantic coast"
+  },
+  {
+   "iso": "SD",
+   "name": "Sudan",
+   "native": "السودان",
+   "region": "AFN",
+   "icon": "pyramids",
+   "landmark_vi": "Kim tự tháp Meroë",
+   "landmark_en": "the pyramids of Meroë"
+  },
+  {
+   "iso": "SS",
+   "name": "South Sudan",
+   "native": "",
+   "region": "AFE",
+   "icon": "lake",
+   "landmark_vi": "Đầm lầy Sudd",
+   "landmark_en": "the Sudd wetlands"
+  },
+  {
+   "iso": "ER",
+   "name": "Eritrea",
+   "native": "ኤርትራ",
+   "region": "AFE",
+   "icon": "colonial_house",
+   "landmark_vi": "Thành phố hiện đại chủ nghĩa Asmara",
+   "landmark_en": "the modernist city of Asmara"
+  },
+  {
+   "iso": "DJ",
+   "name": "Djibouti",
+   "native": "",
+   "region": "AFE",
+   "icon": "flamingo",
+   "landmark_vi": "Hồng hạc ở hồ Abbé",
+   "landmark_en": "the flamingos of Lake Abbé"
+  },
+  {
+   "iso": "SO",
+   "name": "Somalia",
+   "native": "",
+   "region": "AFE",
+   "icon": "cave",
+   "landmark_vi": "Tranh đá hang Laas Geel",
+   "landmark_en": "the rock art of Laas Geel"
+  },
+  {
+   "iso": "ET",
+   "name": "Ethiopia",
+   "native": "ኢትዮጵያ",
+   "region": "AFE",
+   "icon": "rock_church",
+   "landmark_vi": "Nhà thờ đá đục Lalibela",
+   "landmark_en": "the rock-hewn churches of Lalibela"
+  },
+  {
+   "iso": "MR",
+   "name": "Mauritania",
+   "native": "موريتانيا",
+   "region": "AFN",
+   "icon": "minaret",
+   "landmark_vi": "Tháp minaret cổ Chinguetti",
+   "landmark_en": "the old minaret of Chinguetti"
+  },
+  {
+   "iso": "SN",
+   "name": "Senegal",
+   "native": "",
+   "region": "AFW",
+   "icon": "lighthouse",
+   "landmark_vi": "Hải đăng Mamelles ở Dakar",
+   "landmark_en": "the Mamelles Lighthouse in Dakar"
+  },
+  {
+   "iso": "GM",
+   "name": "The Gambia",
+   "native": "",
+   "region": "AFW",
+   "icon": "river",
+   "landmark_vi": "Sông Gambia",
+   "landmark_en": "the Gambia River"
+  },
+  {
+   "iso": "GW",
+   "name": "Guinea-Bissau",
+   "native": "",
+   "region": "AFW",
+   "icon": "island",
+   "landmark_vi": "Quần đảo Bijagós",
+   "landmark_en": "the Bijagós Archipelago"
+  },
+  {
+   "iso": "GN",
+   "name": "Guinea",
+   "native": "",
+   "region": "AFW",
+   "icon": "mountains",
+   "landmark_vi": "Cao nguyên Fouta Djallon",
+   "landmark_en": "the Fouta Djallon highlands"
+  },
+  {
+   "iso": "SL",
+   "name": "Sierra Leone",
+   "native": "",
+   "region": "AFW",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển bán đảo Freetown",
+   "landmark_en": "the beaches of the Freetown Peninsula"
+  },
+  {
+   "iso": "LR",
+   "name": "Liberia",
+   "native": "",
+   "region": "AFW",
+   "icon": "forest",
+   "landmark_vi": "Vườn quốc gia Sapo",
+   "landmark_en": "Sapo National Park"
+  },
+  {
+   "iso": "CI",
+   "name": "Côte d'Ivoire",
+   "native": "",
+   "region": "AFW",
+   "icon": "basilica_dome",
+   "landmark_vi": "Vương cung thánh đường Đức Bà Hoà Bình ở Yamoussoukro",
+   "landmark_en": "the Basilica of Our Lady of Peace in Yamoussoukro"
+  },
+  {
+   "iso": "ML",
+   "name": "Mali",
+   "native": "",
+   "region": "AFW",
+   "icon": "mud_mosque",
+   "landmark_vi": "Đại thánh đường Djenné",
+   "landmark_en": "the Great Mosque of Djenné"
+  },
+  {
+   "iso": "BF",
+   "name": "Burkina Faso",
+   "native": "",
+   "region": "AFW",
+   "icon": "mud_mosque",
+   "landmark_vi": "Đại thánh đường Bobo-Dioulasso",
+   "landmark_en": "the Grand Mosque of Bobo-Dioulasso"
+  },
+  {
+   "iso": "GH",
+   "name": "Ghana",
+   "native": "",
+   "region": "AFW",
+   "icon": "forest",
+   "landmark_vi": "Cầu treo tán rừng Kakum",
+   "landmark_en": "the Kakum canopy walkway"
+  },
+  {
+   "iso": "TG",
+   "name": "Togo",
+   "native": "",
+   "region": "AFW",
+   "icon": "mudbrick_towers",
+   "landmark_vi": "Nhà tháp đất Koutammakou",
+   "landmark_en": "the mud tower-houses of Koutammakou"
+  },
+  {
+   "iso": "BJ",
+   "name": "Benin",
+   "native": "",
+   "region": "AFW",
+   "icon": "stilt_house",
+   "landmark_vi": "Làng nhà sàn Ganvié",
+   "landmark_en": "the stilt village of Ganvié"
+  },
+  {
+   "iso": "NE",
+   "name": "Niger",
+   "native": "",
+   "region": "AFW",
+   "icon": "mud_mosque",
+   "landmark_vi": "Đại thánh đường Agadez",
+   "landmark_en": "the Grand Mosque of Agadez"
+  },
+  {
+   "iso": "NG",
+   "name": "Nigeria",
+   "native": "",
+   "region": "AFW",
+   "icon": "mountains",
+   "landmark_vi": "Núi đá Zuma",
+   "landmark_en": "Zuma Rock"
+  },
+  {
+   "iso": "CV",
+   "name": "Cabo Verde",
+   "native": "",
+   "region": "AFW",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Pico do Fogo",
+   "landmark_en": "the Pico do Fogo volcano"
+  },
+  {
+   "iso": "TD",
+   "name": "Chad",
+   "native": "",
+   "region": "AFC",
+   "icon": "elephant",
+   "landmark_vi": "Đàn voi Vườn quốc gia Zakouma",
+   "landmark_en": "the elephants of Zakouma National Park"
+  },
+  {
+   "iso": "CM",
+   "name": "Cameroon",
+   "native": "",
+   "region": "AFC",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Cameroon",
+   "landmark_en": "Mount Cameroon"
+  },
+  {
+   "iso": "CF",
+   "name": "Central African Republic",
+   "native": "",
+   "region": "AFC",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Boali",
+   "landmark_en": "the Boali Falls"
+  },
+  {
+   "iso": "GQ",
+   "name": "Equatorial Guinea",
+   "native": "",
+   "region": "AFC",
+   "icon": "volcano",
+   "landmark_vi": "Đỉnh núi lửa Pico Basilé trên đảo Bioko",
+   "landmark_en": "Pico Basilé on Bioko Island"
+  },
+  {
+   "iso": "GA",
+   "name": "Gabon",
+   "native": "",
+   "region": "AFC",
+   "icon": "beach",
+   "landmark_vi": "Bờ biển hoang sơ Vườn quốc gia Loango",
+   "landmark_en": "the wild beaches of Loango National Park"
+  },
+  {
+   "iso": "CG",
+   "name": "Republic of the Congo",
+   "native": "",
+   "region": "AFC",
+   "icon": "river",
+   "landmark_vi": "Sông Congo qua Brazzaville",
+   "landmark_en": "the Congo River at Brazzaville"
+  },
+  {
+   "iso": "CD",
+   "name": "Democratic Republic of the Congo",
+   "native": "",
+   "region": "AFC",
+   "icon": "gorilla",
+   "landmark_vi": "Khỉ đột núi ở Vườn quốc gia Virunga",
+   "landmark_en": "the mountain gorillas of Virunga National Park"
+  },
+  {
+   "iso": "ST",
+   "name": "São Tomé and Príncipe",
+   "native": "",
+   "region": "AFC",
+   "icon": "mountains",
+   "landmark_vi": "Đỉnh núi kim Pico Cão Grande",
+   "landmark_en": "the Pico Cão Grande needle"
+  },
+  {
+   "iso": "AO",
+   "name": "Angola",
+   "native": "",
+   "region": "AFC",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Kalandula",
+   "landmark_en": "the Kalandula Falls"
+  },
+  {
+   "iso": "RW",
+   "name": "Rwanda",
+   "native": "",
+   "region": "AFE",
+   "icon": "gorilla",
+   "landmark_vi": "Khỉ đột núi ở Vườn quốc gia Núi lửa",
+   "landmark_en": "the mountain gorillas of Volcanoes National Park"
+  },
+  {
+   "iso": "BI",
+   "name": "Burundi",
+   "native": "",
+   "region": "AFE",
+   "icon": "lake",
+   "landmark_vi": "Hồ Tanganyika",
+   "landmark_en": "Lake Tanganyika"
+  },
+  {
+   "iso": "KE",
+   "name": "Kenya",
+   "native": "",
+   "region": "AFE",
+   "icon": "lion",
+   "landmark_vi": "Khu bảo tồn Maasai Mara",
+   "landmark_en": "the Maasai Mara National Reserve"
+  },
+  {
+   "iso": "UG",
+   "name": "Uganda",
+   "native": "",
+   "region": "AFE",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Murchison trên sông Nile",
+   "landmark_en": "Murchison Falls on the Nile"
+  },
+  {
+   "iso": "TZ",
+   "name": "Tanzania",
+   "native": "",
+   "region": "AFE",
+   "icon": "kilimanjaro",
+   "landmark_vi": "Núi Kilimanjaro",
+   "landmark_en": "Mount Kilimanjaro"
+  },
+  {
+   "iso": "MW",
+   "name": "Malawi",
+   "native": "",
+   "region": "AFE",
+   "icon": "lake",
+   "landmark_vi": "Hồ Malawi",
+   "landmark_en": "Lake Malawi"
+  },
+  {
+   "iso": "MG",
+   "name": "Madagascar",
+   "native": "",
+   "region": "AFE",
+   "icon": "baobab",
+   "landmark_vi": "Đại lộ Bao báp",
+   "landmark_en": "the Avenue of the Baobabs"
+  },
+  {
+   "iso": "KM",
+   "name": "Comoros",
+   "native": "",
+   "region": "AFE",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Karthala",
+   "landmark_en": "Mount Karthala"
+  },
+  {
+   "iso": "MU",
+   "name": "Mauritius",
+   "native": "",
+   "region": "AFE",
+   "icon": "mountains",
+   "landmark_vi": "Núi Le Morne Brabant",
+   "landmark_en": "Le Morne Brabant"
+  },
+  {
+   "iso": "SC",
+   "name": "Seychelles",
+   "native": "",
+   "region": "AFE",
+   "icon": "coconut",
+   "landmark_vi": "Dừa biển coco de mer ở Vallée de Mai",
+   "landmark_en": "the coco de mer palms of the Vallée de Mai"
+  },
+  {
+   "iso": "IO",
+   "name": "British Indian Ocean Territory",
+   "native": "",
+   "region": "AFE",
+   "icon": "island",
+   "landmark_vi": "Quần đảo san hô Chagos",
+   "landmark_en": "the Chagos Archipelago atolls"
+  },
+  {
+   "iso": "ZA",
+   "name": "South Africa",
+   "native": "",
+   "region": "AFS",
+   "icon": "table_mountain",
+   "landmark_vi": "Núi Bàn ở Cape Town",
+   "landmark_en": "Table Mountain above Cape Town"
+  },
+  {
+   "iso": "NA",
+   "name": "Namibia",
+   "native": "",
+   "region": "AFS",
+   "icon": "dunes",
+   "landmark_vi": "Cồn cát đỏ Sossusvlei",
+   "landmark_en": "the red dunes of Sossusvlei"
+  },
+  {
+   "iso": "BW",
+   "name": "Botswana",
+   "native": "",
+   "region": "AFS",
+   "icon": "elephant",
+   "landmark_vi": "Voi ở Vườn quốc gia Chobe",
+   "landmark_en": "the elephants of Chobe National Park"
+  },
+  {
+   "iso": "ZW",
+   "name": "Zimbabwe",
+   "native": "",
+   "region": "AFS",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Victoria",
+   "landmark_en": "Victoria Falls"
+  },
+  {
+   "iso": "ZM",
+   "name": "Zambia",
+   "native": "",
+   "region": "AFS",
+   "icon": "waterfall",
+   "landmark_vi": "Thác Victoria (Mosi-oa-Tunya)",
+   "landmark_en": "Victoria Falls (Mosi-oa-Tunya)"
+  },
+  {
+   "iso": "MZ",
+   "name": "Mozambique",
+   "native": "",
+   "region": "AFS",
+   "icon": "fort",
+   "landmark_vi": "Pháo đài São Sebastião trên Đảo Mozambique",
+   "landmark_en": "the Fort of São Sebastião on the Island of Mozambique"
+  },
+  {
+   "iso": "LS",
+   "name": "Lesotho",
+   "native": "",
+   "region": "AFS",
+   "icon": "mountains",
+   "landmark_vi": "Dãy núi Maloti",
+   "landmark_en": "the Maloti Mountains"
+  },
+  {
+   "iso": "SZ",
+   "name": "Eswatini",
+   "native": "",
+   "region": "AFS",
+   "icon": "mountains",
+   "landmark_vi": "Thung lũng Ezulwini",
+   "landmark_en": "the Ezulwini Valley"
+  },
+  {
+   "iso": "SH",
+   "name": "Saint Helena, Ascension and Tristan da Cunha",
+   "native": "",
+   "region": "AFS",
+   "icon": "island",
+   "landmark_vi": "Đảo Saint Helena giữa Nam Đại Tây Dương",
+   "landmark_en": "Saint Helena island in the South Atlantic"
+  },
+  {
+   "iso": "AU",
+   "name": "Australia",
+   "native": "",
+   "region": "OC",
+   "icon": "sydney_opera",
+   "landmark_vi": "Nhà hát Opera Sydney",
+   "landmark_en": "the Sydney Opera House"
+  },
+  {
+   "iso": "NZ",
+   "name": "New Zealand",
+   "native": "",
+   "region": "OC",
+   "icon": "fjord",
+   "landmark_vi": "Vịnh hẹp Milford Sound",
+   "landmark_en": "Milford Sound"
+  },
+  {
+   "iso": "PG",
+   "name": "Papua New Guinea",
+   "native": "",
+   "region": "OC",
+   "icon": "river",
+   "landmark_vi": "Sông Sepik",
+   "landmark_en": "the Sepik River"
+  },
+  {
+   "iso": "FJ",
+   "name": "Fiji",
+   "native": "",
+   "region": "OC",
+   "icon": "island",
+   "landmark_vi": "Quần đảo Mamanuca",
+   "landmark_en": "the Mamanuca Islands"
+  },
+  {
+   "iso": "SB",
+   "name": "Solomon Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "outrigger",
+   "landmark_vi": "Phá Marovo",
+   "landmark_en": "the Marovo Lagoon"
+  },
+  {
+   "iso": "VU",
+   "name": "Vanuatu",
+   "native": "",
+   "region": "OC",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Yasur trên đảo Tanna",
+   "landmark_en": "Mount Yasur on Tanna"
+  },
+  {
+   "iso": "WS",
+   "name": "Samoa",
+   "native": "",
+   "region": "OC",
+   "icon": "beach",
+   "landmark_vi": "Bãi biển Lalomanu",
+   "landmark_en": "Lalomanu Beach"
+  },
+  {
+   "iso": "TO",
+   "name": "Tonga",
+   "native": "",
+   "region": "OC",
+   "icon": "standing_stones",
+   "landmark_vi": "Cổng đá Ha'amonga 'a Maui",
+   "landmark_en": "the Ha'amonga 'a Maui trilithon"
+  },
+  {
+   "iso": "KI",
+   "name": "Kiribati",
+   "native": "",
+   "region": "OC",
+   "icon": "outrigger",
+   "landmark_vi": "Phá Tarawa",
+   "landmark_en": "the Tarawa Lagoon"
+  },
+  {
+   "iso": "TV",
+   "name": "Tuvalu",
+   "native": "",
+   "region": "OC",
+   "icon": "island",
+   "landmark_vi": "Khu bảo tồn biển Funafuti",
+   "landmark_en": "the Funafuti Conservation Area"
+  },
+  {
+   "iso": "NR",
+   "name": "Nauru",
+   "native": "",
+   "region": "OC",
+   "icon": "beach",
+   "landmark_vi": "Vịnh Anibare",
+   "landmark_en": "Anibare Bay"
+  },
+  {
+   "iso": "FM",
+   "name": "Micronesia",
+   "native": "",
+   "region": "OC",
+   "icon": "ruins",
+   "landmark_vi": "Thành đá Nan Madol",
+   "landmark_en": "the stone city of Nan Madol"
+  },
+  {
+   "iso": "MH",
+   "name": "Marshall Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "island",
+   "landmark_vi": "Phá Majuro",
+   "landmark_en": "the Majuro Lagoon"
+  },
+  {
+   "iso": "PW",
+   "name": "Palau",
+   "native": "",
+   "region": "OC",
+   "icon": "karst_bay",
+   "landmark_vi": "Quần đảo Rock Islands",
+   "landmark_en": "the Rock Islands"
+  },
+  {
+   "iso": "AS",
+   "name": "American Samoa",
+   "native": "",
+   "region": "OC",
+   "icon": "boat",
+   "landmark_vi": "Cảng Pago Pago",
+   "landmark_en": "Pago Pago Harbor"
+  },
+  {
+   "iso": "GU",
+   "name": "Guam",
+   "native": "",
+   "region": "OC",
+   "icon": "beach",
+   "landmark_vi": "Vịnh Tumon",
+   "landmark_en": "Tumon Bay"
+  },
+  {
+   "iso": "MP",
+   "name": "Northern Mariana Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "island",
+   "landmark_vi": "Đảo Managaha",
+   "landmark_en": "Managaha Island"
+  },
+  {
+   "iso": "UM",
+   "name": "U.S. Minor Outlying Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "seal",
+   "landmark_vi": "Hải cẩu thầy tu Hawaii ở Midway",
+   "landmark_en": "the Hawaiian monk seals of Midway"
+  },
+  {
+   "iso": "CK",
+   "name": "Cook Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "island",
+   "landmark_vi": "Phá Aitutaki",
+   "landmark_en": "the Aitutaki Lagoon"
+  },
+  {
+   "iso": "NU",
+   "name": "Niue",
+   "native": "",
+   "region": "OC",
+   "icon": "whale_tail",
+   "landmark_vi": "Cá voi lưng gù ở Niue",
+   "landmark_en": "the humpback whales of Niue"
+  },
+  {
+   "iso": "TK",
+   "name": "Tokelau",
+   "native": "",
+   "region": "OC",
+   "icon": "outrigger",
+   "landmark_vi": "Thuyền độc mộc ở Fakaofo",
+   "landmark_en": "the outrigger canoes of Fakaofo"
+  },
+  {
+   "iso": "NF",
+   "name": "Norfolk Island",
+   "native": "",
+   "region": "OC",
+   "icon": "pine_hills",
+   "landmark_vi": "Rặng thông Norfolk",
+   "landmark_en": "the Norfolk Island pines"
+  },
+  {
+   "iso": "PN",
+   "name": "Pitcairn Islands",
+   "native": "",
+   "region": "OC",
+   "icon": "boat",
+   "landmark_vi": "Vịnh Bounty ở Pitcairn",
+   "landmark_en": "Bounty Bay on Pitcairn"
+  },
+  {
+   "iso": "AQ",
+   "name": "Antarctica",
+   "native": "",
+   "region": "PO",
+   "icon": "pole_marker",
+   "landmark_vi": "Cột mốc Cực Nam địa lý",
+   "landmark_en": "the geographic South Pole marker"
+  },
+  {
+   "iso": "ARC",
+   "name": "Arctic",
+   "native": "",
+   "region": "PO",
+   "icon": "polar_bear",
+   "landmark_vi": "Gấu Bắc Cực trên băng trôi",
+   "landmark_en": "polar bears on the Arctic sea ice"
+  },
+  {
+   "iso": "BV",
+   "name": "Bouvet Island",
+   "native": "",
+   "region": "PO",
+   "icon": "glacier",
+   "landmark_vi": "Chỏm băng phủ kín đảo Bouvet",
+   "landmark_en": "the ice cap of Bouvet Island"
+  },
+  {
+   "iso": "HM",
+   "name": "Heard Island and McDonald Islands",
+   "native": "",
+   "region": "PO",
+   "icon": "volcano_smoke",
+   "landmark_vi": "Núi lửa Big Ben trên đảo Heard",
+   "landmark_en": "Big Ben volcano on Heard Island"
+  },
+  {
+   "iso": "GS",
+   "name": "South Georgia and the South Sandwich Islands",
+   "native": "",
+   "region": "PO",
+   "icon": "penguin",
+   "landmark_vi": "Đàn chim cánh cụt vua ở vịnh St Andrews",
+   "landmark_en": "the king penguins of St Andrews Bay"
+  }
+ ],
+ "destinations": {
+  "VN": [
+   {
+    "slug": "ha-noi",
+    "name": "Hà Nội",
+    "frame": "C",
+    "icon": "gate_pavilion",
+    "landmark_vi": "Khuê Văn Các – Văn Miếu",
+    "landmark_en": "Khuê Văn Các, Temple of Literature"
+   },
+   {
+    "slug": "ho-chi-minh",
+    "name": "TP. Hồ Chí Minh",
+    "frame": "C",
+    "icon": "skyline",
+    "landmark_vi": "Tháp Bitexco",
+    "landmark_en": "Bitexco Tower"
+   },
+   {
+    "slug": "hai-phong",
+    "name": "Hải Phòng",
+    "frame": "C",
+    "icon": "phoenix_flower",
+    "landmark_vi": "Hoa phượng đỏ",
+    "landmark_en": "red flamboyant blossoms"
+   },
+   {
+    "slug": "da-nang",
+    "name": "Đà Nẵng",
+    "frame": "C",
+    "icon": "dragon_bridge",
+    "landmark_vi": "Cầu Rồng",
+    "landmark_en": "the Dragon Bridge"
+   },
+   {
+    "slug": "can-tho",
+    "name": "Cần Thơ",
+    "frame": "C",
+    "icon": "boat",
+    "landmark_vi": "Chợ nổi Cái Răng",
+    "landmark_en": "Cái Răng floating market"
+   },
+   {
+    "slug": "an-giang",
+    "name": "An Giang",
+    "frame": "C",
+    "icon": "palm_sugar",
+    "landmark_vi": "Rặng thốt nốt Bảy Núi",
+    "landmark_en": "the sugar palms of Bảy Núi"
+   },
+   {
+    "slug": "ba-ria-vung-tau",
+    "name": "Bà Rịa – Vũng Tàu",
+    "frame": "O",
+    "icon": "lighthouse",
+    "landmark_vi": "Hải đăng Vũng Tàu",
+    "landmark_en": "Vũng Tàu Lighthouse"
+   },
+   {
+    "slug": "bac-giang",
+    "name": "Bắc Giang",
+    "frame": "C",
+    "icon": "lychee",
+    "landmark_vi": "Vải thiều Lục Ngạn",
+    "landmark_en": "Lục Ngạn lychees"
+   },
+   {
+    "slug": "bac-kan",
+    "name": "Bắc Kạn",
+    "frame": "C",
+    "icon": "lake",
+    "landmark_vi": "Hồ Ba Bể",
+    "landmark_en": "Ba Bể Lake"
+   },
+   {
+    "slug": "bac-lieu",
+    "name": "Bạc Liêu",
+    "frame": "C",
+    "icon": "wind_turbines",
+    "landmark_vi": "Cánh đồng điện gió",
+    "landmark_en": "the Bạc Liêu wind farm"
+   },
+   {
+    "slug": "bac-ninh",
+    "name": "Bắc Ninh",
+    "frame": "C",
+    "icon": "pagoda_tower",
+    "landmark_vi": "Tháp Hòa Phong – chùa Dâu",
+    "landmark_en": "Dâu Pagoda's tower"
+   },
+   {
+    "slug": "ben-tre",
+    "name": "Bến Tre",
+    "frame": "C",
+    "icon": "coconut",
+    "landmark_vi": "Xứ dừa Bến Tre",
+    "landmark_en": "the coconut groves"
+   },
+   {
+    "slug": "binh-dinh",
+    "name": "Bình Định",
+    "frame": "C",
+    "icon": "cham_tower",
+    "landmark_vi": "Tháp Chăm Bánh Ít",
+    "landmark_en": "the Bánh Ít Cham towers"
+   },
+   {
+    "slug": "binh-duong",
+    "name": "Bình Dương",
+    "frame": "C",
+    "icon": "vase",
+    "landmark_vi": "Gốm Lái Thiêu",
+    "landmark_en": "Lái Thiêu pottery"
+   },
+   {
+    "slug": "binh-phuoc",
+    "name": "Bình Phước",
+    "frame": "C",
+    "icon": "forest",
+    "landmark_vi": "Rừng cao su",
+    "landmark_en": "the rubber forests"
+   },
+   {
+    "slug": "binh-thuan",
+    "name": "Bình Thuận",
+    "frame": "C",
+    "icon": "dunes",
+    "landmark_vi": "Đồi cát Mũi Né",
+    "landmark_en": "the Mũi Né sand dunes"
+   },
+   {
+    "slug": "ca-mau",
+    "name": "Cà Mau",
+    "frame": "R",
+    "icon": "cape_marker",
+    "landmark_vi": "Mũi Cà Mau – điểm cực Nam",
+    "landmark_en": "Cà Mau Cape, the southern tip"
+   },
+   {
+    "slug": "cao-bang",
+    "name": "Cao Bằng",
+    "frame": "C",
+    "icon": "waterfall",
+    "landmark_vi": "Thác Bản Giốc",
+    "landmark_en": "Bản Giốc Waterfall"
+   },
+   {
+    "slug": "dak-lak",
+    "name": "Đắk Lắk",
+    "frame": "C",
+    "icon": "elephant",
+    "landmark_vi": "Voi Buôn Đôn",
+    "landmark_en": "the Buôn Đôn elephants"
+   },
+   {
+    "slug": "dak-nong",
+    "name": "Đắk Nông",
+    "frame": "C",
+    "icon": "waterfall",
+    "landmark_vi": "Thác Đray Sáp",
+    "landmark_en": "Đray Sáp Falls"
+   },
+   {
+    "slug": "dien-bien",
+    "name": "Điện Biên",
+    "frame": "C",
+    "icon": "monument",
+    "landmark_vi": "Tượng đài Chiến thắng Điện Biên Phủ",
+    "landmark_en": "the Điện Biên Phủ Victory Monument"
+   },
+   {
+    "slug": "dong-nai",
+    "name": "Đồng Nai",
+    "frame": "C",
+    "icon": "forest",
+    "landmark_vi": "Vườn quốc gia Nam Cát Tiên",
+    "landmark_en": "Nam Cát Tiên National Park"
+   },
+   {
+    "slug": "dong-thap",
+    "name": "Đồng Tháp",
+    "frame": "C",
+    "icon": "lotus",
+    "landmark_vi": "Sen Tháp Mười",
+    "landmark_en": "the Tháp Mười lotus"
+   },
+   {
+    "slug": "gia-lai",
+    "name": "Gia Lai",
+    "frame": "C",
+    "icon": "volcano",
+    "landmark_vi": "Núi lửa Chư Đăng Ya",
+    "landmark_en": "Chư Đăng Ya volcano"
+   },
+   {
+    "slug": "ha-giang",
+    "name": "Hà Giang",
+    "frame": "R",
+    "icon": "flagpole",
+    "landmark_vi": "Cột cờ Lũng Cú – điểm cực Bắc",
+    "landmark_en": "Lũng Cú Flag Tower, the northern tip"
+   },
+   {
+    "slug": "ha-nam",
+    "name": "Hà Nam",
+    "frame": "C",
+    "icon": "pagoda_tower",
+    "landmark_vi": "Chùa Tam Chúc",
+    "landmark_en": "Tam Chúc Pagoda"
+   },
+   {
+    "slug": "ha-tinh",
+    "name": "Hà Tĩnh",
+    "frame": "O",
+    "icon": "beach",
+    "landmark_vi": "Biển Thiên Cầm",
+    "landmark_en": "Thiên Cầm Beach"
+   },
+   {
+    "slug": "hai-duong",
+    "name": "Hải Dương",
+    "frame": "C",
+    "icon": "temple_gate",
+    "landmark_vi": "Côn Sơn – Kiếp Bạc",
+    "landmark_en": "the Côn Sơn – Kiếp Bạc temples"
+   },
+   {
+    "slug": "hau-giang",
+    "name": "Hậu Giang",
+    "frame": "C",
+    "icon": "boat",
+    "landmark_vi": "Chợ nổi Ngã Bảy",
+    "landmark_en": "Ngã Bảy floating market"
+   },
+   {
+    "slug": "hoa-binh",
+    "name": "Hòa Bình",
+    "frame": "C",
+    "icon": "stilt_house",
+    "landmark_vi": "Nhà sàn Mai Châu",
+    "landmark_en": "the Mai Châu stilt houses"
+   },
+   {
+    "slug": "hung-yen",
+    "name": "Hưng Yên",
+    "frame": "C",
+    "icon": "lychee",
+    "landmark_vi": "Nhãn lồng Hưng Yên",
+    "landmark_en": "Hưng Yên longans"
+   },
+   {
+    "slug": "khanh-hoa",
+    "name": "Khánh Hòa",
+    "frame": "O",
+    "icon": "island",
+    "landmark_vi": "Vịnh Nha Trang",
+    "landmark_en": "Nha Trang Bay"
+   },
+   {
+    "slug": "kien-giang",
+    "name": "Kiên Giang",
+    "frame": "O",
+    "icon": "island",
+    "landmark_vi": "Đảo Phú Quốc",
+    "landmark_en": "Phú Quốc Island"
+   },
+   {
+    "slug": "kon-tum",
+    "name": "Kon Tum",
+    "frame": "C",
+    "icon": "rong_house",
+    "landmark_vi": "Nhà rông Kon Tum",
+    "landmark_en": "the Kon Tum rông house"
+   },
+   {
+    "slug": "lai-chau",
+    "name": "Lai Châu",
+    "frame": "C",
+    "icon": "mountains",
+    "landmark_vi": "Núi rừng Lai Châu",
+    "landmark_en": "the Lai Châu highlands"
+   },
+   {
+    "slug": "lam-dong",
+    "name": "Lâm Đồng",
+    "frame": "C",
+    "icon": "pine_hills",
+    "landmark_vi": "Đồi thông Đà Lạt",
+    "landmark_en": "Đà Lạt's pine hills"
+   },
+   {
+    "slug": "lang-son",
+    "name": "Lạng Sơn",
+    "frame": "R",
+    "icon": "border_gate",
+    "landmark_vi": "Cửa khẩu Hữu Nghị",
+    "landmark_en": "Hữu Nghị Border Gate"
+   },
+   {
+    "slug": "lao-cai",
+    "name": "Lào Cai",
+    "frame": "C",
+    "icon": "peak_flag",
+    "landmark_vi": "Đỉnh Fansipan",
+    "landmark_en": "the Fansipan summit"
+   },
+   {
+    "slug": "long-an",
+    "name": "Long An",
+    "frame": "C",
+    "icon": "rice_field",
+    "landmark_vi": "Đồng lúa Long An",
+    "landmark_en": "the Long An rice fields"
+   },
+   {
+    "slug": "nam-dinh",
+    "name": "Nam Định",
+    "frame": "C",
+    "icon": "church",
+    "landmark_vi": "Nhà thờ đổ Hải Lý",
+    "landmark_en": "the Hải Lý ruined church"
+   },
+   {
+    "slug": "nghe-an",
+    "name": "Nghệ An",
+    "frame": "O",
+    "icon": "beach",
+    "landmark_vi": "Biển Cửa Lò",
+    "landmark_en": "Cửa Lò Beach"
+   },
+   {
+    "slug": "ninh-binh",
+    "name": "Ninh Bình",
+    "frame": "G",
+    "icon": "karst_boat",
+    "landmark_vi": "Quần thể Tràng An",
+    "landmark_en": "the Tràng An landscape"
+   },
+   {
+    "slug": "ninh-thuan",
+    "name": "Ninh Thuận",
+    "frame": "C",
+    "icon": "cham_tower",
+    "landmark_vi": "Tháp Po Klong Garai",
+    "landmark_en": "the Po Klong Garai towers"
+   },
+   {
+    "slug": "phu-tho",
+    "name": "Phú Thọ",
+    "frame": "C",
+    "icon": "temple_gate",
+    "landmark_vi": "Đền Hùng",
+    "landmark_en": "the Hùng Kings' Temple"
+   },
+   {
+    "slug": "phu-yen",
+    "name": "Phú Yên",
+    "frame": "C",
+    "icon": "lighthouse",
+    "landmark_vi": "Hải đăng Mũi Điện",
+    "landmark_en": "Mũi Điện Lighthouse"
+   },
+   {
+    "slug": "quang-binh",
+    "name": "Quảng Bình",
+    "frame": "G",
+    "icon": "cave",
+    "landmark_vi": "Phong Nha – Kẻ Bàng",
+    "landmark_en": "the Phong Nha caves"
+   },
+   {
+    "slug": "quang-nam",
+    "name": "Quảng Nam",
+    "frame": "G",
+    "icon": "lantern",
+    "landmark_vi": "Phố cổ Hội An",
+    "landmark_en": "Hội An Ancient Town"
+   },
+   {
+    "slug": "quang-ngai",
+    "name": "Quảng Ngãi",
+    "frame": "O",
+    "icon": "island",
+    "landmark_vi": "Đảo Lý Sơn",
+    "landmark_en": "Lý Sơn Island"
+   },
+   {
+    "slug": "quang-ninh",
+    "name": "Quảng Ninh",
+    "frame": "O",
+    "icon": "karst_bay",
+    "landmark_vi": "Vịnh Hạ Long",
+    "landmark_en": "Hạ Long Bay"
+   },
+   {
+    "slug": "quang-tri",
+    "name": "Quảng Trị",
+    "frame": "C",
+    "icon": "bridge_flag",
+    "landmark_vi": "Cầu Hiền Lương",
+    "landmark_en": "Hiền Lương Bridge"
+   },
+   {
+    "slug": "soc-trang",
+    "name": "Sóc Trăng",
+    "frame": "C",
+    "icon": "khmer_temple",
+    "landmark_vi": "Chùa Dơi",
+    "landmark_en": "the Bat Pagoda"
+   },
+   {
+    "slug": "son-la",
+    "name": "Sơn La",
+    "frame": "C",
+    "icon": "tea_hills",
+    "landmark_vi": "Đồi chè Mộc Châu",
+    "landmark_en": "the Mộc Châu tea hills"
+   },
+   {
+    "slug": "tay-ninh",
+    "name": "Tây Ninh",
+    "frame": "C",
+    "icon": "mountains",
+    "landmark_vi": "Núi Bà Đen",
+    "landmark_en": "Bà Đen Mountain"
+   },
+   {
+    "slug": "thai-binh",
+    "name": "Thái Bình",
+    "frame": "C",
+    "icon": "rice_field",
+    "landmark_vi": "Quê lúa Thái Bình",
+    "landmark_en": "Thái Bình's rice country"
+   },
+   {
+    "slug": "thai-nguyen",
+    "name": "Thái Nguyên",
+    "frame": "C",
+    "icon": "tea_hills",
+    "landmark_vi": "Đồi chè Tân Cương",
+    "landmark_en": "the Tân Cương tea hills"
+   },
+   {
+    "slug": "thanh-hoa",
+    "name": "Thanh Hóa",
+    "frame": "G",
+    "icon": "citadel_gate",
+    "landmark_vi": "Thành nhà Hồ",
+    "landmark_en": "the Hồ Dynasty Citadel"
+   },
+   {
+    "slug": "thua-thien-hue",
+    "name": "Thừa Thiên Huế",
+    "frame": "G",
+    "icon": "citadel_gate",
+    "landmark_vi": "Ngọ Môn – Kinh thành Huế",
+    "landmark_en": "Ngọ Môn Gate of the Huế Citadel"
+   },
+   {
+    "slug": "tien-giang",
+    "name": "Tiền Giang",
+    "frame": "C",
+    "icon": "lychee",
+    "landmark_vi": "Vườn trái cây Cái Bè",
+    "landmark_en": "the Cái Bè orchards"
+   },
+   {
+    "slug": "tra-vinh",
+    "name": "Trà Vinh",
+    "frame": "C",
+    "icon": "khmer_temple",
+    "landmark_vi": "Ao Bà Om – chùa Âng",
+    "landmark_en": "Ao Bà Om and Âng Pagoda"
+   },
+   {
+    "slug": "tuyen-quang",
+    "name": "Tuyên Quang",
+    "frame": "C",
+    "icon": "banyan",
+    "landmark_vi": "Cây đa Tân Trào",
+    "landmark_en": "the Tân Trào banyan"
+   },
+   {
+    "slug": "vinh-long",
+    "name": "Vĩnh Long",
+    "frame": "C",
+    "icon": "cable_bridge",
+    "landmark_vi": "Cầu Mỹ Thuận",
+    "landmark_en": "Mỹ Thuận Bridge"
+   },
+   {
+    "slug": "vinh-phuc",
+    "name": "Vĩnh Phúc",
+    "frame": "C",
+    "icon": "mountains",
+    "landmark_vi": "Núi Tam Đảo",
+    "landmark_en": "the Tam Đảo mountains"
+   },
+   {
+    "slug": "yen-bai",
+    "name": "Yên Bái",
+    "frame": "C",
+    "icon": "rice_terrace",
+    "landmark_vi": "Ruộng bậc thang Mù Cang Chải",
+    "landmark_en": "the Mù Cang Chải rice terraces"
+   }
+  ]
+ }
+}

@@ -1,0 +1,369 @@
+{
+ "regions": [
+  {
+   "code": "VN-RRD",
+   "name": "Đồng bằng sông Hồng",
+   "provinces": [
+    {
+     "slug": "ha-noi",
+     "lat": 21.03,
+     "lng": 105.85
+    },
+    {
+     "slug": "hai-phong",
+     "lat": 20.86,
+     "lng": 106.68
+    },
+    {
+     "slug": "quang-ninh",
+     "lat": 21.1,
+     "lng": 107.3
+    },
+    {
+     "slug": "bac-ninh",
+     "lat": 21.18,
+     "lng": 106.07
+    },
+    {
+     "slug": "hai-duong",
+     "lat": 20.94,
+     "lng": 106.33
+    },
+    {
+     "slug": "hung-yen",
+     "lat": 20.65,
+     "lng": 106.05
+    },
+    {
+     "slug": "thai-binh",
+     "lat": 20.45,
+     "lng": 106.34
+    },
+    {
+     "slug": "ha-nam",
+     "lat": 20.54,
+     "lng": 105.92
+    },
+    {
+     "slug": "nam-dinh",
+     "lat": 20.42,
+     "lng": 106.17
+    },
+    {
+     "slug": "ninh-binh",
+     "lat": 20.25,
+     "lng": 105.97
+    },
+    {
+     "slug": "vinh-phuc",
+     "lat": 21.31,
+     "lng": 105.6
+    }
+   ]
+  },
+  {
+   "code": "VN-NMM",
+   "name": "Trung du & Miền núi Bắc Bộ",
+   "provinces": [
+    {
+     "slug": "ha-giang",
+     "lat": 22.8,
+     "lng": 104.98
+    },
+    {
+     "slug": "cao-bang",
+     "lat": 22.67,
+     "lng": 106.26
+    },
+    {
+     "slug": "bac-kan",
+     "lat": 22.15,
+     "lng": 105.83
+    },
+    {
+     "slug": "tuyen-quang",
+     "lat": 21.82,
+     "lng": 105.21
+    },
+    {
+     "slug": "lao-cai",
+     "lat": 22.48,
+     "lng": 103.97
+    },
+    {
+     "slug": "yen-bai",
+     "lat": 21.72,
+     "lng": 104.9
+    },
+    {
+     "slug": "thai-nguyen",
+     "lat": 21.59,
+     "lng": 105.84
+    },
+    {
+     "slug": "lang-son",
+     "lat": 21.85,
+     "lng": 106.76
+    },
+    {
+     "slug": "bac-giang",
+     "lat": 21.27,
+     "lng": 106.19
+    },
+    {
+     "slug": "phu-tho",
+     "lat": 21.32,
+     "lng": 105.2
+    },
+    {
+     "slug": "dien-bien",
+     "lat": 21.39,
+     "lng": 103.02
+    },
+    {
+     "slug": "lai-chau",
+     "lat": 22.4,
+     "lng": 103.46
+    },
+    {
+     "slug": "son-la",
+     "lat": 21.33,
+     "lng": 103.91
+    },
+    {
+     "slug": "hoa-binh",
+     "lat": 20.81,
+     "lng": 105.34
+    }
+   ]
+  },
+  {
+   "code": "VN-NCC",
+   "name": "Bắc Trung Bộ",
+   "provinces": [
+    {
+     "slug": "thanh-hoa",
+     "lat": 19.81,
+     "lng": 105.78
+    },
+    {
+     "slug": "nghe-an",
+     "lat": 19.23,
+     "lng": 104.92
+    },
+    {
+     "slug": "ha-tinh",
+     "lat": 18.34,
+     "lng": 105.9
+    },
+    {
+     "slug": "quang-binh",
+     "lat": 17.47,
+     "lng": 106.62
+    },
+    {
+     "slug": "quang-tri",
+     "lat": 16.75,
+     "lng": 107.19
+    },
+    {
+     "slug": "thua-thien-hue",
+     "lat": 16.46,
+     "lng": 107.59
+    }
+   ]
+  },
+  {
+   "code": "VN-SCC",
+   "name": "Duyên hải Nam Trung Bộ",
+   "provinces": [
+    {
+     "slug": "da-nang",
+     "lat": 16.05,
+     "lng": 108.2
+    },
+    {
+     "slug": "quang-nam",
+     "lat": 15.57,
+     "lng": 108.47
+    },
+    {
+     "slug": "quang-ngai",
+     "lat": 15.12,
+     "lng": 108.8
+    },
+    {
+     "slug": "binh-dinh",
+     "lat": 13.78,
+     "lng": 109.22
+    },
+    {
+     "slug": "phu-yen",
+     "lat": 13.09,
+     "lng": 109.09
+    },
+    {
+     "slug": "khanh-hoa",
+     "lat": 12.24,
+     "lng": 109.19
+    },
+    {
+     "slug": "ninh-thuan",
+     "lat": 11.57,
+     "lng": 108.99
+    },
+    {
+     "slug": "binh-thuan",
+     "lat": 10.93,
+     "lng": 108.1
+    }
+   ]
+  },
+  {
+   "code": "VN-CHSE",
+   "name": "Tây Nguyên & Đông Nam Bộ",
+   "provinces": [
+    {
+     "slug": "kon-tum",
+     "lat": 14.35,
+     "lng": 108.0
+    },
+    {
+     "slug": "gia-lai",
+     "lat": 13.98,
+     "lng": 108.0
+    },
+    {
+     "slug": "dak-lak",
+     "lat": 12.67,
+     "lng": 108.04
+    },
+    {
+     "slug": "dak-nong",
+     "lat": 12.0,
+     "lng": 107.69
+    },
+    {
+     "slug": "lam-dong",
+     "lat": 11.94,
+     "lng": 108.44
+    },
+    {
+     "slug": "ho-chi-minh",
+     "lat": 10.77,
+     "lng": 106.7
+    },
+    {
+     "slug": "ba-ria-vung-tau",
+     "lat": 10.35,
+     "lng": 107.08
+    },
+    {
+     "slug": "binh-duong",
+     "lat": 11.0,
+     "lng": 106.65
+    },
+    {
+     "slug": "binh-phuoc",
+     "lat": 11.75,
+     "lng": 106.72
+    },
+    {
+     "slug": "dong-nai",
+     "lat": 10.95,
+     "lng": 106.82
+    },
+    {
+     "slug": "tay-ninh",
+     "lat": 11.31,
+     "lng": 106.1
+    }
+   ]
+  },
+  {
+   "code": "VN-MKD",
+   "name": "Đồng bằng sông Cửu Long",
+   "provinces": [
+    {
+     "slug": "can-tho",
+     "lat": 10.03,
+     "lng": 105.78
+    },
+    {
+     "slug": "an-giang",
+     "lat": 10.52,
+     "lng": 105.13
+    },
+    {
+     "slug": "bac-lieu",
+     "lat": 9.29,
+     "lng": 105.72
+    },
+    {
+     "slug": "ben-tre",
+     "lat": 10.24,
+     "lng": 106.38
+    },
+    {
+     "slug": "ca-mau",
+     "lat": 9.18,
+     "lng": 105.15
+    },
+    {
+     "slug": "dong-thap",
+     "lat": 10.49,
+     "lng": 105.63
+    },
+    {
+     "slug": "hau-giang",
+     "lat": 9.78,
+     "lng": 105.47
+    },
+    {
+     "slug": "kien-giang",
+     "lat": 10.01,
+     "lng": 105.08
+    },
+    {
+     "slug": "long-an",
+     "lat": 10.54,
+     "lng": 106.41
+    },
+    {
+     "slug": "soc-trang",
+     "lat": 9.6,
+     "lng": 105.97
+    },
+    {
+     "slug": "tien-giang",
+     "lat": 10.36,
+     "lng": 106.36
+    },
+    {
+     "slug": "tra-vinh",
+     "lat": 9.93,
+     "lng": 106.34
+    },
+    {
+     "slug": "vinh-long",
+     "lat": 10.25,
+     "lng": 105.97
+    }
+   ]
+  }
+ ],
+ "islands": [
+  {
+   "name": "Quần đảo Hoàng Sa",
+   "province": "da-nang",
+   "lat": 16.5,
+   "lng": 112.0
+  },
+  {
+   "name": "Quần đảo Trường Sa",
+   "province": "khanh-hoa",
+   "lat": 9.9,
+   "lng": 114.0
+  }
+ ]
+}

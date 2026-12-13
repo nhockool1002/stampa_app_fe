@@ -1,0 +1,379 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme.dart';
+import '../../core/tokens.dart';
+
+/// SCR-02 — Đăng nhập / Tạo Hộ chiếu. Mọi đường đăng nhập là mock → /passport.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  String? _busy; // 'apple' | 'google'
+
+  Future<void> _signIn(String provider) async {
+    setState(() => _busy = provider);
+    await Future<void>.delayed(const Duration(milliseconds: 600)); // giả lập OAuth
+    if (!mounted) return;
+    setState(() => _busy = null);
+    context.go('/passport');
+  }
+
+  Future<void> _email() async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _EmailSheet(),
+    );
+    if (ok == true && mounted) context.go('/passport');
+  }
+
+  void _policy() => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const _PolicySheet());
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sc;
+    final dark = context.isDark;
+    // Apple HIG: nền trắng chữ đen ở Dark, nền đen chữ trắng ở Light.
+    final appleBg = dark ? Colors.white : Colors.black;
+    final appleFg = dark ? Colors.black : Colors.white;
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(builder: (context, box) {
+          return SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: Space.screen),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Column(children: [
+                const SizedBox(height: Space.xxxl * 2),
+                // Logo dọc
+                Semantics(
+                  label: 'Stampa — Your E-Passport Memories',
+                  header: true,
+                  child: ExcludeSemantics(
+                    child: Column(children: [
+                      CustomPaint(size: const Size.square(112), painter: _StampLogoPainter(ink: c.brandAccent, ring: c.borderSubtle)),
+                      const SizedBox(height: Space.xl),
+                      Text('Stampa', style: context.tt.displayMedium),
+                      const SizedBox(height: Space.xs),
+                      Text('Your E-Passport Memories', style: context.tt.labelMedium?.copyWith(color: c.textSecondary, letterSpacing: 1.2)),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: Space.xxl),
+                Text('Tạo cuốn hộ chiếu số để đồng bộ hành trình và con dấu trên mọi thiết bị.',
+                    textAlign: TextAlign.center, style: context.tt.bodyLarge?.copyWith(color: c.textSecondary)),
+                const SizedBox(height: Space.xxxl),
+                // Apple đứng đầu
+                _AuthButton(
+                  label: 'Tiếp tục với Apple',
+                  icon: Icon(Icons.apple, color: appleFg, size: 22),
+                  background: appleBg,
+                  foreground: appleFg,
+                  busy: _busy == 'apple',
+                  onPressed: _busy == null ? () => _signIn('apple') : null,
+                ),
+                const SizedBox(height: Space.md),
+                _AuthButton(
+                  label: 'Tiếp tục với Google',
+                  icon: Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.textPrimary)),
+                  background: c.surfaceElevated,
+                  foreground: c.textPrimary,
+                  border: c.borderSubtle,
+                  busy: _busy == 'google',
+                  onPressed: _busy == null ? () => _signIn('google') : null,
+                ),
+                const SizedBox(height: Space.md),
+                _AuthButton(
+                  label: 'Tiếp tục bằng Email',
+                  icon: Icon(Icons.mail_outline, color: c.textPrimary, size: 22),
+                  background: c.surfaceElevated,
+                  foreground: c.textPrimary,
+                  border: c.borderSubtle,
+                  onPressed: _busy == null ? _email : null,
+                ),
+                const SizedBox(height: Space.lg),
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: c.brandAccent, minimumSize: const Size(44, 44)),
+                  onPressed: _busy == null ? () => context.go('/passport') : null,
+                  icon: const Icon(Icons.phone_iphone, size: 18),
+                  label: const Text('Trải nghiệm chế độ khách (lưu trên máy)'),
+                ),
+                const SizedBox(height: Space.xxl),
+                // Chính sách dữ liệu vị trí
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.xl),
+                  child: Text.rich(
+                    TextSpan(
+                      style: context.tt.labelMedium?.copyWith(color: c.textSecondary),
+                      children: [
+                        const TextSpan(text: 'Khi tiếp tục, bạn đồng ý với Điều khoản sử dụng và '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.baseline,
+                          baseline: TextBaseline.alphabetic,
+                          child: Semantics(
+                            button: true,
+                            child: InkWell(
+                              onTap: _policy,
+                              child: Text('Chính sách dữ liệu vị trí',
+                                  style: context.tt.labelMedium?.copyWith(color: c.brandAccent, decoration: TextDecoration.underline, decorationColor: c.brandAccent)),
+                            ),
+                          ),
+                        ),
+                        const TextSpan(text: ' (GDPR · PDPA · Nghị định 13/2023/NĐ-CP).'),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ]),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _AuthButton extends StatelessWidget {
+  const _AuthButton({required this.label, required this.icon, required this.background, required this.foreground, this.border, this.busy = false, this.onPressed});
+  final String label;
+  final Widget icon;
+  final Color background, foreground;
+  final Color? border;
+  final bool busy;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: onPressed == null && !busy ? .4 : 1,
+      child: SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: Material(
+          color: background,
+          shape: StadiumBorder(side: border == null ? BorderSide.none : BorderSide(color: border!)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              if (busy)
+                SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: foreground))
+              else
+                SizedBox(width: 24, child: Center(child: icon)),
+              const SizedBox(width: Space.md),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.titleMedium?.copyWith(color: foreground)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Email + OTP (giả lập)
+
+class _EmailSheet extends StatefulWidget {
+  const _EmailSheet();
+
+  @override
+  State<_EmailSheet> createState() => _EmailSheetState();
+}
+
+class _EmailSheetState extends State<_EmailSheet> {
+  final _email = TextEditingController();
+  final _otp = TextEditingController();
+  bool _codeSent = false;
+  bool _sending = false;
+
+  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _otp.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _sending = true);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    setState(() {
+      _sending = false;
+      _codeSent = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sc;
+    final validEmail = _emailRe.hasMatch(_email.text.trim());
+    final validOtp = _otp.text.length == 6;
+    final inputDeco = InputDecoration(
+      filled: true,
+      fillColor: c.surfaceElevated,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.tile), borderSide: BorderSide(color: c.borderSubtle)),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.tile), borderSide: BorderSide(color: c.borderSubtle)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.tile), borderSide: BorderSide(color: c.brandAccent, width: 1.5)),
+    );
+    return Padding(
+      padding: EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, MediaQuery.viewInsetsOf(context).bottom + Space.xl),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(_codeSent ? 'Nhập mã xác minh' : 'Tiếp tục bằng Email', style: context.tt.headlineMedium),
+        const SizedBox(height: Space.sm),
+        Text(
+          _codeSent ? 'Mã 6 số đã được gửi tới ${_email.text.trim()}. (Bản demo: nhập 6 số bất kỳ.)' : 'Chúng tôi sẽ gửi mã đăng nhập một lần — không cần mật khẩu.',
+          style: context.tt.bodyMedium?.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: Space.xl),
+        if (!_codeSent)
+          TextField(
+            controller: _email,
+            autofocus: true,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.send,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => validEmail ? _send() : null,
+            decoration: inputDeco.copyWith(hintText: 'ban@vidu.com', prefixIcon: Icon(Icons.mail_outline, color: c.textSecondary)),
+          )
+        else
+          TextField(
+            controller: _otp,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            maxLength: 6,
+            textAlign: TextAlign.center,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+            style: context.tt.displayMedium?.copyWith(letterSpacing: 12, fontFeatures: const [FontFeature.tabularFigures()]),
+            decoration: inputDeco.copyWith(counterText: '', hintText: '••••••', semanticCounterText: 'Mã 6 số'),
+          ),
+        const SizedBox(height: Space.xl),
+        FilledButton(
+          onPressed: _codeSent ? (validOtp ? () => Navigator.of(context).pop(true) : null) : (validEmail && !_sending ? _send : null),
+          child: _sending
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF2F2EE)))
+              : Text(_codeSent ? 'Xác nhận' : 'Gửi mã'),
+        ),
+        if (_codeSent)
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: c.textSecondary, minimumSize: const Size(44, 44)),
+            onPressed: () => setState(() {
+              _codeSent = false;
+              _otp.clear();
+            }),
+            child: const Text('Đổi email / gửi lại mã'),
+          ),
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Chính sách dữ liệu vị trí
+
+class _PolicySheet extends StatelessWidget {
+  const _PolicySheet();
+
+  static const _items = [
+    (Icons.phonelink_lock_outlined, 'Xử lý trên máy trước', 'Việc xác định tỉnh / quốc gia diễn ra ngay trên thiết bị. Chỉ tuyến đường bạn lưu mới được đồng bộ.'),
+    (Icons.shield_outlined, 'Vùng ẩn quanh nhà', 'Tuyến đi trong bán kính bạn chọn (mặc định 1 km) bị cắt khỏi mọi chia sẻ công khai.'),
+    (Icons.schedule, 'Độ trễ đăng', 'Hành trình công khai được đăng trễ (mặc định 24 giờ) để không lộ vị trí theo thời gian thực.'),
+    (Icons.download_outlined, 'Quyền của bạn', 'Xem, xuất hoặc xoá toàn bộ dữ liệu bất cứ lúc nào — theo GDPR (EU), PDPA và Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sc;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: .6,
+      maxChildSize: .9,
+      builder: (context, ctrl) => ListView(
+        controller: ctrl,
+        padding: const EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, Space.xxl),
+        children: [
+          Text('Chính sách dữ liệu vị trí', style: context.tt.headlineMedium),
+          const SizedBox(height: Space.lg),
+          for (final (icon, title, body) in _items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.lg),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(icon, color: c.brandAccent),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: context.tt.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(body, style: context.tt.bodyMedium?.copyWith(color: c.textSecondary)),
+                  ]),
+                ),
+              ]),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Logo con dấu tròn
+
+class _StampLogoPainter extends CustomPainter {
+  _StampLogoPainter({required this.ink, required this.ring});
+  final Color ink, ring;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = s.width / 2;
+    final o = Offset(r, r);
+    canvas
+      ..save()
+      ..translate(o.dx, o.dy)
+      ..rotate(-.14);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = ink;
+    canvas.drawCircle(Offset.zero, r * .95, stroke..strokeWidth = r * .07);
+    canvas.drawCircle(Offset.zero, r * .62, stroke..strokeWidth = r * .03);
+    // chữ chạy vòng: STAMPA · E-PASSPORT ·
+    const ringText = 'STAMPA · E-PASSPORT · MEMORIES · ';
+    final step = math.pi * 2 / ringText.length;
+    for (var i = 0; i < ringText.length; i++) {
+      final tp = TextPainter(
+        text: TextSpan(text: ringText[i], style: TextStyle(color: ink, fontSize: r * .13, fontWeight: FontWeight.w700)),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final a = -math.pi / 2 + i * step;
+      canvas
+        ..save()
+        ..translate(math.cos(a) * r * .78, math.sin(a) * r * .78)
+        ..rotate(a + math.pi / 2);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
+    }
+    // tâm: chữ S + ngôi sao nhỏ
+    final s1 = TextPainter(
+      text: TextSpan(text: 'S', style: TextStyle(color: ink, fontSize: r * .72, fontWeight: FontWeight.w800)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    s1.paint(canvas, Offset(-s1.width / 2, -s1.height / 2));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StampLogoPainter o) => o.ink != ink || o.ring != ring;
+}
