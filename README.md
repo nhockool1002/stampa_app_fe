@@ -1,35 +1,125 @@
-# Stampa — Your E-Passport Memories
+<div align="center">
 
-> *"Đi đâu cũng có dấu."* · *"Collect the world."*
+<img src="docs/assets/brand/banner.svg" alt="Stampa — Your E-Passport Memories" width="100%">
 
-Ứng dụng hộ chiếu du lịch số cho **iOS & Android**: tự ghi hành trình bằng GPS nền, tự **đóng dấu** khi bạn bước vào tỉnh / quốc gia mới,
-kể lại chuyến đi trên bản đồ và chia sẻ với cộng đồng.
+<br>
 
-| Thư mục | Nội dung |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/logo-dark.svg">
+  <img src="docs/assets/brand/logo-light.svg" alt="Stampa" height="56">
+</picture>
+
+### Hộ chiếu du lịch số — *Đi đâu cũng có dấu.*
+
+Tự ghi hành trình bằng GPS nền, tự **đóng dấu** khi bạn bước vào tỉnh / quốc gia mới,<br>
+kể lại chuyến đi trên bản đồ và sưu tầm con dấu từ khắp thế giới.
+
+[![Release](https://img.shields.io/github/v/release/nhockool1002/stamppaapp?include_prereleases&style=flat-square&label=release&color=1F4D36)](https://github.com/nhockool1002/stamppaapp/releases)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-1F4D36?style=flat-square&logo=flutter&logoColor=7CC49A)
+![Dart](https://img.shields.io/badge/Dart-3.10-1F4D36?style=flat-square&logo=dart&logoColor=7CC49A)
+![Platforms](https://img.shields.io/badge/iOS%20%C2%B7%20Android-1F4D36?style=flat-square&logo=android&logoColor=7CC49A)
+![Riverpod](https://img.shields.io/badge/Riverpod-3-1F4D36?style=flat-square)
+![Stamps](https://img.shields.io/badge/con%20d%E1%BA%A5u-3.697%20%C4%91i%E1%BB%83m%20%C4%91%E1%BA%BFn-D9553F?style=flat-square)
+
+[**⬇ Tải bản dựng**](https://github.com/nhockool1002/stamppaapp/releases) · [**Bộ con dấu**](https://claude.ai/artifact/Lo5dcywqqjr4v5tc4k5j3m) · [**Tài liệu**](docs/README.md) · [**API**](docs/api/stampaapp_api_orders_full.md)
+
+</div>
+
+---
+
+## ✦ Ảnh màn hình
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/passport-dark.jpg" width="200" alt="Hộ chiếu"><br><sub><b>Hộ chiếu</b> · bản đồ phủ màu</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/stamps-dark.jpg" width="200" alt="Lưới con dấu"><br><sub><b>Bộ sưu tập</b> · 63 tỉnh</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/map-dark.jpg" width="200" alt="Bản đồ hành trình"><br><sub><b>Bản đồ</b> · ghi hành trình</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/trip-dark.jpg" width="200" alt="Chi tiết chuyến đi"><br><sub><b>Chuyến đi</b> · dòng thời gian</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/screenshots/explore-dark.jpg" width="200" alt="Khám phá"><br><sub><b>Khám phá</b> · hành trình nổi bật</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/passport-light.jpg" width="200" alt="Hộ chiếu – Giấy sáng"><br><sub><b>Giấy Hộ chiếu</b> · chế độ sáng</sub></td>
+    <td align="center"><img src="docs/assets/screenshots/destination-light.jpg" width="200" alt="Trang tỉnh Lâm Đồng"><br><sub><b>Trang tỉnh</b> · Lâm Đồng</sub></td>
+    <td align="center"><img src="docs/assets/brand/app-icon.svg" width="120" alt="App icon"><br><sub><b>App icon</b> · Forest Stamp</sub></td>
+  </tr>
+</table>
+
+<sub>Ảnh chụp từ bản mockup v0.1.0 (dữ liệu giả). Chế độ tối <i>Night Atlas</i> là mặc định.</sub>
+
+## ✦ Tính năng
+
+| | |
 | --- | --- |
-| [`app/`](app/) | Ứng dụng Flutter (iOS + Android) — 20 màn hình theo tài liệu, chạy bằng dữ liệu giả (mock) |
-| [`docs/`](docs/README.md) | Đặc tả màn hình, nhận diện thương hiệu, 67 API Order, bộ con dấu toàn thế giới |
+| 🛂 **Hộ chiếu số** | Mỗi tỉnh / quốc gia là một con dấu mực; bản đồ phủ màu theo vùng, luôn hiển thị Hoàng Sa & Trường Sa |
+| 📍 **Tự đóng dấu** | Kiểm tra "đã vào tỉnh mới" ngay trên máy (offline-first), hoạt cảnh đóng dấu 400 ms + rung + tiếng *cộp* |
+| 🗺️ **Ghi hành trình** | GPS nền tiết kiệm pin, vẫn lưu khi mất sóng; tuyến đường, cụm ảnh, dòng thời gian theo ngày, phát lại & xuất video 9:16 |
+| 🧭 **Khám phá** | Trang tỉnh, mùa đẹp, địa điểm theo loại, lịch trình gợi ý 2 / 3–4 / 5+ ngày, FAQ |
+| 🤝 **Cộng đồng** | Bảng tin hành trình, thích, bình luận, theo dõi; thẻ chia sẻ Story 9:16 & Post 1:1 |
+| 🔒 **Riêng tư vị trí** | Vùng ẩn quanh nhà, độ trễ đăng, tự xoá EXIF khi công khai |
 
-## Tech stack
+## ✦ Bộ con dấu toàn thế giới
+
+**238 quốc gia & vùng lãnh thổ · 3.459 tỉnh/bang/vùng · 4 khuôn × 4 biến thể màu = 59.152 SVG** — đủ 249 mã ISO 3166-1, thêm Bắc Cực.
+Mỗi châu lục một màu mực, mỗi điểm đến một biểu tượng địa danh vẽ nét mảnh.
+
+[Xem gallery con dấu →](https://claude.ai/artifact/Lo5dcywqqjr4v5tc4k5j3m) · Dữ liệu & script sinh dấu: [`docs/stamps/`](docs/stamps/README.md)
+
+## ✦ Nhận diện thương hiệu
+
+<img src="docs/assets/brand/palette.svg" alt="Bảng màu Stampa" width="100%">
+
+Font **Be Vietnam Pro** · ink-red chỉ dùng tối đa 1 chỗ mỗi màn hình · chi tiết đầy đủ: [`docs/brand/`](docs/brand/stampa_brand_identity_global_stamps_design_skill.html)
+
+## ✦ Tech stack
 
 | Lớp | Lựa chọn |
 | --- | --- |
-| Framework | **Flutter 3.50** (Dart 3.10) — 1 mã nguồn cho iOS & Android, `material_ui` (Material tách khỏi SDK) |
-| State | **Riverpod 3** (`flutter_riverpod`) — `Notifier` / `AsyncNotifier` / `FutureProvider.family` |
+| Framework | **Flutter 3.50** · Dart 3.10 · `material_ui` — 1 mã nguồn cho iOS & Android |
+| State | **Riverpod 3** — `Notifier`, `AsyncNotifier`, `FutureProvider.family` |
 | Điều hướng | **go_router 18** — `StatefulShellRoute` 4 tab + route push / modal |
 | Con dấu | `flutter_svg` — SVG từ bộ dấu Stampa, đổi màu mực theo vùng lúc chạy |
-| Chữ | `google_fonts` — Be Vietnam Pro |
-| Bản đồ | Đặc tả dùng **Mapbox Maps SDK** (`mapbox_maps_flutter`); bản mock dùng `RouteMap` tự vẽ để chạy không cần token |
-| Backend | `dev1002-api-center` — workspace `stampaapp` (xem `docs/api/`) |
+| Bản đồ | Mapbox Maps SDK (đặc tả) · bản mock dùng `RouteMap` tự vẽ |
+| Backend | `dev1002-api-center` — workspace `stampaapp`, [67 API order](docs/api/stampaapp_api_orders_full.md) |
 
-## Chạy thử
+## ✦ Chạy thử
 
 ```bash
 cd app
 flutter pub get
-flutter run            # iOS Simulator hoặc Android Emulator
+flutter run          # iOS Simulator / Android Emulator / thiết bị thật
 ```
 
-Dữ liệu giả nằm ở `app/assets/mock/*.json` (sinh bằng `app/tool/gen_mock.py`), cùng hình dạng phần `data` của các API trong
-`docs/api/stampaapp_api_orders_full.md`. Khi API thật sẵn sàng chỉ cần viết `ApiStampaRepository` thay cho `MockStampaRepository`
-(`app/lib/data/repository.dart`) — màn hình không phải sửa.
+Hoặc cài bản dựng sẵn ở trang [**Releases**](https://github.com/nhockool1002/stamppaapp/releases) (`.apk` cài thử Android · `.aab` cho Google Play · `.ipa` chưa ký).
+
+## ✦ Cấu trúc repo
+
+```
+stamppaapp/
+├── app/                 Ứng dụng Flutter — 20 màn hình SCR-01 → SCR-20 (xem app/README.md)
+│   ├── lib/core         Semantic tokens Night Atlas / Giấy Hộ chiếu, theme, format
+│   ├── lib/data         Model khớp API, MockStampaRepository, Riverpod providers
+│   ├── lib/features     onboarding · passport · map · explore · activity · settings · share · pro · system
+│   └── assets/          Con dấu SVG mẫu + dữ liệu giả
+└── docs/
+    ├── screens/         Define Screens Document (UI/UX & Component Spec)
+    ├── brand/           Bộ nhận diện thương hiệu & Stamp Design Skill
+    ├── api/             67 API Order cho dev1002-api-center
+    ├── stamps/          manifest bộ dấu thế giới + script sinh SVG
+    └── assets/          Logo, banner, ảnh màn hình dùng cho README
+```
+
+## ✦ Lộ trình
+
+- [x] Bộ nhận diện thương hiệu & bộ con dấu toàn thế giới
+- [x] Đặc tả 20 màn hình & 67 API order
+- [x] Mockup Flutter đủ 20 màn hình trên dữ liệu giả — **v0.1.0**
+- [ ] Mapbox (`stampa-dark-atlas` / `stampa-light-paper`) & GPS nền native
+- [ ] Nối API `dev1002-api-center`, đăng nhập Apple / Google / Email
+- [ ] Ký ứng dụng, TestFlight & Google Play nội bộ
+
+<div align="center">
+<br>
+<img src="docs/assets/brand/app-icon.svg" width="56" alt="Stampa">
+
+<sub><b>Stampa — Your E-Passport Memories</b> · “Collect the world.”</sub>
+</div>

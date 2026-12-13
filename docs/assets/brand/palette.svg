@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="120" viewBox="0 0 880 120" fill="none">
+<style>.n{font:700 14px 'Be Vietnam Pro','Segoe UI',Roboto,Helvetica,Arial,sans-serif}.h{font:500 12px ui-monospace,'SF Mono',Menlo,monospace}</style>
+<g><rect x="0" y="0" width="160" height="72" rx="14" fill="#1F4D36"/><text class="n" x="0" y="96" fill="#5A625C">Forest Stamp</text><text class="h" x="0" y="114" fill="#9DA39E">#1F4D36</text></g>
+<g transform="translate(180 0)"><rect width="160" height="72" rx="14" fill="#7CC49A"/><text class="n" x="0" y="96" fill="#5A625C">Mint Trail</text><text class="h" x="0" y="114" fill="#9DA39E">#7CC49A</text></g>
+<g transform="translate(360 0)"><rect width="160" height="72" rx="14" fill="#D9553F"/><text class="n" x="0" y="96" fill="#5A625C">Ink Red</text><text class="h" x="0" y="114" fill="#9DA39E">#D9553F</text></g>
+<g transform="translate(540 0)"><rect width="160" height="72" rx="14" fill="#F4EFE4" stroke="#C9C3B6"/><text class="n" x="0" y="96" fill="#5A625C">Paper</text><text class="h" x="0" y="114" fill="#9DA39E">#F4EFE4</text></g>
+<g transform="translate(720 0)"><rect width="160" height="72" rx="14" fill="#121412"/><text class="n" x="0" y="96" fill="#5A625C">Night Atlas</text><text class="h" x="0" y="114" fill="#9DA39E">#121412</text></g>
+</svg>
