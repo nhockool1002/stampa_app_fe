@@ -14,14 +14,14 @@
 Tự ghi hành trình bằng GPS nền, tự **đóng dấu** khi bạn bước vào tỉnh / quốc gia mới,<br>
 kể lại chuyến đi trên bản đồ và sưu tầm con dấu từ khắp thế giới.
 
-[![Release](https://img.shields.io/github/v/release/nhockool1002/stamppaapp?include_prereleases&style=flat-square&label=release&color=1F4D36)](https://github.com/nhockool1002/stamppaapp/releases)
+[![Release](https://img.shields.io/github/v/release/nhockool1002/stampa_app_fe?include_prereleases&style=flat-square&label=release&color=1F4D36)](https://github.com/nhockool1002/stampa_app_fe/releases)
 ![Flutter](https://img.shields.io/badge/Flutter-3.50-1F4D36?style=flat-square&logo=flutter&logoColor=7CC49A)
 ![Dart](https://img.shields.io/badge/Dart-3.10-1F4D36?style=flat-square&logo=dart&logoColor=7CC49A)
 ![Platforms](https://img.shields.io/badge/iOS%20%C2%B7%20Android-1F4D36?style=flat-square&logo=android&logoColor=7CC49A)
 ![Riverpod](https://img.shields.io/badge/Riverpod-3-1F4D36?style=flat-square)
 ![Stamps](https://img.shields.io/badge/con%20d%E1%BA%A5u-3.697%20%C4%91i%E1%BB%83m%20%C4%91%E1%BA%BFn-D9553F?style=flat-square)
 
-[**⬇ Tải bản dựng**](https://github.com/nhockool1002/stamppaapp/releases) · [**Bộ con dấu**](https://claude.ai/artifact/Lo5dcywqqjr4v5tc4k5j3m) · [**Tài liệu**](docs/README.md) · [**API**](docs/api/stampaapp_api_orders_full.md)
+[**⬇ Tải bản dựng**](https://github.com/nhockool1002/stampa_app_fe/releases) · [**Bộ con dấu**](https://claude.ai/artifact/Lo5dcywqqjr4v5tc4k5j3m) · [**Tài liệu**](docs/README.md) · [**API**](docs/api/stampaapp_api_orders_full.md)
 
 </div>
 
@@ -88,24 +88,31 @@ Font **Be Vietnam Pro** · ink-red chỉ dùng tối đa 1 chỗ mỗi màn hìn
 ```bash
 cd app
 flutter pub get
-flutter run          # iOS Simulator / Android Emulator / thiết bị thật
+flutter run          # bản demo, dữ liệu mẫu — không cần cấu hình
+
+# Nối API thật: điền App ID / Secret vào env/dev.json (không commit)
+cp env/example.json env/dev.json
+flutter run --dart-define-from-file=env/dev.json
 ```
 
-Hoặc cài bản dựng sẵn ở trang [**Releases**](https://github.com/nhockool1002/stamppaapp/releases) (`.apk` cài thử Android · `.aab` cho Google Play · `.ipa` chưa ký).
+Bản dựng sẵn ở trang Releases là **bản demo**, không chứa thông tin xác thực API.
+
+Hoặc cài bản dựng sẵn ở trang [**Releases**](https://github.com/nhockool1002/stampa_app_fe/releases) (`.apk` cài thử Android · `.aab` cho Google Play · `.ipa` chưa ký).
 
 ## ✦ Cấu trúc repo
 
 ```
-stamppaapp/
+stampa_app_fe/
 ├── app/                 Ứng dụng Flutter — 20 màn hình SCR-01 → SCR-20 (xem app/README.md)
 │   ├── lib/core         Semantic tokens Night Atlas / Giấy Hộ chiếu, theme, format
-│   ├── lib/data         Model khớp API, MockStampaRepository, Riverpod providers
+│   ├── lib/data         ApiStampaRepository (63 API), bản demo Mock, SQLite, Riverpod
 │   ├── lib/features     onboarding · passport · map · explore · activity · settings · share · pro · system
 │   └── assets/          Con dấu SVG mẫu + dữ liệu giả
 └── docs/
     ├── screens/         Define Screens Document (UI/UX & Component Spec)
     ├── brand/           Bộ nhận diện thương hiệu & Stamp Design Skill
     ├── api/             67 API Order cho dev1002-api-center
+    ├── testcases/       189 testcase cho 20 màn hình (HTML)
     ├── stamps/          manifest bộ dấu thế giới + script sinh SVG
     └── assets/          Logo, banner, ảnh màn hình dùng cho README
 ```
@@ -117,7 +124,8 @@ stamppaapp/
 - [x] Mockup Flutter đủ 20 màn hình trên dữ liệu giả — **v0.1.0**
 - [x] Font nhúng, icon app, splash hoạt cảnh, lưu offline SQLite + hàng đợi đồng bộ
 - [ ] Mapbox (`stampa-dark-atlas` / `stampa-light-paper`) & GPS nền native
-- [ ] Nối API `dev1002-api-center`, đăng nhập Apple / Google / Email
+- [x] Nối 63 API `dev1002-api-center`, đăng nhập Email OTP, skeleton khi tải — **v0.3.0**
+- [ ] Đăng nhập Apple / Google
 - [ ] Ký ứng dụng, TestFlight & Google Play nội bộ
 
 <div align="center">
