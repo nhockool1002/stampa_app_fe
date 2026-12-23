@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testcase Stampa</title>
+<meta name="claude:search" content="Bộ testcase cho ứng dụng du lịch Stampa: 20 màn hình cùng các nhóm kiểm thử chung về API, đăng nhập, đồng bộ offline, skeleton, giao diện sáng tối và khả năng tiếp cận. Người xem lọc theo màn hình, độ ưu tiên, loại test, tìm kiếm và đánh dấu Đạt, Lỗi, Bị chặn cho từng case. Giao diện tối kiểu hộ chiếu với tem màu xanh rừng và đỏ mực, giống một test plan hay checklist QA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F4EFE4,#121412);--card:light-dark(#FBF8F1,#1E211F);--el:light-dark(#EDE6D6,#2A2E2B);
+--ink:light-dark(#1C211D,#F2F2EE);--mute:light-dark(#5E6660,#A3A8A4);--line:light-dark(#DCD3C0,#333834);
+--brand:light-dark(#1F4D36,#7CC49A);--red:#D9553F;--amber:light-dark(#9A6A12,#E2B65A);--blue:light-dark(#2E5885,#8FB2DA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:clamp(24px,4vw,48px) 20px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.5px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 26px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.stamp{position:relative;aspect-ratio:1;max-width:300px;justify-self:center;width:100%}
+.stamp svg{width:100%;height:100%;display:block}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=search]{flex:1 1 220px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+select{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:hover{border-color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-top:10px;scrollbar-width:thin}
+.nav a{flex:none;font-size:13px;text-decoration:none;color:var(--ink);background:var(--el);border-radius:999px;padding:6px 11px;white-space:nowrap}
+.nav a.done{background:var(--brand);color:var(--bg)}
+section.scr{margin:28px 0 8px}
+.sh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-top:3px solid var(--ink);padding-top:12px}
+.sh h2{font-size:24px;line-height:1.2;margin:0}
+.sh .code{font-weight:800;color:var(--brand)}
+.sh small{color:var(--mute);font-size:14px}
+.prog{flex:1 1 160px;display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:14px;color:var(--mute)}
+.prog i{display:block;width:120px;height:8px;border-radius:4px;background:var(--el);overflow:hidden}
+.prog i em{display:block;height:100%;background:var(--brand)}
+.apis{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.apis code{background:var(--el);border-radius:6px;padding:1px 6px;margin:2px 3px 2px 0;display:inline-block;color:var(--ink)}
+.tc{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tc .id{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.tc .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--el);color:var(--ink);white-space:nowrap}
+.p1{background:var(--red);color:#fff}
+.k{background:transparent;border:1px solid var(--amber);color:var(--amber)}
+.tc h3{font-size:16px;margin:0 0 4px;line-height:1.35}
+.tc ol{margin:0;padding-left:20px;color:var(--ink);font-size:15px}
+.tc .ex{margin:6px 0 0;font-size:15px}
+.tc .ex b{color:var(--brand)}
+.tc .kn{margin:6px 0 0;font-size:14px;color:var(--amber)}
+.tc .api{font-size:13px;color:var(--mute);margin-top:4px}
+.st{display:flex;flex-direction:column;gap:4px}
+.st button{min-height:36px;padding:4px 10px;font-size:13px;min-width:76px}
+.st button[aria-pressed=true].ok{background:var(--brand);color:var(--bg);border-color:var(--brand)}
+.st button[aria-pressed=true].ng{background:var(--red);color:#fff;border-color:var(--red)}
+.st button[aria-pressed=true].bl{background:var(--amber);color:var(--bg);border-color:var(--amber)}
+.tc.hide{display:none}
+.empty{padding:40px 0;color:var(--mute)}
+footer{padding-block:32px;color:var(--mute);font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}.stamp{max-width:200px;order:-1}.tc{grid-template-columns:minmax(0,1fr)}.st{flex-direction:row;flex-wrap:wrap}.prog{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="band"><header class="wrap">
+  <div>
+    <h1>Testcase Stampa — 20 màn hình và các luồng chung</h1>
+    <p class="lead">Bản 0.3.0 đã nối API api-center. Mỗi case có bước thực hiện, kết quả mong đợi, API liên quan, và ghi chú nếu đang bị chặn bởi backend. Bấm Đạt / Lỗi / Bị chặn để theo dõi tiến độ; trạng thái lưu trên trình duyệt này.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="stamp" aria-hidden="true"><svg viewBox="0 0 180 180" id="ring"></svg></div>
+</header></div>
+
+<div class="bar band"><div class="wrap">
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Tìm testcase, API, màn hình…" aria-label="Tìm testcase">
+    <select id="fg" aria-label="Nhóm"><option value="">Mọi nhóm</option></select>
+    <select id="fp" aria-label="Độ ưu tiên"><option value="">Mọi mức</option><option>P1</option><option>P2</option><option>P3</option></select>
+    <select id="ft" aria-label="Loại test"><option value="">Mọi loại</option></select>
+    <select id="fs" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="none">Chưa test</option><option value="ok">Đạt</option><option value="ng">Lỗi</option><option value="bl">Bị chặn</option><option value="k">Có ghi chú backend</option></select>
+    <button id="copy" type="button">Copy CSV</button>
+    <button id="reset" type="button">Xoá trạng thái</button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Màn hình"></nav>
+</div></div>
+
+<main class="band"><div class="wrap" id="list"></div></main>
+<footer class="band"><div class="wrap">P1 = chặn phát hành · P2 = quan trọng · P3 = hoàn thiện. Viền vàng = phụ thuộc backend hoặc tính năng đang giả lập (xem ghi chú trong case). Nguồn: đặc tả 20 màn hình (docs/screens) và hợp đồng 63 API đọc từ mã Go của api-center.</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+// [ưu tiên, loại, tiêu đề, bước (nối bằng ;), mong đợi, API, ghi chú backend]
+const S=[
+{c:'SCR-01',n:'Splash & Onboarding',g:'Khởi động',r:'/splash, /onboarding',t:[
+['P1','Chức năng','Splash chạy hoạt cảnh rồi vào Onboarding lần đầu','Xoá dữ liệu app;Mở app','Con dấu rơi, mực loang, chữ Stampa ánh kim xuất hiện; sau khoảng 2,6 giây chuyển sang Onboarding'],
+['P1','Chức năng','Lần mở sau bỏ qua Onboarding','Đi hết Onboarding và vào tab Hộ chiếu;Đóng hẳn app;Mở lại','Splash xong đi thẳng tới /passport (cờ onboarded đã lưu)'],
+['P2','UI','Chạm để bỏ qua Splash','Mở app;Chạm vào màn Splash ngay lập tức','Chuyển màn ngay, không chờ hết hoạt cảnh'],
+['P2','A11y','Splash khi bật Giảm chuyển động','Bật Giảm chuyển động trong cài đặt máy;Mở app','Chỉ fade-in, không có hiệu ứng rơi nảy'],
+['P1','Chức năng','Vuốt qua 3 slide Onboarding','Ở Onboarding vuốt trái 2 lần','Đúng 3 slide: Hộ chiếu số, Tự ghi hành trình, Quyền vị trí & Riêng tư; chấm trang cập nhật'],
+['P2','Chức năng','Nút Bỏ qua','Ở slide 1 bấm Bỏ qua (góc trên phải)','Đi thẳng tới màn Đăng nhập'],
+['P1','Chức năng','Slide 3 giải thích trước khi xin quyền vị trí','Tới slide 3;Bấm Bắt đầu','Văn bản giải thích kiểm tra vùng trên máy, ẩn quanh nhà xuất hiện TRƯỚC hộp thoại quyền "Always"'],
+['P2','UI','Onboarding ở Light và Dark','Đổi máy sang Light rồi Dark;Xem từng slide','Dark: nền #121412, con dấu viền mint; Light: nền giấy #F4EFE4 có chấm mờ'],
+['P3','UI','Icon app và splash native','Cài APK/IPA mới;Xem icon trên màn hình chính và splash hệ thống','Icon con dấu Stampa đúng, adaptive icon Android không bị cắt; splash native đúng màu theo theme'],
+]},
+{c:'SCR-02',n:'Đăng nhập / Tạo Hộ chiếu',g:'Khởi động',r:'/login',t:[
+['P1','API','Gửi mã OTP email hợp lệ','Bấm Tiếp tục bằng Email;Nhập email hợp lệ;Bấm Gửi mã','Chuyển sang bước nhập mã 6 số, hiện "có hiệu lực 10 phút"','AUTH_EMAIL_REQUEST_OTP','Server chưa gửi email thật, mã chỉ nằm trong log server'],
+['P1','API','Xác minh OTP đúng','Nhập mã 6 số đúng;Bấm Xác nhận','Đăng nhập thành công, vào /passport; token được lưu (Keychain/Keystore)','AUTH_EMAIL_VERIFY_OTP','Cần đọc mã từ log server'],
+['P1','API','OTP sai','Nhập 6 số sai;Bấm Xác nhận','Hiện "Mã xác nhận không đúng." màu đỏ mực, vẫn ở màn nhập mã','AUTH_EMAIL_VERIFY_OTP'],
+['P2','API','OTP hết hạn','Chờ hơn 10 phút sau khi gửi mã;Nhập mã','Hiện thông báo mã hết hạn, gợi ý gửi lại','AUTH_EMAIL_VERIFY_OTP'],
+['P2','API','Gửi lại mã quá sớm','Gửi mã;Bấm Đổi email / gửi lại mã;Gửi lại trong 60 giây','Hiện thông báo chờ (STAMPA_OTP_TOO_SOON) và vẫn cho nhập mã cũ','AUTH_EMAIL_REQUEST_OTP'],
+['P2','API','Vượt 5 lần gửi mã/giờ','Gửi mã 6 lần trong 1 giờ cho cùng email','Lần 6 báo "Bạn đã yêu cầu quá nhiều mã"','AUTH_EMAIL_REQUEST_OTP'],
+['P2','Chức năng','Validate email','Nhập "abc", "a@b", có khoảng trắng đầu cuối','Nút Gửi mã bị khoá khi email sai; email có khoảng trắng được cắt khi gửi'],
+['P2','Chức năng','Ô OTP chỉ nhận số, tối đa 6','Gõ chữ và hơn 6 số','Chỉ nhận chữ số, dừng ở 6; nút Xác nhận chỉ bật khi đủ 6'],
+['P1','Chức năng','Nút Apple / Google khi chưa cấu hình OAuth','Bấm Tiếp tục với Apple;Bấm Tiếp tục với Google','Hiện SnackBar báo chờ cấu hình OAuth, không treo','AUTH_LOGIN_APPLE, AUTH_LOGIN_GOOGLE','Chưa có client ID / SDK Apple, Google'],
+['P1','UI','Thứ tự nút Apple trên iOS','Mở /login trên iPhone','Nút Apple đứng đầu; Dark: nền trắng chữ đen, Light: nền đen chữ trắng (HIG)'],
+['P1','Chức năng','Chế độ khách','Bấm Trải nghiệm chế độ khách','Vào /passport, dữ liệu lưu trên máy, không gọi API cần JWT'],
+['P2','Chức năng','Chính sách dữ liệu vị trí','Bấm liên kết chính sách','Mở sheet nêu GDPR / PDPA / Nghị định 13/2023'],
+['P2','Offline','Gửi mã khi mất mạng','Tắt mạng;Gửi mã','Báo "Không kết nối được máy chủ", không crash','AUTH_EMAIL_REQUEST_OTP'],
+['P2','API','Tài khoản bị khoá','Đăng nhập tài khoản đã bị khoá ở admin','Hiện thông báo tài khoản bị khoá (STAMPA_ACCOUNT_LOCKED)','AUTH_EMAIL_VERIFY_OTP'],
+]},
+{c:'SCR-03',n:'Hộ chiếu — Tổng quan',g:'Tab Hộ chiếu',r:'/passport',t:[
+['P1','Skeleton','Skeleton khi tải','Đăng nhập;Mở tab Hộ chiếu với mạng chậm (3G)','Bản đồ và lưới thống kê hiện khối shimmer đúng hình, không có vòng xoay','GET_PASSPORT_SUMMARY'],
+['P1','API','Số liệu tổng quan đúng tài khoản','Đăng nhập tài khoản có dữ liệu;So với GET_PASSPORT_SUMMARY','Số tỉnh, %, quãng đường, thời gian, số chuyến, dấu mốc, lượt thích khớp server','GET_PASSPORT_SUMMARY'],
+['P1','Chức năng','Chuyển Việt Nam / Thế giới','Bấm viên thuốc Thế giới;Bấm lại Việt Nam','Chỉ số đổi sang quốc gia / % thế giới và ngược lại; bản đồ đổi tương ứng','GET_PASSPORT_SUMMARY (scope=world)'],
+['P1','UI','Bản đồ VN có Hoàng Sa, Trường Sa','Xem bản đồ chấm ở chế độ Việt Nam','Hiển thị đủ quần đảo Hoàng Sa và Trường Sa có nhãn'],
+['P2','UI','Tô màu theo 6 vùng','Có dấu ở vài vùng;Xem chú thích','Tỉnh đã đến tô màu vùng; chưa đến xám; chú thích x/y từng vùng đúng'],
+['P1','Chức năng','Hộ chiếu khách tính từ dữ liệu máy','Chế độ khách;Đóng dấu thủ công 1 tỉnh','Số tỉnh tăng 1 ngay, không cần mạng'],
+['P2','Chức năng','Thẻ lối tắt','Bấm Bộ sưu tập;Quay lại;Bấm Điểm cực','Mở SCR-04 và SCR-05 tương ứng; số x/y trên thẻ đúng'],
+['P2','Chức năng','Nút Chia sẻ và Cài đặt','Bấm icon chia sẻ;Đóng;Bấm icon cài đặt','Mở SCR-17 (nguồn passport) và SCR-18'],
+['P2','UI','Light / Dark','Đổi theme trong Cài đặt','Dark: thẻ #1E211F, số #7CC49A; Light: nền giấy #FBF8F1, số #1F4D36, viền nét đứt'],
+['P2','Lỗi','Lỗi mạng hiện Thử lại','Đăng nhập;Tắt mạng;Kéo làm mới / mở lại tab','Hiện ErrorState "Không có sóng? Không sao." có nút Thử lại; bấm khi có mạng thì tải lại','GET_PASSPORT_SUMMARY'],
+['P3','A11y','Font phóng 200%','Đặt cỡ chữ hệ thống lớn nhất','Lưới thống kê chuyển 1 cột, chữ không bị cắt'],
+]},
+{c:'SCR-04',n:'Lưới Con dấu',g:'Tab Hộ chiếu',r:'/passport/stamps',t:[
+['P1','Skeleton','Skeleton lưới dấu','Mở Bộ sưu tập khi mạng chậm','Hiện lưới 3 cột ô tròn shimmer'],
+['P1','API','Danh mục tỉnh từ server, cache theo version','Mở lần đầu có mạng;Mở lại','Lần 1 gọi GET_DESTINATIONS?country=VN; lần sau gửi ?version= và nhận unchanged, không tải lại','GET_DESTINATIONS','Server chưa import danh mục (STAMPA_COUNTRY_UNKNOWN) → app dùng bộ dấu đóng gói'],
+['P1','API','Ảnh dấu tải từ R2','Mở lưới khi đã có catalog trên server','Ảnh = stamp_cdn_base + svg[frame][variant]; không lặp prefix stampaapp/badges','GET_APP_CONFIG, GET_DESTINATIONS','R2 hiện trả 404 → app dùng template đóng gói'],
+['P1','Chức năng','Biến thể màu theo trạng thái','So ô đã đến và chưa đến ở Dark và Light','Chưa đến: biến thể unvisited mờ; đã đến: dark trên nền tối, primary trên giấy; ngày đóng đúng dạng 17 FEB 2026'],
+['P1','Chức năng','Lọc Tất cả / Đã đóng / Chưa đến','Bấm từng chip','Số trong chip đúng; lưới lọc đúng'],
+['P2','Chức năng','Lọc theo vùng','Chọn từng vùng','Chỉ hiện tỉnh của vùng đó'],
+['P2','Chức năng','Đổi khuôn dấu','Mở tỉnh đã đến;Chọn khuôn khác (tròn/chữ nhật/oval/bát giác)','Dấu đổi khuôn ngay, lưu trên máy, xếp hàng UPDATE_STAMP_STYLE','UPDATE_STAMP_STYLE'],
+['P2','Chức năng','Nhấn tỉnh chưa đến','Bấm ô chưa đến','Mở trang điểm đến SCR-12'],
+['P2','Chức năng','Toggle Con dấu / Ảnh đại diện','Bấm toggle','Chuyển giữa SVG dấu và ảnh tròn kiểu con dấu'],
+['P3','Hiệu năng','Cuộn mượt 63 tỉnh','Cuộn nhanh từ đầu tới cuối','Không giật, ảnh dấu đã cache không tải lại'],
+]},
+{c:'SCR-05',n:'Điểm cực, Huy hiệu, Nơi đã đến',g:'Tab Hộ chiếu',r:'/passport/extremes',t:[
+['P1','API','4 điểm cực Việt Nam','Mở màn khi đã đăng nhập','Đủ Lũng Cú, A Pa Chải, Mũi Đôi, Mũi Cà Mau; trạng thái Đã chạm + ngày hoặc Chưa đến','GET_EXTREME_POINTS'],
+['P2','Chức năng','Điểm cực ở chế độ khách','Chế độ khách;Mở màn','4 điểm hiện Chưa đến, không gọi API'],
+['P2','API','Huy hiệu','Xem mục Huy hiệu','Thanh tiến độ progress/target đúng; danh sách rỗng hiển thị gọn','LIST_BADGES','Server thường trả mảng rỗng'],
+['P2','API','Nơi đã đến nhóm theo loại','Xem danh sách','Mỗi dòng: icon màu theo loại, tên, tỉnh, badge ×số lần','LIST_VISITED_PLACES, GET_PLACE_TYPES'],
+['P2','Skeleton','Skeleton 3 mục','Mở khi mạng chậm','Mỗi mục có danh sách shimmer riêng'],
+['P3','Chức năng','Quốc gia không có dữ liệu điểm cực','Gọi với country khác VN','Ẩn mục hoặc hiện trạng thái rỗng (STAMPA_EXTREME_NOT_AVAILABLE)','GET_EXTREME_POINTS'],
+]},
+{c:'SCR-06',n:'Khoảnh khắc Đóng dấu',g:'Tab Hộ chiếu',r:'modal',t:[
+['P1','Chức năng','Đóng dấu tỉnh mới','Check-in thủ công một tỉnh chưa có','Modal trang giấy #F4EFE4 (cả Dark/Light), dấu rơi nảy 400 ms, mực đỏ loang, rung nhẹ, âm "cộp"','CLAIM_STAMP'],
+['P1','Chức năng','Microcopy số tỉnh còn lại','Đóng dấu Lâm Đồng','"Đã đóng dấu Lâm Đồng. Còn N tỉnh nữa!" với N đúng'],
+['P1','Offline','Đóng dấu khi offline','Tắt mạng;Đóng dấu','Dấu lưu SQLite ngay, hiện modal; CLAIM_STAMP nằm trong hàng đợi, gửi khi có mạng','CLAIM_STAMP'],
+['P1','API','Không đóng dấu trùng','Đóng dấu lại tỉnh đã có','Báo đã có trong hộ chiếu, không tạo bản ghi mới','CLAIM_STAMP'],
+['P2','Chức năng','Nút Chia sẻ khoảnh khắc','Bấm nút đỏ mực','Mở SCR-17 với dấu vừa nhận; đây là phần tử ink-red duy nhất'],
+['P2','Chức năng','Nút Xem hộ chiếu','Bấm Xem hộ chiếu','Đóng modal, về tab Hộ chiếu, tỉnh mới đã tô màu'],
+['P2','A11y','Giảm chuyển động','Bật Giảm chuyển động;Đóng dấu','Chỉ fade-in 150 ms'],
+['P2','Chức năng','Tắt âm và rung','Tắt Âm thanh "cộp" và Rung trong Cài đặt;Đóng dấu','Không phát âm, không rung'],
+['P2','API','GPS sai số lớn / vị trí giả','Gửi claim accuracy > 1000 m hoặc mock location','Server từ chối (STAMPA_GPS_INACCURATE / LOCATION_SUSPICIOUS); app không treo hàng đợi','CLAIM_STAMP'],
+['P3','API','Giới hạn 10 check-in thủ công/ngày','Đóng dấu thủ công 11 lần trong ngày','Lần 11 bị từ chối, app báo nhẹ nhàng','CLAIM_STAMP'],
+]},
+{c:'SCR-07',n:'Bản đồ Hành trình',g:'Tab Bản đồ',r:'/map',t:[
+['P1','Chức năng','Hiện tuyến các chuyến đã đi','Đăng nhập có chuyến;Mở tab Bản đồ','Tuyến mint dày 4 pt, có viền; mỗi chuyến một cụm ảnh','LIST_MY_TRIPS, GET_MAP_OVERVIEW','Bản đồ đang là RouteMap tự vẽ, chưa có Mapbox'],
+['P1','Chức năng','Lọc 1 chuyến','Chọn một chuyến ở thanh lọc trên','Chỉ hiện tuyến chuyến đó, bản đồ fit vào tuyến'],
+['P2','UI','Tuyến không bị bottom sheet che','Mở sheet nửa màn','Tuyến được canh trong vùng nhìn thấy phía trên sheet'],
+['P2','Chức năng','Nút Phát lại','Bấm Play','Mở SCR-09 của chuyến đang chọn'],
+['P2','Skeleton','Danh sách chuyến trong sheet','Mở khi mạng chậm','Danh sách shimmer thay vì vòng xoay'],
+['P2','Chức năng','Trạng thái rỗng','Tài khoản mới','Hiện trạng thái trống kèm CTA Ghi hành trình'],
+['P3','Chức năng','Lớp bản đồ & định vị','Đổi lớp Vệ tinh/Địa hình/Tối giản;Bấm định vị','Đổi style; camera về vị trí hiện tại','','Chờ Mapbox'],
+]},
+{c:'SCR-08',n:'Ghi Hành trình GPS',g:'Tab Bản đồ',r:'/map (sheet)',t:[
+['P1','Chức năng','Bắt đầu ghi','Bấm FAB Ghi hành trình','FAB thành viên thuốc đỏ nhấp nháy; chỉ số km, thời gian, độ cao chạy','START_TRIP','GPS đang mô phỏng, chưa có module nền native'],
+['P1','Offline','Điểm GPS lưu SQLite theo lô 10','Ghi 30 giây;Kiểm tra hàng đợi ở Cài đặt','Có các lô SYNC_TRIP_POINTS với seq tăng dần','SYNC_TRIP_POINTS'],
+['P1','Offline','Khôi phục khi app bị tắt giữa chừng','Đang ghi thì kill app;Mở lại','Chuyến được khôi phục ở trạng thái Tạm dừng, giữ quãng đường và điểm'],
+['P1','Chức năng','Tạm dừng / Tiếp tục','Bấm Tạm dừng;Đợi;Bấm Tiếp tục','Chỉ số đứng yên khi tạm dừng, chạy lại khi tiếp tục'],
+['P1','API','Kết thúc chuyến','Bấm Kết thúc','Chuyến xuất hiện ngay trong danh sách và mở Chi tiết chuyến; FINISH_TRIP xếp hàng','FINISH_TRIP'],
+['P1','API','Ánh xạ trip_id khi đồng bộ','Ghi chuyến khi offline;Bật mạng','START_TRIP trả trip_id server; các lô điểm và FINISH dùng đúng trip_id đó','START_TRIP, SYNC_TRIP_POINTS, FINISH_TRIP'],
+['P2','API','Không được ghi 2 chuyến cùng lúc','Đang có chuyến recording trên server;Bắt đầu chuyến mới từ máy khác','Server trả STAMPA_TRIP_ALREADY_RECORDING; hàng đợi không kẹt','START_TRIP'],
+['P2','Offline','Banner mất sóng','Đang ghi thì tắt mạng','Banner dịu "Không có sóng? Không sao, hành trình vẫn được lưu."'],
+['P2','Chức năng','Thêm ảnh khi đang ghi','Bấm Chụp / Thêm ảnh','Số ảnh tăng','REQUEST_MEDIA_UPLOAD, ATTACH_TRIP_PHOTOS','Chưa nối upload ảnh thật'],
+['P2','Chức năng','Check-in thủ công','Bấm Check-in thủ công;Chọn tỉnh','Đóng dấu tỉnh (method manual_checkin)','CLAIM_STAMP'],
+['P3','UI','3 mức kéo sheet','Kéo Peek / Half / Full','Sheet dừng đúng 3 mức, chỉ số dùng chữ số đều (tabular)'],
+]},
+{c:'SCR-09',n:'Phát lại & Xuất Video',g:'Tab Bản đồ',r:'/trip/:id/replay',t:[
+['P1','Chức năng','Phát lại tuyến','Mở Phát lại một chuyến;Bấm Play','Đường đi chạy dần, km tăng theo thời gian thực','GET_TRIP_DETAIL (detail=replay)'],
+['P2','Chức năng','Play/Pause & tốc độ','Bấm Pause;Chọn 2×','Dừng đúng; tốc độ gấp đôi'],
+['P2','Chức năng','Tỷ lệ 9:16 / 1:1','Đổi tỷ lệ','Khung xem trước đổi tỷ lệ'],
+['P2','Chức năng','Xuất video','Bấm Xuất Video','Hiện tiến trình và thông báo; có watermark Stampa','','Xuất video đang giả lập; là tính năng Pro'],
+['P2','Skeleton','Skeleton khi tải chuyến','Mở replay chuyến server khi mạng chậm','Hiện khối shimmer chi tiết'],
+['P3','Lỗi','Chuyến không tồn tại','Mở /trip/abc/replay','Báo không tải được, có nút Quay lại'],
+]},
+{c:'SCR-10',n:'Chi tiết Chuyến đi',g:'Tab Bản đồ',r:'/trip/:id',t:[
+['P1','API','Thông tin chuyến từ server','Mở chuyến từ danh sách','Tiêu đề, ngày, km, thời gian, dấu đã nhận, timeline theo ngày đúng','GET_TRIP_DETAIL'],
+['P1','Chức năng','Chuyến ghi trên máy không bị trùng','Ghi một chuyến;Đồng bộ xong;Mở danh sách','Chuyến chỉ xuất hiện 1 lần (bản trên máy), không kèm bản server trùng'],
+['P1','API','Bình luận','Gõ bình luận;Gửi','Hiện ngay; server nhận; lỗi thì gỡ và báo "Chưa gửi được bình luận"','ADD_TRIP_COMMENT, LIST_TRIP_COMMENTS'],
+['P2','API','Quyền riêng tư chuyến','Đổi Chỉ mình tôi / Bạn bè / Công khai','Lưu được; công khai áp dụng vùng ẩn quanh nhà và độ trễ đăng','UPDATE_TRIP'],
+['P2','Chức năng','Mở bản đồ lớn','Bấm bản đồ thu nhỏ','Mở bản đồ toàn màn hình'],
+['P2','Skeleton','Skeleton chi tiết + bình luận','Mở khi mạng chậm','Hero + dòng shimmer; bình luận có avatar tròn shimmer'],
+['P2','API','Không xem được chuyến riêng tư của người khác','Mở trip_id riêng tư của user khác','Báo không có quyền (STAMPA_TRIP_FORBIDDEN), có Thử lại','GET_TRIP_DETAIL'],
+['P3','Chức năng','Nhập ảnh cũ từ thư viện','Bấm Nhập ảnh cũ','Báo tính năng giai đoạn 2','IMPORT_TRIP_FROM_PHOTOS','Backend chưa có endpoint'],
+['P3','API','Xoá chuyến','Xoá chuyến (giữ dấu)','Chuyến biến mất; dấu vẫn còn','DELETE_TRIP'],
+]},
+{c:'SCR-11',n:'Khám phá',g:'Tab Khám phá',r:'/explore',t:[
+['P1','Skeleton','Skeleton từng khối','Mở tab khi mạng chậm','Chip, carousel chuyến nổi bật, lưới tỉnh, vùng đều có shimmer riêng'],
+['P1','API','Chuyến nổi bật & tỉnh phổ biến','Đăng nhập;Mở tab','Carousel và lưới lấy từ server; tỉnh chưa đến ảnh đen trắng','GET_EXPLORE_HOME'],
+['P1','Chức năng','Khách mở Khám phá','Chế độ khách;Mở tab','Các khối cần đăng nhập hiện "Tạo hộ chiếu để tiếp tục" + nút Đăng nhập'],
+['P1','API','Tìm kiếm','Gõ "đà lạt"','Sau 350 ms mới gọi API; tỉnh lọc tại máy, địa điểm và người dùng từ server','SEARCH'],
+['P2','API','Truy vấn quá ngắn','Gõ 1 ký tự','Chỉ lọc tỉnh tại máy, không gọi SEARCH'],
+['P2','Chức năng','Không có kết quả','Gõ "zzzz"','Hiện "Không tìm thấy kết quả"'],
+['P2','Chức năng','Chip chủ đề','Bấm chip Đèo dốc','Lọc địa điểm theo loại; icon và màu cố định','GET_PLACE_TYPES','Server chưa có loại địa điểm → dùng dữ liệu đóng gói'],
+['P2','Chức năng','Mở kết quả','Bấm một tỉnh / địa điểm / người dùng','Mở SCR-12 / SCR-14 / SCR-16 tương ứng'],
+['P3','UI','Khám phá theo vùng','Xem thẻ vùng','Thẻ pastel đúng màu vùng, số x/y đã đóng dấu'],
+]},
+{c:'SCR-12',n:'Trang Tỉnh / Điểm đến',g:'Tab Khám phá',r:'/destination/:slug',t:[
+['P1','API','Thông tin điểm đến','Mở Lâm Đồng','Hero, tên, vùng, badge Đã đóng dấu/Chưa đến, mùa đẹp, 3 số liệu đúng','GET_DESTINATION_PAGE'],
+['P1','Skeleton','Skeleton trang chi tiết','Mở khi mạng chậm','Hero shimmer + 3 ô số liệu + dòng danh sách'],
+['P2','Chức năng','Địa điểm theo loại','Xem danh sách','Ảnh vuông bo 16, tên, mô tả 1 dòng, tick nếu đã ghé; không gọi chi tiết từng nơi'],
+['P2','Chức năng','Nút Thông tin & Lịch trình','Bấm nút','Mở SCR-13'],
+['P2','Lỗi','Slug không tồn tại','Mở /destination/khong-co','Hiện "Không tìm thấy điểm đến" kèm nút quay lại','GET_DESTINATION_PAGE'],
+['P2','Chức năng','Khách mở trang','Chế độ khách;Mở trang','Hiện yêu cầu đăng nhập kèm nút quay lại'],
+['P3','UI','Bản đồ cụm thu nhỏ','Xem bản đồ','Các điểm nổi bật đúng toạ độ'],
+]},
+{c:'SCR-13',n:'Thông tin & Lịch trình',g:'Tab Khám phá',r:'/destination/:slug/guide',t:[
+['P1','API','Lịch trình theo thời lượng','Chọn 2 ngày, 3–4 ngày, 5+ ngày','Lịch trình đổi theo ngày, chia Sáng / Chiều / Tối, có quãng đường','GET_DESTINATION_GUIDE'],
+['P2','Chức năng','FAQ accordion 5 mục','Mở từng mục FAQ','Mở/đóng mượt, đúng 5 mục chuẩn'],
+['P2','Lỗi','Điểm đến chưa có cẩm nang','Mở guide của tỉnh chưa có dữ liệu','Thông báo "Cẩm nang đang được biên soạn" + Thử lại','GET_DESTINATION_GUIDE'],
+['P2','Skeleton','Skeleton cẩm nang','Mở khi mạng chậm','Khối shimmer không có hero'],
+['P3','Chức năng','Khách xem cẩm nang','Chế độ khách;Mở guide','Xem được (endpoint chỉ cần App Sign)'],
+]},
+{c:'SCR-14',n:'Chi tiết Địa điểm',g:'Tab Khám phá',r:'/place/:id',t:[
+['P1','API','Thông tin địa điểm','Mở một địa điểm','Badge loại, mô tả, toạ độ, độ cao, số người ghé đúng','GET_PLACE_DETAIL'],
+['P1','API','Lưu "Muốn đến"','Bấm Lưu;Bấm lại','Trạng thái đổi ngay, lưu máy, xếp hàng TOGGLE_WISHLIST','TOGGLE_WISHLIST'],
+['P2','API','Đánh dấu đã ghé','Bấm Đánh dấu đã ghé','Số lần ghé tăng, xếp hàng CREATE_CHECKIN','CREATE_CHECKIN'],
+['P2','API','Check-in quá xa địa điểm','Check-in cách địa điểm hơn 1 km','Server trả STAMPA_CHECKIN_TOO_FAR; hàng đợi bỏ yêu cầu, không kẹt','CREATE_CHECKIN'],
+['P2','Chức năng','Mở chỉ đường','Bấm Mở chỉ đường','Mở Google Maps / Apple Maps đúng toạ độ'],
+['P2','Skeleton','Skeleton chi tiết','Mở khi mạng chậm','Hero 240 + dòng shimmer'],
+['P3','UI','Bộ ảnh cộng đồng','Xem ảnh','Hiện ảnh giữ chỗ theo seed','','API chỉ trả media id, chưa có URL ảnh'],
+]},
+{c:'SCR-15',n:'Hoạt động & Cộng đồng',g:'Tab Hoạt động',r:'/activity',t:[
+['P1','Skeleton','Skeleton bảng tin','Mở tab khi mạng chậm','Thẻ hành trình shimmer kèm avatar'],
+['P1','Chức năng','Khách mở bảng tin','Chế độ khách;Mở tab','Hiện ngay "Tạo hộ chiếu để tiếp tục" + nút Đăng nhập (không kẹt skeleton)'],
+['P1','API','Bảng tin từ người theo dõi','Đăng nhập;Mở Cộng đồng','Trip Card: tuyến mini, ảnh, dấu mới, thích, bình luận','GET_COMMUNITY_FEED'],
+['P1','API','Thích / bỏ thích','Bấm tim;Bấm lại','Đổi ngay; số đếm khớp server; lỗi thì hoàn tác','LIKE_TRIP'],
+['P2','API','Bình luận trong sheet','Bấm bình luận;Gửi','Hiện ngay, server nhận','LIST_TRIP_COMMENTS, ADD_TRIP_COMMENT'],
+['P2','API','Thông báo','Mở Thông báo','Lượt thích, bình luận, theo dõi, mốc thành tích; có câu mô tả khi server không gửi text','LIST_NOTIFICATIONS'],
+['P2','API','Đánh dấu đã đọc','Bấm 1 thông báo;Bấm Đọc tất cả','Đổi trạng thái; unread_count giảm','MARK_NOTIFICATIONS_READ'],
+['P2','Chức năng','Mở hồ sơ tác giả','Bấm avatar tác giả','Mở /user/:user_id thật'],
+['P3','UI','Thẻ Sắp ra mắt','Xem thẻ Chuyến đi nhóm, Thử thách','Có nhãn Sắp ra mắt, không bấm được'],
+]},
+{c:'SCR-16',n:'Hồ sơ Cá nhân / Công khai',g:'Tab Hoạt động',r:'/profile, /user/:id',t:[
+['P1','API','Hồ sơ của tôi','Mở /profile','Tên, bio, theo dõi, passport mini (x/y tỉnh, km), danh sách chuyến','GET_MY_PROFILE, LIST_MY_TRIPS'],
+['P1','API','Sửa hồ sơ','Sửa tên và bio;Lưu','Lưu lên server, hiển thị ngay','UPDATE_MY_PROFILE'],
+['P1','API','Theo dõi / bỏ theo dõi','Mở hồ sơ người khác;Theo dõi;Bỏ theo dõi','Nút đổi ngay, số người theo dõi ±1; lỗi thì hoàn tác','FOLLOW_USER, UNFOLLOW_USER'],
+['P2','API','Hồ sơ công khai','Mở /user/:id','is_following đúng trạng thái nút','GET_PUBLIC_PROFILE'],
+['P2','API','Chặn người dùng','Menu … > Chặn','Xác nhận, chặn, quay lại','BLOCK_USER'],
+['P2','API','Báo cáo hồ sơ','Menu … > Báo cáo;Chọn lý do','Cảm ơn; báo cáo trùng thì báo lỗi','REPORT_CONTENT'],
+['P2','API','Tự theo dõi chính mình','Gọi follow với user_id của mình','Báo STAMPA_FOLLOW_SELF','FOLLOW_USER'],
+['P2','Skeleton','Skeleton hồ sơ','Mở khi mạng chậm','Avatar tròn, 3 số đếm, thẻ hộ chiếu mini shimmer'],
+['P3','Chức năng','Đổi ảnh đại diện','Bấm đổi ảnh','Báo sẽ có ở bản sau','REQUEST_MEDIA_UPLOAD','Chưa nối upload'],
+]},
+{c:'SCR-17',n:'Chia sẻ Mạng xã hội',g:'Chia sẻ & Cài đặt',r:'sheet',t:[
+['P1','Chức năng','Xem trước 9:16 và 1:1','Mở chia sẻ;Đổi tỷ lệ','Khung xem trước đổi đúng tỷ lệ'],
+['P1','Chức năng','3 mẫu nền','Chọn Giấy Hộ chiếu, Night Atlas, Ảnh chuyến đi','Nền đổi; có số liệu lớn và watermark Stampa'],
+['P2','API','Ghi nhận sự kiện chia sẻ','Đăng nhập;Bấm Lưu ảnh / Instagram / Facebook / TikTok','Gửi LOG_SHARE_EVENT đúng source, format, template, channel','LOG_SHARE_EVENT'],
+['P2','Chức năng','Chia sẻ từ 3 nguồn','Mở từ Hộ chiếu, Chi tiết chuyến, Đóng dấu','Nội dung và source tương ứng passport / trip / stamp_unlock'],
+['P3','Chức năng','Lưu ảnh thật','Bấm Lưu ảnh','Ảnh vào thư viện','','Đang giả lập'],
+]},
+{c:'SCR-18',n:'Cài đặt & Quyền riêng tư',g:'Chia sẻ & Cài đặt',r:'/settings',t:[
+['P1','API','Tải cài đặt từ tài khoản','Đăng nhập trên máy mới;Mở Cài đặt','Vùng ẩn, bán kính, độ trễ, EXIF, âm, rung, giảm chuyển động khớp server','GET_SETTINGS'],
+['P1','API','Lưu cài đặt','Đổi bán kính 1,5 km và độ trễ 24h','Lưu máy ngay, xếp hàng UPDATE_SETTINGS đúng cấu trúc privacy/appearance','UPDATE_SETTINGS'],
+['P1','Chức năng','Đổi theme','Chọn Hệ thống / Night Atlas / Giấy sáng','Áp dụng ngay, giữ sau khi mở lại app'],
+['P1','API','Đăng xuất','Bấm Đăng xuất','Thu hồi phiên, xoá token, về /login; khi mất mạng vẫn xoá phiên trên máy','AUTH_LOGOUT'],
+['P1','API','Xoá tài khoản','Bấm Xoá tài khoản;Gõ XOA;Xác nhận','Báo ngày xoá (+30 ngày), đăng xuất, về /login','DELETE_ACCOUNT'],
+['P2','API','Xuất dữ liệu','Bấm Xuất dữ liệu cá nhân;Bấm lại','Lần 1 báo ~10 phút; lần 2 báo đang xử lý (EXPORT_IN_PROGRESS)','REQUEST_DATA_EXPORT, GET_DATA_EXPORT_STATUS','Backend chưa có worker, trạng thái luôn queued'],
+['P2','Offline','Thẻ Đồng bộ','Tạo vài thay đổi khi offline;Xem thẻ;Bật mạng;Bấm Đồng bộ ngay','Số yêu cầu chờ đúng; nút tắt khi offline; sau đồng bộ còn 0 và có thời điểm'],
+['P2','Chức năng','Nút khi là khách','Chế độ khách;Xem nút cuối trang','Nhãn "Đăng nhập / Tạo hộ chiếu"'],
+['P3','UI','Phiên bản hiển thị','Cuộn cuối trang','"Stampa 0.3.0 · Your E-Passport Memories"'],
+]},
+{c:'SCR-19',n:'Gói Stampa Pro',g:'Chia sẻ & Cài đặt',r:'/pro',t:[
+['P1','API','Danh sách gói và bảng so sánh','Mở Paywall','Tiêu đề, gói Tháng / Năm, badge tiết kiệm, bảng so sánh lấy từ server','GET_PRO_PLANS'],
+['P2','Chức năng','Chọn gói','Bấm Tháng rồi Năm','Gói được chọn nổi bật; nút Dùng thử 7 ngày'],
+['P2','API','Khôi phục giao dịch','Bấm Khôi phục','Đọc gói hiện có; không có thì báo không tìm thấy','GET_MY_SUBSCRIPTION','VERIFY_PURCHASE với store chưa có trên backend'],
+['P2','Skeleton','Skeleton paywall','Mở khi mạng chậm','Danh sách shimmer'],
+['P3','Chức năng','Mua gói','Bấm Dùng thử','Chưa mua thật','','Chưa tích hợp App Store / Google Play'],
+]},
+{c:'SCR-20',n:'Empty / Offline / Permission',g:'Hệ thống',r:'/system-states',t:[
+['P1','Offline','Banner mất mạng','Tắt mạng ở bất kỳ tab nào','Thanh mảnh nền surface.elevated, không màu đỏ, nội dung đúng câu chuẩn'],
+['P1','Chức năng','Hộ chiếu trống','Tài khoản mới','Minh hoạ trang trống + "Trang hộ chiếu này còn trống…" + CTA Bắt đầu ghi hành trình'],
+['P1','Chức năng','GPS bị tắt','Tắt quyền vị trí;Bắt đầu ghi','Hộp thoại 2 bước mở quyền hoặc chuyển Check-in thủ công'],
+['P2','Chức năng','Check-in thủ công từ hộp thoại','Chọn Check-in thủ công;Chọn tỉnh','Đóng dấu thành công, danh sách tỉnh có skeleton khi tải'],
+]},
+{c:'API',n:'Kết nối API & Phiên đăng nhập',g:'Luồng chung',r:'toàn app',t:[
+['P1','Bảo mật','Mọi request có App Sign hợp lệ','Bắt gói (proxy) vài request','Có X-App-ID, X-Timestamp, X-Nonce, X-Signature, X-Platform, X-App-Version, X-Device-ID; không có SIG_*'],
+['P1','Bảo mật','Query tiếng Việt có dấu cách','Tìm "đà lạt mùa hoa"','Không bị SIG_VERIFICATION_FAILED (encode RFC 3986, %20)','SEARCH'],
+['P1','Bảo mật','Secret không nằm trong repo','git grep secret trong repo;Xem env/','Chỉ có env/example.json; env/dev.json bị .gitignore'],
+['P1','API','Tự làm mới token','Đợi access token hết hạn (1 giờ);Mở một màn cần JWT','Gọi AUTH_REFRESH_TOKEN 1 lần rồi gửi lại request, người dùng không thấy lỗi','AUTH_REFRESH_TOKEN'],
+['P1','API','Refresh token hỏng','Thu hồi phiên trên server;Mở app','Về trạng thái khách, màn cần đăng nhập hiện nút Đăng nhập','AUTH_REFRESH_TOKEN'],
+['P1','API','Nhiều request cùng lúc khi token hết hạn','Mở màn gọi nhiều API khi token vừa hết hạn','Chỉ 1 lần refresh (không xoay vòng chồng chéo)','AUTH_REFRESH_TOKEN'],
+['P2','Bảo mật','Lệch giờ máy','Chỉnh giờ máy lệch hơn 5 phút','Server trả SIG_TIMESTAMP_EXPIRED; app báo lỗi rõ ràng'],
+['P2','API','App config khi mở app','Mở app có mạng;Mở lại khi offline','Gọi GET_APP_CONFIG 1 lần; offline dùng bản đã lưu','GET_APP_CONFIG'],
+['P2','Lỗi','Rate limit','Spam thao tác nhanh','RATE_LIMIT_EXCEEDED được hiện thân thiện, hàng đợi thử lại sau'],
+['P2','Lỗi','Bảo trì','Server bật WSP_APP_MAINTENANCE','App báo bảo trì, không crash'],
+['P3','Chức năng','Build không có env','flutter run không kèm env/dev.json','App chạy bản demo bằng dữ liệu mẫu'],
+]},
+{c:'SYNC',n:'Offline-first & Đồng bộ',g:'Luồng chung',r:'toàn app',t:[
+['P1','Offline','Hàng đợi giữ đúng thứ tự','Offline: bắt đầu chuyến, đóng dấu, kết thúc;Bật mạng','Gửi tuần tự START → POINTS → CLAIM → FINISH'],
+['P1','Offline','Khách: giữ hàng đợi tới khi đăng nhập','Chế độ khách tạo dữ liệu;Đăng nhập','Sau đăng nhập hàng đợi tự đẩy lên tài khoản'],
+['P1','Offline','Lỗi 4xx không chặn hàng đợi','Tạo 1 yêu cầu sai dữ liệu giữa hàng đợi','Yêu cầu đó bị bỏ, các yêu cầu sau vẫn gửi'],
+['P1','Offline','Lỗi mạng giữ lại','Mất mạng giữa lúc đồng bộ','Dừng, đánh dấu lỗi, lần sau gửi tiếp từ chỗ dừng, không gửi trùng'],
+['P2','Offline','Tự đồng bộ sau thay đổi','Có mạng;Đổi một cài đặt','Khoảng 2 giây sau hàng đợi về 0'],
+['P2','Offline','Idempotent','Gửi lại cùng client_claim_id / seq','Server không tạo bản ghi trùng'],
+]},
+{c:'LOAD',n:'Skeleton, Lỗi & Giao diện',g:'Luồng chung',r:'toàn app',t:[
+['P1','Skeleton','Không còn vòng xoay khi tải nội dung','Bật Network throttling 3G;Đi qua cả 20 màn','Mọi chỗ tải nội dung đều là skeleton đúng hình (chỉ nút đang gửi mới có spinner nhỏ)'],
+['P1','Skeleton','Skeleton tôn trọng Giảm chuyển động','Bật Giảm chuyển động;Mở màn đang tải','Khối tĩnh, không có vệt shimmer'],
+['P1','Lỗi','Lỗi đăng nhập không bị thử lại','Khách mở màn cần JWT','Hiện ngay nút Đăng nhập, không kẹt skeleton (Riverpod không retry lỗi auth/4xx)'],
+['P2','Lỗi','Lỗi mạng tự thử lại 3 lần','Mạng chập chờn','Thử lại 0,5 s / 1 s / 2 s rồi hiện ErrorState có Thử lại'],
+['P2','UI','Skeleton đúng theme','So Dark và Light','Màu khối và vệt sáng hợp nền, không loá'],
+['P1','UI','Dark / Light toàn app','Đi qua 20 màn ở cả 2 theme','Không chữ tối trên nền tối hay ngược lại; dấu dễ đọc trên nền tối'],
+['P2','A11y','Vùng chạm tối thiểu','Kiểm tra nút, icon','Tối thiểu 44×44 pt (iOS) / 48×48 dp (Android)'],
+['P2','A11y','Trình đọc màn hình','Bật VoiceOver / TalkBack;Đi qua tab Hộ chiếu, skeleton','Nhãn có nghĩa; skeleton đọc "Đang tải"'],
+['P2','UI','Font Be Vietnam Pro','Xem chữ tiếng Việt có dấu','Đúng font, dấu không bị cắt, cả khi offline'],
+['P3','UI','Màn hình nhỏ / lớn','Chạy trên 360 dp và tablet','Không tràn ngang; lưới co giãn'],
+]},
+];
+
+const ST={ok:'Đạt',ng:'Lỗi',bl:'Bị chặn'};
+const KEY='stampa-tc-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=[];
+S.forEach((s,i)=>s.t.forEach((t,j)=>all.push({s,id:'TC-'+(s.c.startsWith('SCR')?s.c.slice(4):s.c)+'-'+String(j+1).padStart(2,'0'),p:t[0],ty:t[1],ti:t[2],steps:t[3].split(';'),ex:t[4],api:t[5]||'',k:t[6]||''})));
+
+const $=id=>document.getElementById(id);
+[...new Set(S.map(s=>s.g))].forEach(g=>$('fg').insertAdjacentHTML('beforeend',`<option>${esc(g)}</option>`));
+[...new Set(all.map(t=>t.ty))].sort().forEach(t=>$('ft').insertAdjacentHTML('beforeend',`<option>${esc(t)}</option>`));
+
+$('list').innerHTML=S.map(s=>{
+  const rows=all.filter(t=>t.s===s);
+  const apis=[...new Set(rows.flatMap(t=>t.api.split(',').map(a=>a.trim()).filter(Boolean)))];
+  return `<section class="scr" id="${esc(s.c)}"><div class="sh"><span class="code">${esc(s.c)}</span><h2>${esc(s.n)}</h2><small>${esc(s.g)} · ${esc(s.r)}</small><span class="prog" data-s="${esc(s.c)}"></span></div>
+  ${apis.length?`<div class="apis">API: ${apis.map(a=>`<code>${esc(a)}</code>`).join('')}</div>`:''}
+  ${rows.map(t=>`<article class="tc" data-id="${t.id}">
+    <div><div class="id">${t.id}</div><div class="meta"><span class="tag ${t.p==='P1'?'p1':''}">${t.p}</span><span class="tag">${esc(t.ty)}</span>${t.k?'<span class="tag k">Backend</span>':''}</div></div>
+    <div><h3>${esc(t.ti)}</h3><ol>${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="ex"><b>Mong đợi:</b> ${esc(t.ex)}</p>${t.api?`<div class="api">${esc(t.api)}</div>`:''}${t.k?`<p class="kn">Lưu ý: ${esc(t.k)}</p>`:''}</div>
+    <div class="st" role="group" aria-label="Trạng thái ${t.id}">${Object.entries(ST).map(([k,v])=>`<button type="button" class="${k}" data-k="${k}" aria-pressed="${st[t.id]===k}">${v}</button>`).join('')}</div>
+  </article>`).join('')}</section>`}).join('')+'<p class="empty" id="none" hidden>Không có testcase khớp bộ lọc.</p>';
+
+function ring(){
+  const n=all.length,c={ok:0,ng:0,bl:0};all.forEach(t=>{if(st[t.id])c[st[t.id]]++});
+  const done=c.ok+c.ng+c.bl,r=64,L=2*Math.PI*r;let off=0;
+  const seg=(v,col)=>{const len=L*v/n;const s=`<circle cx="90" cy="90" r="${r}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"/>`;off+=len;return s};
+  $('ring').innerHTML=`<circle cx="90" cy="90" r="84" fill="none" stroke="var(--brand)" stroke-width="2.2"/><circle cx="90" cy="90" r="77" fill="none" stroke="var(--brand)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--el)" stroke-width="14"/>${seg(c.ok,'var(--brand)')}${seg(c.ng,'#D9553F')}${seg(c.bl,'var(--amber)')}
+  <text x="90" y="88" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)" font-family="Be Vietnam Pro">${Math.round(done*100/n)}%</text>
+  <text x="90" y="108" text-anchor="middle" font-size="10" font-weight="600" fill="var(--mute)" font-family="Be Vietnam Pro">${done}/${n} ĐÃ TEST</text>`;
+  const p1=all.filter(t=>t.p==='P1').length,k=all.filter(t=>t.k).length;
+  $('kpis').innerHTML=[[n,'testcase'],[S.length,'nhóm màn & luồng'],[p1,'ưu tiên P1'],[c.ok,'đạt'],[c.ng,'lỗi'],[k,'phụ thuộc backend']].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  S.forEach(s=>{const rows=all.filter(t=>t.s===s),d=rows.filter(t=>st[t.id]).length,el=document.querySelector(`.prog[data-s="${s.c}"]`);el.innerHTML=`${d}/${rows.length}<i><em style="width:${d*100/rows.length}%"></em></i>`;});
+  $('nav').innerHTML=S.map(s=>{const rows=all.filter(t=>t.s===s),d=rows.every(t=>st[t.id]);return `<a href="#${esc(s.c)}" class="${d?'done':''}">${esc(s.c)} · ${esc(s.n)}</a>`}).join('');
+}
+
+function filt(){
+  const q=$('q').value.trim().toLowerCase(),g=$('fg').value,p=$('fp').value,ty=$('ft').value,fs=$('fs').value;let shown=0;
+  S.forEach(s=>{let any=0;all.filter(t=>t.s===s).forEach(t=>{
+    const txt=(t.id+' '+t.ti+' '+t.steps.join(' ')+' '+t.ex+' '+t.api+' '+s.c+' '+s.n).toLowerCase();
+    const ok=(!q||txt.includes(q))&&(!g||s.g===g)&&(!p||t.p===p)&&(!ty||t.ty===ty)&&(!fs||(fs==='none'?!st[t.id]:fs==='k'?!!t.k:st[t.id]===fs));
+    document.querySelector(`[data-id="${t.id}"]`).classList.toggle('hide',!ok);if(ok){any++;shown++}});
+    $(s.c).hidden=!any;});
+  $('none').hidden=!!shown;
+}
+
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,1800)};
+
+$('list').addEventListener('click',e=>{const b=e.target.closest('.st button');if(!b)return;const id=b.closest('.tc').dataset.id,k=b.dataset.k;
+  st[id]=st[id]===k?undefined:k;if(!st[id])delete st[id];save();
+  b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',st[id]===x.dataset.k));ring();if($('fs').value)filt();});
+['q','fg','fp','ft','fs'].forEach(i=>$(i).addEventListener('input',filt));
+$('reset').addEventListener('click',()=>{if(!Object.keys(st).length)return;st={};save();document.querySelectorAll('.st button').forEach(b=>b.setAttribute('aria-pressed','false'));ring();filt();toast('Đã xoá mọi trạng thái')});
+$('copy').addEventListener('click',async()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const csv=['ID,Màn hình,Ưu tiên,Loại,Tiêu đề,Bước,Mong đợi,API,Ghi chú backend,Trạng thái'].concat(all.map(t=>[t.id,t.s.c+' '+t.s.n,t.p,t.ty,t.ti,t.steps.map((x,i)=>(i+1)+'. '+x).join(' '),t.ex,t.api,t.k,ST[st[t.id]]||'Chưa test'].map(q).join(','))).join('\n');
+  try{await navigator.clipboard.writeText(csv);toast('Đã copy '+all.length+' testcase dạng CSV')}catch(e){toast('Trình duyệt chặn copy')}
+});
+ring();filt();
+}
+</script>
+</body>
+</html>
