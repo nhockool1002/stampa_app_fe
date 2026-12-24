@@ -12,6 +12,7 @@ import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../../widgets/stamp_view.dart';
+import '../passport/past_visit.dart';
 
 /// SCR-12 — Trang Tỉnh / Điểm đến.
 class DestinationScreen extends ConsumerWidget {
@@ -26,19 +27,17 @@ class DestinationScreen extends ConsumerWidget {
       backgroundColor: c.canvas,
       body: page.when(
         loading: () => const SkeletonDetail(),
-        error: (e, _) => e is ApiException && (e.isAuth || e.isNetwork)
-            ? SafeArea(
+        // Khách / mất mạng / server chưa có trang này: vẫn đóng dấu được trên máy.
+        error: (e, _) => SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const BackButton(),
-            ErrorState(error: e, onRetry: () => ref.invalidate(destinationPageProvider(slug))),
+            if (e is ApiException && (e.isAuth || e.isNetwork))
+              ErrorState(error: e, onRetry: () => ref.invalidate(destinationPageProvider(slug)))
+            else
+              const EmptyState(icon: Icons.map_outlined, title: 'Chưa có thông tin nơi này', message: 'Stampa đang biên soạn nội dung cho điểm đến này.'),
+            Center(child: PastVisitButton(slug: slug)),
           ]),
-        )
-            : const SafeArea(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  BackButton(),
-                  EmptyState(icon: Icons.map_outlined, title: 'Không tìm thấy điểm đến', message: 'Điểm đến này chưa có trong danh mục Stampa.'),
-                ]),
-              ),
+        ),
         data: (d) => _Body(page: d),
       ),
     );
@@ -54,6 +53,7 @@ class _Body extends ConsumerWidget {
     final hasContent = page.placeIds.isNotEmpty;
     return CustomScrollView(slivers: [
       _Hero(page: page),
+      SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, 0), child: PastVisitButton(slug: page.slug))),
       if (!hasContent)
         SliverToBoxAdapter(
           child: Column(children: [

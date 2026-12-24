@@ -325,4 +325,36 @@ void main() {
     test('server lỗi 500: giữ phiên', () async => expect((await run(500, {'success': false, 'code': 'SYS_INTERNAL_ERROR'})).$1?.refreshToken, 'r1'));
     test('phiên bị thu hồi: đăng xuất', () async => expect((await run(401, {'success': false, 'code': 'STAMPA_REFRESH_INVALID'})).$1, null));
   });
+
+  test('Nơi đã đi trước đây: gửi đúng ngày đã chọn, không gắn chuyến', () async {
+    final f = Fake({'POST /passport/stamps/claim': (_) => {'already_stamped': false}, 'GET /passport/stamps': (_) => {'items': []}});
+    final c = await start(f);
+    await c.read(myStampsProvider.notifier).claim('lam-dong', 'Lâm Đồng', visitedOn: DateTime(2019, 5, 20));
+    await c.read(syncProvider.notifier).syncNow();
+    final body = f.of('POST /passport/stamps/claim').single.body;
+    expect(DateTime.parse(body['stamped_at']).toLocal(), DateTime(2019, 5, 20, 12));
+    expect(body['method'], 'manual_checkin');
+    expect(body.containsKey('trip_id'), false);
+    expect((await store.claims('VN')).single.stampedAt, DateTime(2019, 5, 20, 12));
+  });
+
+  test('Hết 10 lượt thủ công / ngày: giữ dấu lại, chuyến đi vẫn được gửi', () async {
+    for (final id in ['c1', 'c2', 'c3']) {
+      await store.enqueue('CLAIM_STAMP', claim(id, 'lam-dong'));
+    }
+    await store.enqueue('START_TRIP', {'client_trip_id': 't1', 'started_at': '2026-12-01T00:00:00Z'});
+    final f = Fake({'POST /passport/stamps/claim': (_) => {'_err': (429, 'STAMPA_MANUAL_CHECKIN_LIMIT')}, 'POST /trips': (_) => {'trip_id': 's1'}, 'POST /trips/start': (_) => {'trip_id': 's1'}});
+    final c = await start(f);
+    await c.read(syncProvider.notifier).syncNow();
+    expect(f.of('POST /passport/stamps/claim').length, 1);
+    expect([for (final q in await store.pending()) q.endpoint], ['CLAIM_STAMP', 'CLAIM_STAMP', 'CLAIM_STAMP']);
+    expect(await store.kvGet('trip_map:t1'), 's1');
+  });
+
+  test('Dấu thủ công bị chặn vì tốc độ: không bị bỏ âm thầm', () async {
+    await store.enqueue('CLAIM_STAMP', claim('c1', 'lam-dong'));
+    final c = await start(Fake({'POST /passport/stamps/claim': (_) => {'_err': (403, 'STAMPA_LOCATION_SUSPICIOUS')}}));
+    await c.read(syncProvider.notifier).syncNow();
+    expect((await store.pending()).length, 1);
+  });
 }

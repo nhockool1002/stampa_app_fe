@@ -292,15 +292,18 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
   }
 
   /// CLAIM_STAMP: ghi vào SQLite trước (chạy cả khi offline) rồi xếp hàng đồng bộ.
-  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, String method = 'manual_checkin'}) async {
+  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, String method = 'manual_checkin', DateTime? visitedOn}) async {
     final list = [...(state.value ?? await future)];
     final total = (await ref.read(destinationsProvider('VN').future)).length;
     if (list.any((s) => s.slug == slug)) {
       return (already: true, microcopy: '$name đã có trong hộ chiếu của bạn.', remaining: total - list.length);
     }
-    final now = DateTime.now();
+    // visitedOn: nơi đã đi trước đây — chỉ biết ngày nên ghi 12:00 trưa, và không gắn vào chuyến đang ghi.
+    final current = DateTime.now();
+    final noon = visitedOn == null ? current : DateTime(visitedOn.year, visitedOn.month, visitedOn.day, 12);
+    final now = noon.isAfter(current) ? current : noon;
     final id = newClientId();
-    final tripId = ref.read(trackingProvider).tripId;
+    final tripId = visitedOn == null ? ref.read(trackingProvider).tripId : null;
     if (lat == null || lng == null) {
       // Đóng dấu thủ công không có GPS: dùng toạ độ trung tâm tỉnh (CLAIM_STAMP bắt buộc lat/lng).
       final p = (await ref.read(vnRegionsProvider.future)).expand((r) => r.provinces).where((p) => p.slug == slug).firstOrNull;
@@ -735,9 +738,13 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
     final store = ref.read(offlineStoreProvider);
     final repo = ref.read(repoProvider);
     state = AsyncData(SyncStatus(pending: state.value?.pending ?? 0, syncing: true, lastSyncAt: _last));
+    var manualLimit = false; // hết lượt đóng dấu thủ công hôm nay: giữ các dấu còn lại, vẫn gửi chuyến đi, ảnh…
     try {
       for (final q in await store.pending(limit: 200)) {
-        final body = await _translate(store, q.endpoint, (jsonDecode(q.payload) as Map).cast<String, Object?>());
+        final raw = (jsonDecode(q.payload) as Map).cast<String, Object?>();
+        final manual = q.endpoint == 'CREATE_CHECKIN' || (q.endpoint == 'CLAIM_STAMP' && raw['method'] == 'manual_checkin');
+        if (manual && manualLimit) continue;
+        final body = await _translate(store, q.endpoint, raw);
         try {
           if (q.endpoint == uploadPhotoTask) {
             if (body != null && ref.read(useApiProvider)) await _uploadPhoto(store, repo, body);
@@ -752,7 +759,14 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
         } on ApiException catch (e) {
           // Danh mục trên server chưa có tỉnh này: giữ con dấu lại để gửi khi danh mục được nạp, không chặn mục sau.
           // Ảnh lỗi phía kho lưu trữ cũng vậy — thử lại lần đồng bộ sau.
-          final keep = (q.endpoint == 'CLAIM_STAMP' && e.code == 'STAMPA_DESTINATION_UNKNOWN') || (q.endpoint == uploadPhotoTask && e.status >= 500);
+          final keep = (q.endpoint == 'CLAIM_STAMP' && e.code == 'STAMPA_DESTINATION_UNKNOWN') ||
+              (manual && q.endpoint == 'CLAIM_STAMP' && e.code == 'STAMPA_LOCATION_SUSPICIOUS') || // hai nơi xa nhau cùng ngày: không bỏ dấu âm thầm
+               (q.endpoint == uploadPhotoTask && e.status >= 500);
+          if (manual && e.code == 'STAMPA_MANUAL_CHECKIN_LIMIT') {
+            manualLimit = true; // 10 lần / ngày → lần đồng bộ sau gửi tiếp
+            await store.markFailed(q.id, e.toString());
+            continue;
+          }
           if (keep) {
             await store.markFailed(q.id, e.toString());
             continue;

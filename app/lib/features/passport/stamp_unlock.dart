@@ -142,6 +142,7 @@ class _StampUnlockViewState extends ConsumerState<_StampUnlockView> with SingleT
                       height: 48,
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.transparent, // trang giấy luôn sáng, kể cả khi app ở nền tối
                           foregroundColor: StampaColors.forestStamp,
                           side: BorderSide(color: StampaColors.forestStamp.withValues(alpha: .4)),
                           shape: const StadiumBorder(),
