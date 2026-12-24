@@ -105,6 +105,27 @@ void main() {
       expect([for (final s in await repo.myStamps('VN')) s.slug], contains('lam-dong'));
       step('con dấu Lâm Đồng có trong hộ chiếu');
 
+      // Nơi đã đi trước đây: đóng dấu → sửa ngày → xoá → đóng lại.
+      final stamps = a.c.read(myStampsProvider.notifier);
+      Future<DateTime?> serverDate() async => [for (final s in await repo.myStamps('VN')) if (s.slug == 'ca-mau') s.stampedAt].firstOrNull;
+      Future<void> flush() async {
+        await a.c.read(syncProvider.notifier).syncNow();
+        expect(await a.store.pending(), isEmpty);
+      }
+      await stamps.claim('ca-mau', 'Cà Mau', visitedOn: DateTime(2019, 12, 1));
+      await flush();
+      expect(await serverDate(), DateTime(2019, 12, 1, 12));
+      await stamps.setDate('ca-mau', DateTime(2018, 3, 4));
+      await flush();
+      expect(await serverDate(), DateTime(2018, 3, 4, 12));
+      await stamps.remove('ca-mau');
+      await flush();
+      expect(await serverDate(), null);
+      await stamps.claim('ca-mau', 'Cà Mau', visitedOn: DateTime(2020, 1, 1));
+      await flush();
+      expect(await serverDate(), DateTime(2020, 1, 1, 12));
+      step('dấu ngày cũ: đóng, sửa ngày, xoá, đóng lại');
+
       await b.send('FOLLOW_USER', {'user_id': a.id});
       await b.send('LIKE_TRIP', {'trip_id': sid, 'liked': true});
       await b.send('ADD_TRIP_COMMENT', {'trip_id': sid, 'text': 'Đẹp quá!', 'client_comment_id': newClientId()});

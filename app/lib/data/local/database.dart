@@ -43,7 +43,7 @@ class StampClaims extends Table {
   TextColumn get country => text()();
   TextColumn get slug => text()();
   DateTimeColumn get stampedAt => dateTime()();
-  TextColumn get method => text()(); // gps_auto | manual_checkin | photo_import
+  TextColumn get method => text()(); // gps_auto | manual_checkin | photo_import | past_visit
   RealColumn get lat => real().nullable()();
   RealColumn get lng => real().nullable()();
   TextColumn get frame => text().withDefault(const Constant('C'))();

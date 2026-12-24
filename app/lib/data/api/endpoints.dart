@@ -40,6 +40,7 @@ const stampaEndpoints = <String, ({String method, String path, bool auth})>{
   'CLAIM_STAMP': (method: 'POST', path: '/passport/stamps/claim', auth: true),
   'GET_STAMP_DETAIL': (method: 'GET', path: '/passport/stamps/detail', auth: true),
   'UPDATE_STAMP_STYLE': (method: 'PATCH', path: '/passport/stamps', auth: true),
+  'DELETE_STAMP': (method: 'DELETE', path: '/passport/stamps', auth: true),
   'GET_EXTREME_POINTS': (method: 'GET', path: '/passport/extreme-points', auth: true),
   'LIST_VISITED_PLACES': (method: 'GET', path: '/passport/places', auth: true),
   'LIST_BADGES': (method: 'GET', path: '/passport/badges', auth: true),

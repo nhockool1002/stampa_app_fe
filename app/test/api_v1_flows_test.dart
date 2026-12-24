@@ -333,8 +333,8 @@ void main() {
     await c.read(syncProvider.notifier).syncNow();
     final body = f.of('POST /passport/stamps/claim').single.body;
     expect(DateTime.parse(body['stamped_at']).toLocal(), DateTime(2019, 5, 20, 12));
-    expect(body['method'], 'manual_checkin');
-    expect(body.containsKey('trip_id'), false);
+    expect(body['method'], 'past_visit');
+    expect(body.keys, isNot(anyElement(anyOf('trip_id', 'lat', 'lng', 'accuracy_m'))));
     expect((await store.claims('VN')).single.stampedAt, DateTime(2019, 5, 20, 12));
   });
 
@@ -356,5 +356,59 @@ void main() {
     final c = await start(Fake({'POST /passport/stamps/claim': (_) => {'_err': (403, 'STAMPA_LOCATION_SUSPICIOUS')}}));
     await c.read(syncProvider.notifier).syncNow();
     expect((await store.pending()).length, 1);
+  });
+
+  group('Sửa ngày / xoá con dấu', () {
+    Map<String, Object?> list([String at = '2019-12-01T05:00:00Z']) => {'items': [{'slug': 'ca-mau', 'status': 'stamped', 'stamped_at': at, 'method': 'past_visit', 'frame': 'C'}]};
+
+    test('sửa ngày: gửi PATCH stamped_at; trước khi đồng bộ vẫn hiện ngày mới', () async {
+      final f = Fake({'GET /passport/stamps': (_) => list(), 'PATCH /passport/stamps': (_) => {'slug': 'ca-mau'}});
+      final c = await start(f);
+      await c.read(myStampsProvider.future);
+      await c.read(myStampsProvider.notifier).setDate('ca-mau', DateTime(2018, 3, 4));
+      c.invalidate(myStampsProvider);
+      expect((await c.read(myStampsProvider.future)).single.stampedAt, DateTime(2018, 3, 4, 12));
+      await c.read(syncProvider.notifier).syncNow();
+      expect(DateTime.parse(f.of('PATCH /passport/stamps').single.body['stamped_at']).toLocal(), DateTime(2018, 3, 4, 12));
+    });
+
+    test('xoá: tham số ở query; không hiện lại trước khi đồng bộ; đóng lại được', () async {
+      final f = Fake({'GET /passport/stamps': (_) => list(), 'DELETE /passport/stamps': (_) => {'deleted': true}, 'POST /passport/stamps/claim': (_) => {'already_stamped': false}});
+      final c = await start(f);
+      await c.read(myStampsProvider.future);
+      final n = c.read(myStampsProvider.notifier);
+      await n.remove('ca-mau');
+      c.invalidate(myStampsProvider);
+      expect(await c.read(myStampsProvider.future), isEmpty);
+      expect((await c.read(myStampsProvider.notifier).claim('ca-mau', 'Cà Mau', visitedOn: DateTime(2020, 1, 1))).already, false);
+      await c.read(syncProvider.notifier).syncNow();
+      expect(f.of('DELETE /passport/stamps').single.query, {'country': 'VN', 'destination_slug': 'ca-mau'});
+      expect([for (final x in f.calls) if (x.method != 'GET') x.method], ['DELETE', 'POST']);
+    });
+
+    test('dấu chưa gửi: sửa ngày thì gửi ngày mới, xoá thì không gửi nữa', () async {
+      await store.enqueue('CLAIM_STAMP', claim('c1', 'lam-dong'));
+      await store.enqueue('CLAIM_STAMP', claim('c2', 'ha-noi'));
+      final f = Fake({'GET /passport/stamps': (_) => {'items': []}, 'POST /passport/stamps/claim': (_) => {}, 'PATCH /passport/stamps': (_) => {}, 'DELETE /passport/stamps': (_) => {'_err': (404, 'STAMPA_STAMP_NOT_FOUND')}});
+      final c = await start(f);
+      final n = c.read(myStampsProvider.notifier);
+      await c.read(myStampsProvider.future);
+      await n.setDate('lam-dong', DateTime(2017, 1, 2));
+      await n.remove('ha-noi');
+      await c.read(syncProvider.notifier).syncNow();
+      final sent = f.of('POST /passport/stamps/claim').single.body;
+      expect(sent['client_claim_id'], 'c1');
+      expect(DateTime.parse(sent['stamped_at']).toLocal(), DateTime(2017, 1, 2, 12));
+      expect(await store.pending(), isEmpty);
+    });
+
+    test('import-guest bỏ qua past_visit', () async {
+      await store.enqueue('CLAIM_STAMP', {...claim('c1', 'lam-dong'), 'method': 'past_visit'});
+      final f = Fake({});
+      final c = await start(f);
+      await c.read(syncProvider.notifier).importGuestData();
+      expect(f.of('POST /me/import-guest'), isEmpty);
+      expect((await store.pending()).length, 1);
+    });
   });
 }

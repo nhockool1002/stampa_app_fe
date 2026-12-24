@@ -66,6 +66,10 @@ class VnRegion {
 
 /// LIST_MY_STAMPS → item
 class MyStamp {
+  /// Dấu GPS / từ ảnh ghi đúng lúc xảy ra → server khoá ngày (STAMPA_STAMP_DATE_LOCKED).
+  bool get dateEditable => const {'past_visit', 'manual_checkin', 'manual', 'guest_import'}.contains(method);
+  MyStamp copyWith({DateTime? stampedAt, String? frame}) =>
+      MyStamp(slug: slug, stampedAt: stampedAt ?? this.stampedAt, method: method, frame: frame ?? this.frame, tripsCount: tripsCount, coverUrl: coverUrl);
   const MyStamp({required this.slug, required this.stampedAt, required this.method, required this.frame, required this.tripsCount, this.coverUrl});
   final String? coverUrl;
   final String slug, method, frame;

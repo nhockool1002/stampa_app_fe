@@ -37,8 +37,8 @@ class ApiStampaRepository implements StampaRepository {
   Future<dynamic> send(String code, [Map<String, Object?>? payload]) {
     final e = stampaEndpoints[code];
     if (e == null) throw ApiException(0, 'UNKNOWN_ENDPOINT', 'Không có endpoint $code');
-    return e.method == 'GET'
-        ? api.send('GET', e.path, query: payload, auth: e.auth)
+    return e.method == 'GET' || code == 'DELETE_STAMP' // server đọc tham số của DELETE_STAMP ở query
+        ? api.send(e.method, e.path, query: payload, auth: e.auth)
         : api.send(e.method, e.path, body: payload ?? const {}, auth: e.auth);
   }
 

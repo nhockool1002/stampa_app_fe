@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
+import 'past_visit.dart';
 
 enum _Filter { all, stamped, unvisited }
 
@@ -209,6 +210,7 @@ const _frames = [('C', 'Tròn'), ('R', 'Chữ nhật'), ('O', 'Oval'), ('G', 'B�
 String _methodLabel(String m) => switch (m) {
       'gps_auto' => 'Tự động bằng GPS',
       'manual' || 'manual_checkin' => 'Đóng dấu thủ công',
+      'past_visit' => 'Đã đi trước đây',
       'guest_import' => 'Đóng ở chế độ khách',
       'photo' || 'photo_import' => 'Từ ảnh có vị trí',
       _ => m,
@@ -275,6 +277,11 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
       _InfoRow(icon: Icons.event_outlined, label: 'Ngày đóng dấu', value: '${stampDate(s.stampedAt)} · ${dmy(s.stampedAt)}'),
       _InfoRow(icon: Icons.gps_fixed, label: 'Cách đóng', value: _methodLabel(detail?.method.isNotEmpty == true ? detail!.method : s.method)),
       _InfoRow(icon: Icons.luggage_outlined, label: 'Số chuyến', value: '$count chuyến'),
+      if (s.dateEditable)
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(onPressed: () => editStampDate(context, ref, s, d.name), icon: const Icon(Icons.edit_calendar_outlined, size: 18), label: const Text('Sửa ngày')),
+        ),
       const SizedBox(height: Space.lg),
       Text('Khuôn con dấu', style: context.tt.titleMedium),
       const SizedBox(height: Space.sm),
@@ -370,6 +377,14 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
         },
         child: Text('Mở trang ${d.name}'),
       ),
+      TextButton(
+        style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+        onPressed: () async {
+          final nav = Navigator.of(context);
+          if (await deleteStamp(context, ref, d.slug, d.name)) nav.pop();
+        },
+        child: const Text('Xoá con dấu'),
+      ),
     ]);
   }
 }
@@ -388,9 +403,8 @@ class _InfoRow extends StatelessWidget {
         Icon(icon, size: 18, color: c.textSecondary),
         const SizedBox(width: Space.sm),
         Text(label, style: context.tt.bodyMedium?.copyWith(color: c.textSecondary)),
-        const Spacer(),
-        Flexible(
-          flex: 3,
+        const SizedBox(width: Space.md),
+        Expanded(
           child: Text(value, textAlign: TextAlign.right, style: context.tt.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
         ),
       ]),

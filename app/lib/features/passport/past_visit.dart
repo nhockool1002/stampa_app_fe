@@ -31,15 +31,7 @@ class PastVisitButton extends ConsumerWidget {
 }
 
 Future<void> claimPastVisit(BuildContext context, WidgetRef ref, {required String slug, required String name}) async {
-  final today = DateUtils.dateOnly(DateTime.now());
-  final day = await showDatePicker(
-    context: context,
-    firstDate: DateTime(1950),
-    lastDate: today,
-    initialDatePickerMode: DatePickerMode.year,
-    helpText: 'Bạn đến $name khi nào?',
-    confirmText: 'Tiếp tục',
-  );
+  final day = await _pickDay(context, name, confirm: 'Tiếp tục');
   if (day == null || !context.mounted) return;
   final ok = await showDialog<bool>(
     context: context,
@@ -48,7 +40,7 @@ Future<void> claimPastVisit(BuildContext context, WidgetRef ref, {required Strin
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Ngày trên con dấu: ${dmy(day)}. Không nhớ rõ thì ngày gần đúng cũng được.'),
         const SizedBox(height: Space.sm),
-        Text('Dấu được ghi là "Đóng dấu thủ công". Hiện chưa đổi được ngày sau khi đóng.', style: ctx.tt.bodySmall?.copyWith(color: ctx.sc.textSecondary)),
+        Text('Dấu được ghi là "Đã đi trước đây". Bạn sửa được ngày hoặc xoá dấu trong Bộ dấu.', style: ctx.tt.bodySmall?.copyWith(color: ctx.sc.textSecondary)),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
@@ -59,4 +51,43 @@ Future<void> claimPastVisit(BuildContext context, WidgetRef ref, {required Strin
   if (ok != true || !context.mounted) return;
   final r = await ref.read(myStampsProvider.notifier).claim(slug, name, visitedOn: day);
   if (context.mounted) await showStampUnlock(context, slug: slug, name: name, microcopy: r.microcopy);
+}
+
+Future<DateTime?> _pickDay(BuildContext context, String name, {required String confirm, DateTime? initial}) => showDatePicker(
+      context: context,
+      firstDate: DateTime(1950),
+      lastDate: DateUtils.dateOnly(DateTime.now()),
+      initialDate: initial == null ? null : DateUtils.dateOnly(initial),
+      initialDatePickerMode: initial == null ? DatePickerMode.year : DatePickerMode.day,
+      helpText: 'Bạn đến $name khi nào?',
+      confirmText: confirm,
+    );
+
+/// Sửa ngày trên con dấu đã đóng.
+Future<void> editStampDate(BuildContext context, WidgetRef ref, MyStamp stamp, String name) async {
+  final day = await _pickDay(context, name, confirm: 'Lưu ngày', initial: stamp.stampedAt);
+  if (day == null || DateUtils.isSameDay(day, stamp.stampedAt)) return;
+  await ref.read(myStampsProvider.notifier).setDate(stamp.slug, day);
+}
+
+/// Xoá con dấu đóng nhầm. Trả về true nếu đã xoá.
+Future<bool> deleteStamp(BuildContext context, WidgetRef ref, String slug, String name) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Xoá con dấu $name?'),
+      content: const Text('Con dấu sẽ bị xoá khỏi hộ chiếu. Chuyến đi và ảnh của bạn vẫn được giữ.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+          child: const Text('Xoá con dấu'),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  await ref.read(myStampsProvider.notifier).remove(slug);
+  return true;
 }

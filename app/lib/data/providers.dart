@@ -120,7 +120,12 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       debugPrint('logout: $e');
     }
     await ref.read(sessionStoreProvider).save(null);
-    await ref.read(offlineStoreProvider).kvSet('auth_user', '');
+    final store = ref.read(offlineStoreProvider);
+    await store.kvSet('auth_user', '');
+    // Lệnh xoá / sửa dấu chưa gửi là của tài khoản này — không để áp vào tài khoản đăng nhập sau.
+    for (final q in await store.pending(limit: 100000)) {
+      if (q.endpoint == 'DELETE_STAMP' || q.endpoint == 'UPDATE_STAMP_STYLE') await store.markSynced(q.id);
+    }
     await clearImageCache();
     state = const AsyncData(AuthState());
   }
@@ -277,34 +282,90 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
 
   @override
   Future<List<MyStamp>> build() async {
-    final server = await ref.watch(repoProvider).myStamps('VN');
+    final server = [...await ref.watch(repoProvider).myStamps('VN')];
     final local = await _store.claims('VN');
     final frames = <String, String>{for (final c in local) c.slug: c.frame};
     for (final s in server) {
       final f = await _store.kvGet('frame:VN:${s.slug}');
-      if (f != null) frames[s.slug] = f;
+      if (f != null && f.isNotEmpty) frames[s.slug] = f;
     }
+    // Xoá / sửa ngày chưa kịp đồng bộ: server còn dữ liệu cũ → ưu tiên thay đổi trên máy.
+    final deleted = <String>{};
+    final dates = <String, DateTime>{};
+    for (final (:q, :p) in await _pendingFor()) {
+      final slug = '${p['destination_slug']}';
+      if (q.endpoint == 'DELETE_STAMP') {
+        deleted.add(slug);
+        dates.remove(slug);
+      } else if (q.endpoint == 'UPDATE_STAMP_STYLE' && p['stamped_at'] != null) {
+        dates[slug] = DateTime.parse('${p['stamped_at']}').toLocal();
+      }
+    }
+    server.removeWhere((s) => deleted.contains(s.slug));
     return [
-      for (final s in server) MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frames[s.slug] ?? s.frame, tripsCount: s.tripsCount, coverUrl: s.coverUrl),
+      for (final s in server) s.copyWith(frame: frames[s.slug], stampedAt: dates[s.slug]),
       for (final c in local)
         if (!server.any((s) => s.slug == c.slug)) MyStamp(slug: c.slug, stampedAt: c.stampedAt, method: c.method, frame: c.frame, tripsCount: c.tripId == null ? 0 : 1),
     ];
   }
 
+  /// Các yêu cầu về con dấu đang chờ gửi (của 1 tỉnh, hoặc tất cả).
+  Future<List<({SyncQueueData q, Map<String, Object?> p})>> _pendingFor([String? slug]) async => [
+        for (final q in await _store.pending(limit: 100000))
+          if (const {'CLAIM_STAMP', 'UPDATE_STAMP_STYLE', 'DELETE_STAMP'}.contains(q.endpoint))
+            if ((jsonDecode(q.payload) as Map).cast<String, Object?>() case final p when p['country'] == 'VN' && (slug == null || p['destination_slug'] == slug)) (q: q, p: p),
+      ];
+
+  bool get _signedIn => ref.read(authProvider).value?.signedIn ?? false;
+
+  /// Chỉ biết ngày → ghi 12:00 trưa (giờ máy), không vượt quá hiện tại.
+  static DateTime _atNoon(DateTime day) {
+    final now = DateTime.now(), noon = DateTime(day.year, day.month, day.day, 12);
+    return noon.isAfter(now) ? now : noon;
+  }
+
+  /// UPDATE_STAMP_STYLE.stamped_at — đổi ngày của dấu không đóng bằng GPS / ảnh.
+  Future<void> setDate(String slug, DateTime day) async {
+    final date = _atNoon(day), iso = date.toUtc().toIso8601String();
+    state = AsyncData([for (final s in state.value ?? await future) s.slug == slug ? s.copyWith(stampedAt: date) : s]);
+    await _store.setStampDate('VN', slug, date);
+    // Dấu chưa gửi: gửi thẳng ngày mới.
+    for (final (:q, :p) in await _pendingFor(slug)) {
+      if (q.endpoint != 'CLAIM_STAMP') continue;
+      await _store.markSynced(q.id);
+      await _store.enqueue('CLAIM_STAMP', {...p, 'stamped_at': iso});
+    }
+    if (_signedIn) await _store.enqueue('UPDATE_STAMP_STYLE', {'destination_slug': slug, 'country': 'VN', 'stamped_at': iso});
+    ref.invalidate(stampDetailProvider(slug));
+    ref.invalidate(syncProvider);
+  }
+
+  /// DELETE_STAMP — xoá dấu đóng nhầm; chuyến đi, ảnh, check-in giữ nguyên.
+  Future<void> remove(String slug) async {
+    state = AsyncData([for (final s in state.value ?? await future) if (s.slug != slug) s]);
+    await _store.deleteClaim('VN', slug);
+    await _store.kvSet('frame:VN:$slug', '');
+    for (final (:q, p: _) in await _pendingFor(slug)) {
+      await _store.markSynced(q.id);
+    }
+    // Khách: không xếp hàng lệnh xoá — nếu không sẽ xoá nhầm dấu thật của tài khoản đăng nhập sau đó.
+    if (_signedIn) await _store.enqueue('DELETE_STAMP', {'country': 'VN', 'destination_slug': slug});
+    ref.invalidate(syncProvider);
+  }
+
   /// CLAIM_STAMP: ghi vào SQLite trước (chạy cả khi offline) rồi xếp hàng đồng bộ.
-  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, String method = 'manual_checkin', DateTime? visitedOn}) async {
+  Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, DateTime? visitedOn}) async {
+    final method = visitedOn != null ? 'past_visit' : 'manual_checkin';
     final list = [...(state.value ?? await future)];
     final total = (await ref.read(destinationsProvider('VN').future)).length;
     if (list.any((s) => s.slug == slug)) {
       return (already: true, microcopy: '$name đã có trong hộ chiếu của bạn.', remaining: total - list.length);
     }
-    // visitedOn: nơi đã đi trước đây — chỉ biết ngày nên ghi 12:00 trưa, và không gắn vào chuyến đang ghi.
-    final current = DateTime.now();
-    final noon = visitedOn == null ? current : DateTime(visitedOn.year, visitedOn.month, visitedOn.day, 12);
-    final now = noon.isAfter(current) ? current : noon;
+    // visitedOn: nơi đã đi trước đây — không có vị trí, không gắn vào chuyến đang ghi.
+    final now = visitedOn == null ? DateTime.now() : _atNoon(visitedOn);
     final id = newClientId();
     final tripId = visitedOn == null ? ref.read(trackingProvider).tripId : null;
-    if (lat == null || lng == null) {
+    if (visitedOn == null && (lat == null || lng == null)) {
       // Đóng dấu thủ công không có GPS: dùng toạ độ trung tâm tỉnh (CLAIM_STAMP bắt buộc lat/lng).
       final p = (await ref.read(vnRegionsProvider.future)).expand((r) => r.provinces).where((p) => p.slug == slug).firstOrNull;
       lat = p?.pos.lat;
@@ -313,7 +374,8 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
     await _store.saveClaim(StampClaim(clientClaimId: id, country: 'VN', slug: slug, stampedAt: now, method: method, lat: lat, lng: lng, frame: 'C', tripId: tripId));
     await _store.enqueue('CLAIM_STAMP', {
       'client_claim_id': id, 'destination_slug': slug, 'country': 'VN', 'stamped_at': now.toUtc().toIso8601String(),
-      'lat': lat ?? 16.0, 'lng': lng ?? 107.5, 'accuracy_m': method == 'manual_checkin' ? 500 : 20, 'method': method, 'trip_id': ?tripId,
+      if (visitedOn == null) ...{'lat': lat ?? 16.0, 'lng': lng ?? 107.5, 'accuracy_m': 500},
+      'method': method, 'trip_id': ?tripId,
     });
     ref.invalidate(syncProvider);
     list.add(MyStamp(slug: slug, stampedAt: now, method: method, frame: 'C', tripsCount: tripId == null ? 0 : 1));
@@ -326,7 +388,7 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
   Future<void> setFrame(String slug, String frame) async {
     state = AsyncData([
       for (final s in state.value ?? <MyStamp>[])
-        s.slug == slug ? MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frame, tripsCount: s.tripsCount, coverUrl: s.coverUrl) : s
+        s.slug == slug ? s.copyWith(frame: frame) : s
     ]);
     await _store.setFrame('VN', slug, frame);
     await _store.kvSet('frame:VN:$slug', frame);
@@ -667,7 +729,8 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
     final wishIds = <int>[];
     for (final q in await store.pending(limit: 100000)) {
       final p = (jsonDecode(q.payload) as Map).cast<String, Object?>();
-      if (q.endpoint == 'CLAIM_STAMP' && p['trip_id'] == null) {
+      // past_visit đi qua hàng đợi: import đổi nó thành guest_import và lưu toạ độ (0, 0).
+      if (q.endpoint == 'CLAIM_STAMP' && p['trip_id'] == null && p['method'] != 'past_visit') {
         stamps.add((id: q.id, body: {
           'client_id': p['client_claim_id'], 'destination_slug': p['destination_slug'], 'country': p['country'],
           'stamped_at': p['stamped_at'], 'lat': p['lat'], 'lng': p['lng'],
