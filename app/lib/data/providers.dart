@@ -17,7 +17,10 @@ import 'local/offline_store.dart';
 import 'models.dart';
 import 'media/media_upload.dart';
 import 'media/photo_prep.dart';
+import 'app_config.dart';
+import 'province_set.dart';
 import 'repository.dart';
+import '../core/map/map_style_loader.dart';
 import 'trip_actions.dart';
 
 /// Phiên bản app gửi kèm header X-App-Version (đồng bộ với pubspec).
@@ -189,7 +192,50 @@ final meProvider = FutureProvider((ref) => ref.watch(repoProvider).me());
 final passportSummaryProvider = FutureProvider.family<PassportSummary, bool>((ref, world) => ref.watch(repoProvider).passportSummary(world: world));
 final destinationsProvider = FutureProvider.family<List<Destination>, String>((ref, c) => ref.watch(repoProvider).destinations(c));
 final countriesProvider = FutureProvider((ref) => ref.watch(repoProvider).countries());
-final vnRegionsProvider = FutureProvider((ref) => ref.watch(repoProvider).vnRegions());
+/// Vùng → tỉnh của bộ danh mục đang dùng; toạ độ tâm lấy của server nếu có, chưa có thì dùng bản đóng gói.
+final vnRegionsProvider = FutureProvider<List<VnRegion>>((ref) async {
+  final repo = ref.watch(repoProvider);
+  final own = {for (final d in await ref.watch(destinationsProvider('VN').future)) d.slug: d};
+  return [
+    for (final r in await repo.vnRegions())
+      VnRegion(r.code, r.name, [
+        for (final p in r.provinces)
+          if (own[p.slug] case final d?) ProvincePoint(p.slug, p.region, d.center ?? p.pos),
+      ]),
+  ];
+});
+
+/// GET_APP_CONFIG; lỗi mạng thì dùng mặc định, không chặn màn hình nào.
+final appConfigProvider = FutureProvider<AppConfig>((ref) async {
+  try {
+    return AppConfig.fromJson(await ref.watch(repoProvider).appConfig());
+  } catch (_) {
+    return const AppConfig();
+  }
+});
+
+/// Danh mục tỉnh Việt Nam đang dùng (63 hoặc 34 — do server quyết định).
+final provinceCatalogProvider = FutureProvider<ProvinceCatalog>(
+    (ref) async => ProvinceCatalog((await ref.watch(appConfigProvider.future)).provinceSet, await ref.watch(destinationsProvider('VN').future)));
+
+/// Vùng hiển thị của một tỉnh trên bản đồ; null = chưa biết, hiện toàn Việt Nam.
+final provinceFocusProvider = FutureProvider.family<({LatLng pos, double radiusKm})?, String>((ref, slug) async {
+  final d = (await ref.watch(destinationsProvider('VN').future)).where((d) => d.slug == slug).firstOrNull;
+  final p = d?.center ?? (await ref.watch(vnRegionsProvider.future)).expand((r) => r.provinces).where((p) => p.slug == slug).firstOrNull?.pos;
+  return p == null ? null : (pos: p, radiusKm: d?.radiusKm ?? 45);
+});
+
+final mapHttpProvider = Provider<http.Client>((ref) {
+  final c = http.Client();
+  ref.onDispose(c.close);
+  return c;
+});
+
+/// Style bản đồ sáng / tối đã chuẩn hoá (nhãn Hoàng Sa, Trường Sa). null = không tải được → dùng bản đồ vẽ sẵn.
+final mapStyleProvider = FutureProvider.family<String?, bool>((ref, dark) async {
+  final cfg = await ref.watch(appConfigProvider.future);
+  return loadMapStyle(ref.watch(mapHttpProvider), ref.watch(offlineStoreProvider), cfg.stylesFor(dark: dark), dark: dark);
+});
 final myCountryStampsProvider = FutureProvider((ref) => ref.watch(repoProvider).myCountryStamps());
 final extremePointsProvider = FutureProvider.family<List<ExtremePoint>, String>((ref, c) => ref.watch(repoProvider).extremePoints(c));
 final visitedPlacesProvider = FutureProvider((ref) => ref.watch(repoProvider).visitedPlaces());
@@ -276,44 +322,75 @@ final stampSvgProvider = FutureProvider.family<StampSvg, ({String country, Strin
 final searchProvider = FutureProvider.family<SearchResult, String>((ref, q) => ref.watch(repoProvider).search(q));
 final publicProfileProvider = FutureProvider.family<Profile, String>((ref, id) => ref.watch(repoProvider).publicProfile(id));
 
+typedef _StampKey = (String slug, String set);
+
 /// Con dấu của user = dữ liệu server (mock) + con dấu đóng trên máy (SQLite), khuôn user chọn lưu tại máy.
 class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
   OfflineStore get _store => ref.read(offlineStoreProvider);
 
+  /// Dữ liệu gốc: server + SQLite, mỗi dấu giữ nguyên slug và bộ danh mục lúc đóng.
   @override
   Future<List<MyStamp>> build() async {
+    final catalog = await ref.watch(provinceCatalogProvider.future);
     final server = [...await ref.watch(repoProvider).myStamps('VN')];
     final local = await _store.claims('VN');
-    final frames = <String, String>{for (final c in local) c.slug: c.frame};
+    final frames = <_StampKey, String>{for (final c in local) (c.slug, c.provinceSet): c.frame};
     for (final s in server) {
-      final f = await _store.kvGet('frame:VN:${s.slug}');
-      if (f != null && f.isNotEmpty) frames[s.slug] = f;
+      final f = await _store.kvGet(_frameKey(s.slug, s.provinceSet));
+      if (f != null && f.isNotEmpty) frames[_key(s)] = f;
     }
     // Xoá / sửa ngày chưa kịp đồng bộ: server còn dữ liệu cũ → ưu tiên thay đổi trên máy.
-    final deleted = <String>{};
-    final dates = <String, DateTime>{};
+    final deleted = <_StampKey>{};
+    final dates = <_StampKey, DateTime>{};
     for (final (:q, :p) in await _pendingFor()) {
-      final slug = '${p['destination_slug']}';
+      final k = ('${p['destination_slug']}', provinceSetOf(p['province_set']));
       if (q.endpoint == 'DELETE_STAMP') {
-        deleted.add(slug);
-        dates.remove(slug);
+        deleted.add(k);
+        dates.remove(k);
       } else if (q.endpoint == 'UPDATE_STAMP_STYLE' && p['stamped_at'] != null) {
-        dates[slug] = DateTime.parse('${p['stamped_at']}').toLocal();
+        dates[k] = DateTime.parse('${p['stamped_at']}').toLocal();
       }
     }
-    server.removeWhere((s) => deleted.contains(s.slug));
-    return [
-      for (final s in server) s.copyWith(frame: frames[s.slug], stampedAt: dates[s.slug]),
+    server.removeWhere((s) => deleted.contains(_key(s)));
+    final have = {for (final s in server) _key(s)};
+    return catalog.project([
+      for (final s in server) s.copyWith(frame: frames[_key(s)], stampedAt: dates[_key(s)]),
       for (final c in local)
-        if (!server.any((s) => s.slug == c.slug)) MyStamp(slug: c.slug, stampedAt: c.stampedAt, method: c.method, frame: c.frame, tripsCount: c.tripId == null ? 0 : 1),
-    ];
+        if (!have.contains((c.slug, c.provinceSet)))
+          MyStamp(slug: c.slug, stampedAt: c.stampedAt, method: c.method, frame: c.frame, tripsCount: c.tripId == null ? 0 : 1, provinceSet: c.provinceSet),
+    ]);
   }
 
-  /// Các yêu cầu về con dấu đang chờ gửi (của 1 tỉnh, hoặc tất cả).
-  Future<List<({SyncQueueData q, Map<String, Object?> p})>> _pendingFor([String? slug]) async => [
+  static _StampKey _key(MyStamp s) => (s.slug, s.provinceSet);
+  static String _frameKey(String slug, String set) => set == defaultProvinceSet ? 'frame:VN:$slug' : 'frame:VN:$set:$slug';
+
+  /// Mã bộ chỉ gửi kèm khi khác mặc định (thống nhất với backend: không có = VN-63).
+  static Map<String, Object?> _ident(MyStamp s) => _identOf(s.slug, s.provinceSet);
+  static Map<String, Object?> _identOf(String slug, String set) => {'destination_slug': slug, 'country': 'VN', if (set != defaultProvinceSet) 'province_set': set};
+
+  /// Sửa trên các dấu gốc rồi gộp lại theo danh mục.
+  Future<void> _edit(MyStamp? Function(MyStamp raw) f) async {
+    final catalog = await ref.read(provinceCatalogProvider.future);
+    final raw = [for (final s in state.value ?? await future) ...s.sources];
+    state = AsyncData(catalog.project([for (final s in raw) ?f(s)]));
+  }
+
+  /// Các dấu gốc của một tỉnh đang hiển thị, dấu quyết định ngày / khuôn đứng đầu.
+  /// Dấu có thể chỉ còn trong hàng đợi (chưa có trong danh sách) → vẫn phải sửa / xoá được.
+  Future<List<MyStamp>> _sourcesOf(String slug) async {
+    final set = (await ref.read(provinceCatalogProvider.future)).set;
+    final s = (state.value ?? await future).where((s) => s.slug == slug).firstOrNull;
+    if (s == null) return [MyStamp(slug: slug, stampedAt: DateTime.now(), method: 'manual_checkin', frame: 'C', tripsCount: 0, provinceSet: set)];
+    return [s.primary, for (final x in s.sources) if (!identical(x, s.primary)) x];
+  }
+
+  /// Các yêu cầu về con dấu đang chờ gửi (của 1 dấu gốc, hoặc tất cả).
+  Future<List<({SyncQueueData q, Map<String, Object?> p})>> _pendingFor([MyStamp? of]) async => [
         for (final q in await _store.pending(limit: 100000))
           if (const {'CLAIM_STAMP', 'UPDATE_STAMP_STYLE', 'DELETE_STAMP'}.contains(q.endpoint))
-            if ((jsonDecode(q.payload) as Map).cast<String, Object?>() case final p when p['country'] == 'VN' && (slug == null || p['destination_slug'] == slug)) (q: q, p: p),
+            if ((jsonDecode(q.payload) as Map).cast<String, Object?>() case final p
+                when p['country'] == 'VN' && (of == null || (p['destination_slug'] == of.slug && provinceSetOf(p['province_set']) == of.provinceSet)))
+              (q: q, p: p),
       ];
 
   bool get _signedIn => ref.read(authProvider).value?.signedIn ?? false;
@@ -326,38 +403,45 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
 
   /// UPDATE_STAMP_STYLE.stamped_at — đổi ngày của dấu không đóng bằng GPS / ảnh.
   Future<void> setDate(String slug, DateTime day) async {
+    final src = (await _sourcesOf(slug)).first;
     final date = _atNoon(day), iso = date.toUtc().toIso8601String();
-    state = AsyncData([for (final s in state.value ?? await future) s.slug == slug ? s.copyWith(stampedAt: date) : s]);
-    await _store.setStampDate('VN', slug, date);
+    await _edit((s) => _key(s) == _key(src) ? s.copyWith(stampedAt: date) : s);
+    await _store.setStampDate('VN', src.slug, date, set: src.provinceSet);
     // Dấu chưa gửi: gửi thẳng ngày mới.
-    for (final (:q, :p) in await _pendingFor(slug)) {
+    for (final (:q, :p) in await _pendingFor(src)) {
       if (q.endpoint != 'CLAIM_STAMP') continue;
       await _store.markSynced(q.id);
       await _store.enqueue('CLAIM_STAMP', {...p, 'stamped_at': iso});
     }
-    if (_signedIn) await _store.enqueue('UPDATE_STAMP_STYLE', {'destination_slug': slug, 'country': 'VN', 'stamped_at': iso});
+    if (_signedIn) await _store.enqueue('UPDATE_STAMP_STYLE', {..._ident(src), 'stamped_at': iso});
     ref.invalidate(stampDetailProvider(slug));
     ref.invalidate(syncProvider);
   }
 
   /// DELETE_STAMP — xoá dấu đóng nhầm; chuyến đi, ảnh, check-in giữ nguyên.
   Future<void> remove(String slug) async {
-    state = AsyncData([for (final s in state.value ?? await future) if (s.slug != slug) s]);
-    await _store.deleteClaim('VN', slug);
-    await _store.kvSet('frame:VN:$slug', '');
-    for (final (:q, p: _) in await _pendingFor(slug)) {
-      await _store.markSynced(q.id);
+    final sources = await _sourcesOf(slug);
+    // Dấu gộp từ nhiều tỉnh cũ: xoá hết các dấu gốc của nó.
+    final keys = {for (final s in sources) _key(s)};
+    await _edit((s) => keys.contains(_key(s)) ? null : s);
+    for (final s in sources) {
+      await _store.deleteClaim('VN', s.slug, set: s.provinceSet);
+      await _store.kvSet(_frameKey(s.slug, s.provinceSet), '');
+      for (final (:q, p: _) in await _pendingFor(s)) {
+        await _store.markSynced(q.id);
+      }
+      // Khách: không xếp hàng lệnh xoá — nếu không sẽ xoá nhầm dấu thật của tài khoản đăng nhập sau đó.
+      if (_signedIn) await _store.enqueue('DELETE_STAMP', _ident(s));
     }
-    // Khách: không xếp hàng lệnh xoá — nếu không sẽ xoá nhầm dấu thật của tài khoản đăng nhập sau đó.
-    if (_signedIn) await _store.enqueue('DELETE_STAMP', {'country': 'VN', 'destination_slug': slug});
     ref.invalidate(syncProvider);
   }
 
   /// CLAIM_STAMP: ghi vào SQLite trước (chạy cả khi offline) rồi xếp hàng đồng bộ.
   Future<({bool already, String microcopy, int remaining})> claim(String slug, String name, {double? lat, double? lng, DateTime? visitedOn}) async {
     final method = visitedOn != null ? 'past_visit' : 'manual_checkin';
-    final list = [...(state.value ?? await future)];
-    final total = (await ref.read(destinationsProvider('VN').future)).length;
+    final list = state.value ?? await future;
+    final catalog = await ref.read(provinceCatalogProvider.future);
+    final total = catalog.destinations.length;
     if (list.any((s) => s.slug == slug)) {
       return (already: true, microcopy: '$name đã có trong hộ chiếu của bạn.', remaining: total - list.length);
     }
@@ -371,28 +455,28 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
       lat = p?.pos.lat;
       lng = p?.pos.lng;
     }
-    await _store.saveClaim(StampClaim(clientClaimId: id, country: 'VN', slug: slug, stampedAt: now, method: method, lat: lat, lng: lng, frame: 'C', tripId: tripId));
+    await _store.saveClaim(StampClaim(clientClaimId: id, country: 'VN', slug: slug, stampedAt: now, method: method, lat: lat, lng: lng, frame: 'C', tripId: tripId, provinceSet: catalog.set));
     await _store.enqueue('CLAIM_STAMP', {
-      'client_claim_id': id, 'destination_slug': slug, 'country': 'VN', 'stamped_at': now.toUtc().toIso8601String(),
+      'client_claim_id': id, ..._identOf(slug, catalog.set), 'stamped_at': now.toUtc().toIso8601String(),
       if (visitedOn == null) ...{'lat': lat ?? 16.0, 'lng': lng ?? 107.5, 'accuracy_m': 500},
       'method': method, 'trip_id': ?tripId,
     });
     ref.invalidate(syncProvider);
-    list.add(MyStamp(slug: slug, stampedAt: now, method: method, frame: 'C', tripsCount: tripId == null ? 0 : 1));
-    state = AsyncData(list);
-    final remaining = total - list.length;
+    state = AsyncData(catalog.project([
+      for (final s in list) ...s.sources,
+      MyStamp(slug: slug, stampedAt: now, method: method, frame: 'C', tripsCount: tripId == null ? 0 : 1, provinceSet: catalog.set),
+    ]));
+    final remaining = total - list.length - 1;
     return (already: false, microcopy: 'Đã đóng dấu $name. Còn $remaining tỉnh nữa!', remaining: remaining);
   }
 
   /// UPDATE_STAMP_STYLE
   Future<void> setFrame(String slug, String frame) async {
-    state = AsyncData([
-      for (final s in state.value ?? <MyStamp>[])
-        s.slug == slug ? s.copyWith(frame: frame) : s
-    ]);
-    await _store.setFrame('VN', slug, frame);
-    await _store.kvSet('frame:VN:$slug', frame);
-    await _store.enqueue('UPDATE_STAMP_STYLE', {'destination_slug': slug, 'country': 'VN', 'frame': frame});
+    final src = (await _sourcesOf(slug)).first;
+    await _edit((s) => _key(s) == _key(src) ? s.copyWith(frame: frame) : s);
+    await _store.setFrame('VN', src.slug, frame, set: src.provinceSet);
+    await _store.kvSet(_frameKey(src.slug, src.provinceSet), frame);
+    await _store.enqueue('UPDATE_STAMP_STYLE', {..._ident(src), 'frame': frame});
     ref.invalidate(syncProvider);
   }
 }
@@ -732,7 +816,7 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
       // past_visit đi qua hàng đợi: import đổi nó thành guest_import và lưu toạ độ (0, 0).
       if (q.endpoint == 'CLAIM_STAMP' && p['trip_id'] == null && p['method'] != 'past_visit') {
         stamps.add((id: q.id, body: {
-          'client_id': p['client_claim_id'], 'destination_slug': p['destination_slug'], 'country': p['country'],
+          'client_id': p['client_claim_id'], 'destination_slug': p['destination_slug'], 'country': p['country'], 'province_set': ?p['province_set'],
           'stamped_at': p['stamped_at'], 'lat': p['lat'], 'lng': p['lng'],
         }));
       } else if (q.endpoint == 'TOGGLE_WISHLIST' && p['target_type'] == 'place') {

@@ -10,7 +10,7 @@ import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/route_map.dart';
+import '../../widgets/stampa_map.dart';
 import '../../widgets/stamp_view.dart';
 import '../passport/past_visit.dart';
 
@@ -57,6 +57,19 @@ class _Body extends ConsumerWidget {
       if (!hasContent)
         SliverToBoxAdapter(
           child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.screen, Space.lg, Space.screen, 0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(Radii.card),
+                child: SizedBox(
+                  height: 200,
+                  child: Semantics(
+                    label: 'Bản đồ ${page.name}',
+                    child: StampaMap(interactive: false, focus: ref.watch(provinceFocusProvider(page.slug)).value, routes: const []),
+                  ),
+                ),
+              ),
+            ),
             const EmptyState(
               title: 'Cẩm nang đang được biên soạn',
               message: 'Stampa đang tuyển chọn địa điểm & lịch trình cho nơi này. Bạn vẫn có thể đóng dấu khi đến bằng GPS.',
@@ -289,7 +302,9 @@ class _PlacesSection extends ConsumerWidget {
                   height: 200,
                   child: Semantics(
                     label: 'Bản đồ ${list.length} địa điểm nổi bật',
-                    child: RouteMap(
+                    child: StampaMap(
+                      interactive: false,
+                      focus: ref.watch(provinceFocusProvider(slug)).value,
                       routes: const [],
                       padding: 40,
                       clusters: [for (final p in list) (pos: LatLng(p.lat, p.lng), count: 1, seed: p.seed)],

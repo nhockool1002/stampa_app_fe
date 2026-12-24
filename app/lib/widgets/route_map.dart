@@ -5,13 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 
-/// Bản đồ giả lập (mock) thay cho Mapbox khi chưa có access token:
-/// nền địa hình tối giản + tuyến `map.route.stroke` 4pt có viền + cụm ảnh tròn + vị trí hiện tại.
-/// Khi tích hợp Mapbox (mapbox_maps_flutter) chỉ cần thay widget này, giữ nguyên dữ liệu đầu vào.
+typedef MapCluster = ({LatLng pos, int count, int seed});
+
+/// Lớp phủ đặt theo toạ độ thật trên bản đồ (VD ảnh bật lên khi phát lại).
+typedef MapOverlayBuilder = Widget Function(BuildContext context, Offset Function(LatLng) project, Size size);
+
+/// Bản đồ vẽ sẵn, không cần mạng: nền địa hình tối giản + tuyến 4pt có viền + cụm ảnh tròn + vị trí hiện tại.
+/// Dùng cho màn Giới thiệu, test, và làm đường lùi của StampaMap khi không tải được bản đồ thật.
 class RouteMap extends StatelessWidget {
-  const RouteMap({super.key, required this.routes, this.clusters = const [], this.current, this.padding = 32, this.insets, this.progress = 1, this.onClusterTap, this.selectedCluster});
+  const RouteMap({super.key, required this.routes, this.clusters = const [], this.current, this.padding = 32, this.insets, this.progress = 1, this.onClusterTap, this.selectedCluster, this.overlayBuilder});
   final List<List<LatLng>> routes;
-  final List<({LatLng pos, int count, int seed})> clusters;
+  final List<MapCluster> clusters;
+  final MapOverlayBuilder? overlayBuilder;
   final LatLng? current;
   final double padding;
 
@@ -30,7 +35,7 @@ class RouteMap extends StatelessWidget {
       final proj = _Projector.fit([for (final r in routes) ...r, ...clusters.map((e) => e.pos), ?current], box.biggest, insets ?? EdgeInsets.all(padding));
       return Stack(children: [
         Positioned.fill(child: CustomPaint(painter: _MapPainter(routes, proj, c.mapLand, c.mapWater, c.routeStroke, c.routeCasing, c.borderSubtle, progress))),
-        for (var i = 0; i < clusters.length; i++)
+        for (final (i, count) in _grouped(proj))
           Builder(builder: (_) {
             final o = proj(clusters[i].pos);
             final sel = selectedCluster == i;
@@ -40,7 +45,7 @@ class RouteMap extends StatelessWidget {
               top: o.dy - d / 2,
               child: GestureDetector(
                 onTap: onClusterTap == null ? null : () => onClusterTap!(i),
-                child: _ClusterPin(seed: clusters[i].seed, count: clusters[i].count, size: d, selected: sel),
+                child: ClusterPin(seed: clusters[i].seed, count: count, size: d, selected: sel),
               ),
             );
           }),
@@ -50,20 +55,40 @@ class RouteMap extends StatelessWidget {
             return Positioned(
               left: o.dx - 10,
               top: o.dy - 10,
-              child: Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(color: const Color(0xFF4C8DF6), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3), boxShadow: const [BoxShadow(blurRadius: 10, color: Color(0x664C8DF6))]),
-              ),
+              child: const CurrentDot(),
             );
           }),
+        if (overlayBuilder != null) Positioned.fill(child: overlayBuilder!(context, proj.call, box.biggest)),
       ]);
     });
   }
+
+  /// Cụm đè lên nhau thì gộp vào cụm đứng trước, cộng số ảnh.
+  List<(int, int)> _grouped(_Projector proj) {
+    final out = <(int, int)>[];
+    for (var i = 0; i < clusters.length; i++) {
+      final o = proj(clusters[i].pos);
+      final k = i == selectedCluster ? -1 : out.indexWhere((e) => e.$1 != selectedCluster && (proj(clusters[e.$1].pos) - o).distance < 40);
+      k < 0 ? out.add((i, clusters[i].count)) : out[k] = (out[k].$1, out[k].$2 + clusters[i].count);
+    }
+    return out;
+  }
 }
 
-class _ClusterPin extends StatelessWidget {
-  const _ClusterPin({required this.seed, required this.count, required this.size, required this.selected});
+/// Chấm xanh vị trí hiện tại.
+class CurrentDot extends StatelessWidget {
+  const CurrentDot({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(color: const Color(0xFF4C8DF6), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3), boxShadow: const [BoxShadow(blurRadius: 10, color: Color(0x664C8DF6))]),
+      );
+}
+
+/// Ảnh tròn 48pt + số ảnh.
+class ClusterPin extends StatelessWidget {
+  const ClusterPin({super.key, required this.seed, required this.count, required this.size, required this.selected});
   final int seed, count;
   final double size;
   final bool selected;

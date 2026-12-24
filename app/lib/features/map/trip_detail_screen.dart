@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
+import '../../data/province_set.dart';
 import '../../data/providers.dart';
 import '../../data/api/api_client.dart';
 import '../../data/trip_actions.dart';
@@ -17,7 +18,7 @@ import '../activity/comment_actions.dart';
 import 'photo_picker.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/route_map.dart';
+import '../../widgets/stampa_map.dart';
 import '../../widgets/stamp_view.dart';
 import '../share/share_sheet.dart';
 import 'map_screen.dart' show groupPhotosByPlace, tripClusters;
@@ -155,10 +156,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           backgroundColor: c.canvas,
           child: Stack(children: [
             Positioned.fill(
-              child: RouteMap(
+              child: StampaMap(
                 routes: [t.route],
                 clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)],
-                padding: 48,
+                insets: EdgeInsets.fromLTRB(48, MediaQuery.paddingOf(ctx).top + 64, 48, MediaQuery.paddingOf(ctx).bottom + 48),
+                attributionInsets: EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, MediaQuery.paddingOf(ctx).bottom + 6),
               ),
             ),
             Positioned(
@@ -234,8 +236,11 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   Widget _content(Trip t) {
     final c = context.sc;
     final vis = _visibility ?? t.visibility;
-    final names = {for (final d in ref.watch(destinationsProvider('VN')).value ?? const <Destination>[]) d.slug: d.name};
+    final catalog = ref.watch(provinceCatalogProvider).value;
+    final names = {for (final d in catalog?.destinations ?? const <Destination>[]) d.slug: d.name};
     final stamps = ref.watch(myStampsProvider).value ?? const <MyStamp>[];
+    // Chuyến đi không kèm mã bộ danh mục → hiểu là bộ mặc định rồi quy đổi sang bộ đang dùng.
+    final tripStamps = {for (final s in t.stamps) catalog?.resolve(s, defaultProvinceSet) ?? s}.toList();
     final homeRadius = ref.watch(settingsProvider).homeRadius;
 
     return ListView(
@@ -254,7 +259,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 child: Stack(children: [
                   Positioned.fill(
                     child: ExcludeSemantics(
-                      child: RouteMap(routes: [t.route], clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)], padding: 36),
+                      child: StampaMap(interactive: false, attributionInsets: const EdgeInsets.fromLTRB(6, 0, 56, 6), routes: [t.route], clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)], padding: 36),
                     ),
                   ),
                   Positioned(
@@ -281,17 +286,17 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         const SizedBox(height: Space.xl),
 
         // Con dấu nhận trong chuyến
-        if (t.stamps.isNotEmpty) ...[
+        if (tripStamps.isNotEmpty) ...[
           Text('Con dấu nhận trong chuyến', style: context.tt.titleMedium),
           const SizedBox(height: Space.md),
           SizedBox(
             height: 112,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: t.stamps.length,
+              itemCount: tripStamps.length,
               separatorBuilder: (_, _) => const SizedBox(width: Space.md),
               itemBuilder: (_, i) {
-                final slug = t.stamps[i];
+                final slug = tripStamps[i];
                 MyStamp? mine;
                 for (final s in stamps) {
                   if (s.slug == slug) mine = s;

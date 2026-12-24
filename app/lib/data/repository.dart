@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import 'models.dart';
+import 'province_set.dart';
 
 /// SVG con dấu: [template] = true nếu là template đóng gói (còn §INK§/§ACC§/§DATE§), false = SVG hoàn chỉnh từ R2.
 typedef StampSvg = ({String svg, bool template});
@@ -27,6 +28,8 @@ abstract class StampaRepository {
   Future<StampDetail?> stampDetail(String country, String slug);
   Future<MapOverview> mapOverview();
 
+  /// GET_APP_CONFIG (bản demo: cấu hình giả).
+  Future<Json> appConfig();
   Future<Profile> me();
   Future<PassportSummary> passportSummary({required bool world});
   Future<List<Destination>> destinations(String country);
@@ -52,6 +55,15 @@ abstract class StampaRepository {
 }
 
 class MockStampaRepository implements StampaRepository {
+  /// [provinceSet]: giả lập server đổi bộ danh mục tỉnh. Xem thử bộ 34: `--dart-define=STAMPA_PROVINCE_SET=VN-34`.
+  MockStampaRepository({this.provinceSet = const String.fromEnvironment('STAMPA_PROVINCE_SET', defaultValue: defaultProvinceSet)});
+  final String provinceSet;
+
+  @override
+  Future<Json> appConfig() async => {
+        'province_sets': {'VN': provinceSet},
+      };
+
   final _cache = <String, dynamic>{};
 
   Future<dynamic> _j(String path) async => _cache[path] ??= jsonDecode(await rootBundle.loadString(path));
@@ -64,13 +76,26 @@ class MockStampaRepository implements StampaRepository {
   @override
   Future<PassportSummary> passportSummary({required bool world}) async {
     await _lag();
-    return PassportSummary.fromJson(await _m(world ? 'passport_summary_world' : 'passport_summary_VN'));
+    final j = Map<String, dynamic>.from(await _m(world ? 'passport_summary_world' : 'passport_summary_VN'));
+    if (!world) {
+      // Số tỉnh đếm từ danh mục đang dùng, giống server.
+      final cat = ProvinceCatalog(provinceSet, await destinations('VN'));
+      final total = cat.destinations.length, stamped = cat.project(await myStamps('VN')).length;
+      j['headline'] = {'stamped': stamped, 'total': total, 'percent': (stamped * 1000 / total).round() / 10};
+    }
+    return PassportSummary.fromJson(j);
   }
 
   @override
   Future<List<Destination>> destinations(String country) async {
     final idx = (await _j('assets/stamps/index.json')) as Json;
-    return [for (final d in (idx['destinations'][country] as List? ?? const [])) Destination.fromJson(d)];
+    final all = [for (final d in (idx['destinations'][country] as List? ?? const [])) Destination.fromJson(d)];
+    if (country != 'VN' || provinceSet == defaultProvinceSet) return all;
+    final base = {for (final d in all) d.slug: d};
+    return [
+      for (final x in (await _m('provinces_$provinceSet'))['destinations'] as List)
+        if (base[x['slug']] case final d?) d.copyWith(name: x['name'], mergedFrom: [for (final m in x['merged_from'] as List) '$m']),
+    ];
   }
 
   @override
@@ -133,7 +158,9 @@ class MockStampaRepository implements StampaRepository {
     final j = Map<String, dynamic>.from(await _m('destination_lam-dong'));
     if (slug != 'lam-dong') {
       // Mock: tỉnh chưa có nội dung cẩm nang → chỉ tên + trạng thái (đúng mô tả GET_DESTINATION_PAGE).
-      final d = (await destinations('VN')).firstWhere((e) => e.slug == slug);
+      final all = await destinations('VN');
+      final known = ProvinceCatalog(provinceSet, all).resolve(slug, defaultProvinceSet);
+      final d = all.firstWhere((e) => e.slug == known);
       final mine = (await myStamps('VN')).where((s) => s.slug == slug).firstOrNull;
       return DestinationPage(
           slug: slug, name: d.name, regionName: 'Việt Nam', heroSeed: slug.hashCode % 50, stamped: mine != null, stampedAt: mine?.stampedAt,

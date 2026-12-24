@@ -9,7 +9,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/route_map.dart';
+import '../../widgets/stampa_map.dart';
 import '../passport/stamp_unlock.dart';
 import 'photo_picker.dart';
 
@@ -87,24 +87,6 @@ List<TripCluster> tripClusters(Trip trip) {
   return out;
 }
 
-enum _MapLayer { satellite, terrain, minimal }
-
-extension on _MapLayer {
-  String get label => switch (this) { _MapLayer.satellite => 'Vệ tinh', _MapLayer.terrain => 'Địa hình', _MapLayer.minimal => 'Tối giản' };
-  IconData get icon => switch (this) {
-        _MapLayer.satellite => Icons.satellite_alt_outlined,
-        _MapLayer.terrain => Icons.terrain_outlined,
-        _MapLayer.minimal => Icons.layers_clear_outlined,
-      };
-
-  /// Mock lớp bản đồ: lọc màu trên bản đồ giả (thay bằng style Mapbox khi tích hợp).
-  ColorFilter? get filter => switch (this) {
-        _MapLayer.terrain => null,
-        _MapLayer.satellite => const ColorFilter.matrix([1.35, 0, 0, 0, -22, 0, 1.45, 0, 0, -18, 0, 0, 1.2, 0, -26, 0, 0, 0, 1, 0]),
-        _MapLayer.minimal => const ColorFilter.matrix([.3, .55, .15, 0, 8, .3, .55, .15, 0, 8, .3, .55, .15, 0, 8, 0, 0, 0, 1, 0]),
-      };
-}
-
 const _peek = .18, _half = .5, _full = .9;
 const _onForest = Color(0xFFF2F2EE);
 const _tab = [FontFeature.tabularFigures()];
@@ -123,7 +105,6 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _sheet = DraggableScrollableController();
   String? _tripId; // null = Tất cả hành trình
-  _MapLayer _layer = _MapLayer.terrain;
   bool _showMe = false;
   double _extent = _peek;
   int? _selectedCluster;
@@ -174,15 +155,25 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _checkIn() async {
+    final at = ref.read(trackingProvider).points.lastOrNull;
+    if (at == null) return _toast('Chưa có vị trí để check-in.');
+    // Chưa có gói ranh giới (stamppaapp#8) → lấy tỉnh có tâm gần nhất trong danh mục đang dùng.
+    double dist(LatLng p) => (p.lat - at.lat) * (p.lat - at.lat) + (p.lng - at.lng) * (p.lng - at.lng);
+    final near = [for (final r in await ref.read(vnRegionsProvider.future)) ...r.provinces]..sort((a, b) => dist(a.pos).compareTo(dist(b.pos)));
+    final names = {for (final d in await ref.read(destinationsProvider('VN').future)) d.slug: d.name};
+    if (near.isEmpty || !mounted) return;
     final n = ref.read(myStampsProvider.notifier);
-    // Mock: ưu tiên Đắk Nông (để demo modal đóng dấu), sau đó Lâm Đồng (vị trí giả lập hiện tại).
-    var slug = 'dak-nong', name = 'Đắk Nông';
-    var r = await n.claim(slug, name);
-    if (r.already) {
-      slug = 'lam-dong';
-      name = 'Lâm Đồng';
-      r = await n.claim(slug, name);
+    var slug = near.first.slug;
+    var r = await n.claim(slug, names[slug] ?? slug, lat: at.lat, lng: at.lng);
+    if (r.already && !ref.read(useApiProvider)) {
+      // Bản demo: tỉnh hiện tại đã có dấu thì lấy tỉnh kế bên để xem được màn đóng dấu.
+      final have = {for (final s in ref.read(myStampsProvider).value ?? const <MyStamp>[]) s.slug};
+      if (near.where((p) => !have.contains(p.slug)).firstOrNull case final next?) {
+        slug = next.slug;
+        r = await n.claim(slug, names[slug] ?? slug);
+      }
     }
+    final name = names[slug] ?? slug;
     if (!mounted) return;
     if (r.already) {
       _toast('Check-in thành công tại $name. Con dấu đã có trong hộ chiếu.');
@@ -239,19 +230,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       ];
       for (final t in shown) {
         final cls = tripClusters(t);
-        if (_tripId == null && cls.isNotEmpty) {
-          // Tổng quan nhiều chuyến: gom mỗi chuyến thành 1 cụm (ảnh bìa + tổng số ảnh) để tuyến đường không bị che.
-          final total = cls.fold<int>(0, (s, e) => s + e.count);
-          final far = t.route.reduce((a, b) => (b.lat - t.route.first.lat).abs() + (b.lng - t.route.first.lng).abs() >
-                  (a.lat - t.route.first.lat).abs() + (a.lng - t.route.first.lng).abs()
-              ? b
-              : a);
-          final c0 = cls.first;
-          clusterRefs.add((tripId: t.id, cl: (pos: far, count: total, seed: c0.seed, name: c0.name, placeId: c0.placeId, day: c0.day, t: c0.t, photos: c0.photos)));
-        } else {
-          for (final cl in cls) {
-            clusterRefs.add((tripId: t.id, cl: cl));
-          }
+        // Các cụm ở gần nhau được bản đồ tự gom theo mức zoom.
+        for (final cl in cls) {
+          clusterRefs.add((tripId: t.id, cl: cl));
         }
       }
       // Cụm ảnh theo toạ độ thật từ server cho các chuyến chưa có chi tiết trên máy.
@@ -264,11 +245,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       current = _showMe ? const LatLng(11.9404, 108.4583) : null;
     }
 
-    Widget map = RouteMap(
+    final topInset = MediaQuery.paddingOf(context).top, sheet = MediaQuery.sizeOf(context).height * _peek;
+    final map = StampaMap(
       routes: routes,
       clusters: clusters,
       current: current,
-      insets: EdgeInsets.fromLTRB(40, MediaQuery.paddingOf(context).top + 72, 76, MediaQuery.sizeOf(context).height * .18 + 96),
+      insets: EdgeInsets.fromLTRB(40, topInset + 72, 76, sheet + 96),
+      attributionInsets: EdgeInsets.fromLTRB(Space.sm, 0, 200, sheet + 6),
+      follow: recording || _showMe ? current : null,
       selectedCluster: recording ? null : _selectedCluster,
       onClusterTap: recording
           ? null
@@ -277,8 +261,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               context.push('/trip/${clusterRefs[i].tripId}');
             },
     );
-    final f = _layer.filter;
-    if (f != null) map = ColorFiltered(colorFilter: f, child: map);
 
     final topPad = MediaQuery.paddingOf(context).top;
     final replayId = _tripId ?? (trips.isEmpty ? null : trips.first.id);
@@ -314,28 +296,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             right: Space.screen,
             top: topPad + 68,
             child: Column(children: [
-              PopupMenuButton<_MapLayer>(
-                tooltip: 'Lớp bản đồ',
-                initialValue: _layer,
-                position: PopupMenuPosition.under,
-                color: c.surfaceElevated,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.tile)),
-                onSelected: (l) => setState(() => _layer = l),
-                itemBuilder: (_) => [
-                  for (final l in _MapLayer.values)
-                    PopupMenuItem(
-                      value: l,
-                      child: Row(children: [
-                        Icon(l.icon, size: 20, color: l == _layer ? c.brandAccent : c.textSecondary),
-                        const SizedBox(width: Space.md),
-                        Expanded(child: Text(l.label, style: context.tt.bodyMedium)),
-                        if (l == _layer) Icon(Icons.check, size: 18, color: c.brandAccent),
-                      ]),
-                    ),
-                ],
-                child: _MapButton(icon: Icons.layers_outlined, label: 'Lớp bản đồ: ${_layer.label}'),
-              ),
-              const SizedBox(height: Space.sm),
               _MapButton(
                 icon: _showMe || recording ? Icons.my_location : Icons.location_searching,
                 label: 'Định vị vị trí hiện tại',

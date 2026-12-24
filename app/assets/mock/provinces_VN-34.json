@@ -1,0 +1,240 @@
+{
+ "_note": "Dữ liệu mẫu phía app cho bộ 34 tỉnh, thành (từ 01/07/2025), dùng khi backend chưa có. Định dạng trùng đề xuất GET_DESTINATIONS: merged_from = các slug của bộ VN-63.",
+ "province_set": "VN-34",
+ "destinations": [
+  {
+   "slug": "ha-noi",
+   "merged_from": [
+    "ha-noi"
+   ]
+  },
+  {
+   "slug": "ho-chi-minh",
+   "merged_from": [
+    "ho-chi-minh",
+    "ba-ria-vung-tau",
+    "binh-duong"
+   ]
+  },
+  {
+   "slug": "hai-phong",
+   "merged_from": [
+    "hai-phong",
+    "hai-duong"
+   ]
+  },
+  {
+   "slug": "da-nang",
+   "merged_from": [
+    "da-nang",
+    "quang-nam"
+   ]
+  },
+  {
+   "slug": "can-tho",
+   "merged_from": [
+    "can-tho",
+    "soc-trang",
+    "hau-giang"
+   ]
+  },
+  {
+   "slug": "an-giang",
+   "merged_from": [
+    "an-giang",
+    "kien-giang"
+   ]
+  },
+  {
+   "slug": "bac-ninh",
+   "merged_from": [
+    "bac-ninh",
+    "bac-giang"
+   ]
+  },
+  {
+   "slug": "ca-mau",
+   "merged_from": [
+    "ca-mau",
+    "bac-lieu"
+   ]
+  },
+  {
+   "slug": "cao-bang",
+   "merged_from": [
+    "cao-bang"
+   ]
+  },
+  {
+   "slug": "dak-lak",
+   "merged_from": [
+    "dak-lak",
+    "phu-yen"
+   ]
+  },
+  {
+   "slug": "dien-bien",
+   "merged_from": [
+    "dien-bien"
+   ]
+  },
+  {
+   "slug": "dong-nai",
+   "merged_from": [
+    "dong-nai",
+    "binh-phuoc"
+   ]
+  },
+  {
+   "slug": "dong-thap",
+   "merged_from": [
+    "dong-thap",
+    "tien-giang"
+   ]
+  },
+  {
+   "slug": "gia-lai",
+   "merged_from": [
+    "gia-lai",
+    "binh-dinh"
+   ]
+  },
+  {
+   "slug": "ha-tinh",
+   "merged_from": [
+    "ha-tinh"
+   ]
+  },
+  {
+   "slug": "hung-yen",
+   "merged_from": [
+    "hung-yen",
+    "thai-binh"
+   ]
+  },
+  {
+   "slug": "khanh-hoa",
+   "merged_from": [
+    "khanh-hoa",
+    "ninh-thuan"
+   ]
+  },
+  {
+   "slug": "lai-chau",
+   "merged_from": [
+    "lai-chau"
+   ]
+  },
+  {
+   "slug": "lam-dong",
+   "merged_from": [
+    "lam-dong",
+    "dak-nong",
+    "binh-thuan"
+   ]
+  },
+  {
+   "slug": "lang-son",
+   "merged_from": [
+    "lang-son"
+   ]
+  },
+  {
+   "slug": "lao-cai",
+   "merged_from": [
+    "lao-cai",
+    "yen-bai"
+   ]
+  },
+  {
+   "slug": "nghe-an",
+   "merged_from": [
+    "nghe-an"
+   ]
+  },
+  {
+   "slug": "ninh-binh",
+   "merged_from": [
+    "ninh-binh",
+    "ha-nam",
+    "nam-dinh"
+   ]
+  },
+  {
+   "slug": "phu-tho",
+   "merged_from": [
+    "phu-tho",
+    "vinh-phuc",
+    "hoa-binh"
+   ]
+  },
+  {
+   "slug": "quang-ngai",
+   "merged_from": [
+    "quang-ngai",
+    "kon-tum"
+   ]
+  },
+  {
+   "slug": "quang-ninh",
+   "merged_from": [
+    "quang-ninh"
+   ]
+  },
+  {
+   "slug": "quang-tri",
+   "merged_from": [
+    "quang-tri",
+    "quang-binh"
+   ]
+  },
+  {
+   "slug": "son-la",
+   "merged_from": [
+    "son-la"
+   ]
+  },
+  {
+   "slug": "tay-ninh",
+   "merged_from": [
+    "tay-ninh",
+    "long-an"
+   ]
+  },
+  {
+   "slug": "thai-nguyen",
+   "merged_from": [
+    "thai-nguyen",
+    "bac-kan"
+   ]
+  },
+  {
+   "slug": "thanh-hoa",
+   "merged_from": [
+    "thanh-hoa"
+   ]
+  },
+  {
+   "slug": "thua-thien-hue",
+   "name": "Huế",
+   "merged_from": [
+    "thua-thien-hue"
+   ]
+  },
+  {
+   "slug": "tuyen-quang",
+   "merged_from": [
+    "tuyen-quang",
+    "ha-giang"
+   ]
+  },
+  {
+   "slug": "vinh-long",
+   "merged_from": [
+    "vinh-long",
+    "ben-tre",
+    "tra-vinh"
+   ]
+  }
+ ]
+}

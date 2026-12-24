@@ -1,22 +1,25 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../data/models.dart';
+import '../data/province_set.dart';
+import '../data/providers.dart';
 
 /// Bản đồ phủ màu Hộ chiếu (SCR-03) dạng chấm: mỗi tỉnh một chấm tại tâm tỉnh, tô màu vùng nếu đã đóng dấu,
 /// xám `state.unvisited` nếu chưa đến. Luôn hiển thị quần đảo Hoàng Sa & Trường Sa (bắt buộc ở chế độ Việt Nam).
-class VnDotMap extends StatelessWidget {
+class VnDotMap extends ConsumerWidget {
   const VnDotMap({super.key, required this.regions, required this.stamped, this.height = 260});
   final List<VnRegion> regions;
   final Set<String> stamped;
   final double height;
 
-  static const _islands = [(name: 'Hoàng Sa', lat: 16.5, lng: 112.0, prov: 'da-nang'), (name: 'Trường Sa', lat: 9.9, lng: 114.0, prov: 'khanh-hoa')];
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.sc;
+    final owner = archipelagoProvinces(ref.watch(appConfigProvider).value?.provinceSet ?? defaultProvinceSet);
+    final islands = [(name: 'Hoàng Sa', lat: 16.5, lng: 112.0, prov: owner.hoangSa), (name: 'Trường Sa', lat: 9.9, lng: 114.0, prov: owner.truongSa)];
     return SizedBox(
       height: height,
       child: LayoutBuilder(builder: (context, box) {
@@ -44,7 +47,7 @@ class VnDotMap extends StatelessWidget {
                   ),
                 ),
               ),
-          for (final i in _islands)
+          for (final i in islands)
             Positioned(
               left: p(i.lat, i.lng).dx - 24,
               top: p(i.lat, i.lng).dy - 6,

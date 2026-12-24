@@ -7,18 +7,19 @@ import 'package:go_router/go_router.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
+import '../../core/map/map_geo.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
-import '../../widgets/route_map.dart';
+import '../../widgets/stampa_map.dart';
 import 'map_screen.dart' show TripCluster, tripClusters;
 
 const _tab = [FontFeature.tabularFigures()];
 const _baseMs = 12000;
 const _mapPad = 40.0;
 
-/// SCR-09 Phát lại hành trình & Xuất video (mock: bản đồ giả 2D thay camera Mapbox 3D).
+/// SCR-09 Phát lại hành trình & Xuất video (camera 2D bám theo tuyến; xuất video còn mô phỏng).
 class ReplayScreen extends ConsumerStatefulWidget {
   const ReplayScreen({super.key, required this.tripId});
   final String tripId;
@@ -154,7 +155,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> with SingleTickerPr
                   borderRadius: BorderRadius.circular(Radii.card),
                   child: DecoratedBox(
                     decoration: BoxDecoration(border: Border.all(color: c.borderSubtle), borderRadius: BorderRadius.circular(Radii.card)),
-                    child: _ReplayFrame(trip: t, clusters: clusters, progress: v, day: t.dayDetails.isEmpty ? null : t.dayDetails[dayIdx].day),
+                    child: _ReplayFrame(trip: t, clusters: clusters, progress: v, playing: playing, day: t.dayDetails.isEmpty ? null : t.dayDetails[dayIdx].day),
                   ),
                 ),
               ),
@@ -216,40 +217,33 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> with SingleTickerPr
   }
 }
 
-/// Phép chiếu giống RouteMap (bản đồ giả) để đặt ảnh bật lên đúng vị trí cụm.
-Offset Function(LatLng) _projector(List<LatLng> pts, Size s, double pad) {
-  if (pts.isEmpty) pts = const [LatLng(10, 105), LatLng(12, 108)];
-  final minLat = pts.map((e) => e.lat).reduce(math.min), maxLat = pts.map((e) => e.lat).reduce(math.max);
-  final minLng = pts.map((e) => e.lng).reduce(math.min), maxLng = pts.map((e) => e.lng).reduce(math.max);
-  final spanLat = math.max(maxLat - minLat, .02), spanLng = math.max(maxLng - minLng, .02);
-  final scale = math.min((s.width - pad * 2) / spanLng, (s.height - pad * 2) / spanLat);
-  final ox = (s.width - spanLng * scale) / 2, oy = (s.height - spanLat * scale) / 2;
-  return (p) => Offset(ox + (p.lng - minLng) * scale, oy + (maxLat - p.lat) * scale);
-}
-
 class _ReplayFrame extends StatelessWidget {
-  const _ReplayFrame({required this.trip, required this.clusters, required this.progress, required this.day});
+  const _ReplayFrame({required this.trip, required this.clusters, required this.progress, required this.playing, required this.day});
   final Trip trip;
   final List<TripCluster> clusters;
   final double progress;
+  final bool playing;
   final int? day;
 
   @override
   Widget build(BuildContext context) {
     final c = context.sc;
     final route = trip.route;
-    final n = route.length;
-    final head = n == 0 ? null : route[(math.max(2, (n * progress).round()) - 1).clamp(0, n - 1)];
+    final head = route.isEmpty ? null : routeUntil(route, progress).last;
     final passed = [for (var i = 0; i < clusters.length; i++) if (clusters[i].t <= progress + 1e-6) i];
     int? active;
     if (passed.isNotEmpty && progress - clusters[passed.last].t < .12) active = passed.last;
 
-    return LayoutBuilder(builder: (context, box) {
-      final proj = _projector([...route, for (final i in passed) clusters[i].pos, ?head], box.biggest, _mapPad);
-      return Stack(children: [
+    return Stack(children: [
         Positioned.fill(
-          child: RouteMap(
+          child: StampaMap(
             routes: [route],
+            interactive: false,
+            // Đang phát hoặc tua giữa chừng: bám đầu tuyến; đầu và cuối: thấy toàn tuyến.
+            follow: progress > 0 && progress < 1 ? head : null,
+            smoothFollow: playing,
+            attributionInsets: const EdgeInsets.fromLTRB(6, 0, 110, 6),
+            overlayBuilder: active == null ? null : (context, project, size) => _popup(context, clusters[active!], project(clusters[active].pos), size, active),
             clusters: [for (final i in passed) (pos: clusters[i].pos, count: clusters[i].count, seed: clusters[i].seed)],
             current: head,
             padding: _mapPad,
@@ -293,20 +287,22 @@ class _ReplayFrame extends StatelessWidget {
             ),
           ),
         ),
-        // Ảnh bật lên tại cụm vừa đi qua
-        if (active != null)
-          Builder(builder: (context) {
-            final cl = clusters[active!];
-            final o = proj(cl.pos);
+      ]);
+  }
+
+  /// Ảnh bật lên tại cụm vừa đi qua, luôn nằm gọn trong khung.
+  Widget _popup(BuildContext context, TripCluster cl, Offset o, Size box, int index) {
+    final c = context.sc;
+    if (!(Offset.zero & box).inflate(40).contains(o)) return const SizedBox.shrink();
             const w = 132.0, hgt = 124.0;
-            final left = (o.dx - w / 2).clamp(Space.sm, math.max(Space.sm, box.maxWidth - w - Space.sm)).toDouble();
+            final left = (o.dx - w / 2).clamp(Space.sm, math.max(Space.sm, box.width - w - Space.sm)).toDouble();
             final above = o.dy - 34 - hgt;
-            final top = (above >= Space.sm ? above : o.dy + 34).clamp(Space.sm, math.max(Space.sm, box.maxHeight - hgt - Space.sm)).toDouble();
-            return Positioned(
+            final top = (above >= Space.sm ? above : o.dy + 34).clamp(Space.sm, math.max(Space.sm, box.height - hgt - Space.sm)).toDouble();
+            return Stack(children: [Positioned(
               left: left,
               top: top,
               child: TweenAnimationBuilder<double>(
-                key: ValueKey(active),
+                key: ValueKey(index),
                 tween: Tween(begin: .6, end: 1),
                 duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
                 curve: Curves.easeOutBack,
@@ -326,10 +322,7 @@ class _ReplayFrame extends StatelessWidget {
                   ]),
                 ),
               ),
-            );
-          }),
-      ]);
-    });
+            )]);
   }
 }
 

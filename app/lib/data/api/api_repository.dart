@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../local/offline_store.dart';
+import '../app_config.dart';
 import '../models.dart';
+import '../province_set.dart';
 import '../repository.dart';
 import 'api_client.dart';
 import 'endpoints.dart';
@@ -50,6 +52,7 @@ class ApiStampaRepository implements StampaRepository {
 
   // ------------------------------------------------------------------ cấu hình & danh mục
   /// GET_APP_CONFIG — gọi 1 lần khi mở app, lưu lại để dùng offline.
+  @override
   Future<Json> appConfig() async {
     final m = _mem['config'];
     if (m != null) return m as Json;
@@ -78,26 +81,51 @@ class ApiStampaRepository implements StampaRepository {
     }
   }
 
+  Future<String> _provinceSet() async {
+    try {
+      return AppConfig.fromJson(await appConfig()).provinceSet;
+    } on ApiException {
+      return defaultProvinceSet;
+    }
+  }
+
   @override
   Future<List<Destination>> destinations(String country) async {
-    final key = 'dest:$country';
+    final set = country == 'VN' ? await _provinceSet() : defaultProvinceSet;
+    final key = set == defaultProvinceSet ? 'dest:$country' : 'dest:$country:$set'; // mỗi bộ danh mục một bản lưu
     final m = _mem[key];
     if (m != null) return m as List<Destination>;
     final d = await _versioned(key, 'GET_DESTINATIONS', {'country': country});
     final list = [for (final x in (d?['destinations'] as List? ?? const [])) Destination.fromApi((x as Map).cast())];
-    if (list.isEmpty) return bundled.destinations(country); // server chưa import danh mục
+    final packed = await _packed(country, set);
+    if (list.isEmpty) return packed; // server chưa import danh mục
     final cs = d?['country']?['country_stamp'];
     if (cs is Map) _countryStamp[country] = Destination.svgMap(cs['svg']);
     // Giữ lại landmark của bộ đóng gói khi server để trống.
-    final local = {for (final b in await bundled.destinations(country)) b.slug: b};
+    final local = {for (final b in packed) b.slug: b};
     final merged = [
       for (final x in list)
-        x.landmarkVi.isNotEmpty || local[x.slug] == null
-            ? x
-            : Destination(slug: x.slug, name: x.name, recommendedFrame: x.recommendedFrame, icon: x.icon, landmarkVi: local[x.slug]!.landmarkVi, landmarkEn: local[x.slug]!.landmarkEn, svg: x.svg),
+        if (local[x.slug] case final b?)
+          x.copyWith(
+            landmarkVi: x.landmarkVi.isEmpty ? b.landmarkVi : null,
+            landmarkEn: x.landmarkVi.isEmpty ? b.landmarkEn : null,
+            mergedFrom: x.mergedFrom.isEmpty ? b.mergedFrom : null,
+          )
+        else
+          x,
     ];
     _mem[key] = merged;
     return merged;
+  }
+
+  /// Danh mục đóng gói trong app, dùng khi server chưa có dữ liệu.
+  Future<List<Destination>> _packed(String country, String set) async {
+    if (set == defaultProvinceSet) return bundled.destinations(country);
+    try {
+      return await MockStampaRepository(provinceSet: set).destinations(country);
+    } catch (_) {
+      return bundled.destinations(country); // bộ mới hơn bản app này
+    }
   }
 
   @override
@@ -241,8 +269,9 @@ class ApiStampaRepository implements StampaRepository {
   Future<PassportSummary> passportSummary({required bool world}) async {
     if (!await signedIn()) {
       // Khách: tính từ con dấu đóng trên máy.
-      final total = world ? (await countries()).length : (await destinations('VN')).length;
-      final stamped = world ? 1 : (await store.claims('VN')).length;
+      final cat = ProvinceCatalog(await _provinceSet(), await destinations('VN'));
+      final total = world ? (await countries()).length : cat.destinations.length;
+      final stamped = world ? 1 : {for (final c in await store.claims('VN')) cat.resolve(c.slug, c.provinceSet)}.length;
       return PassportSummary(
           stamped: stamped, total: total, percent: total == 0 ? 0 : stamped * 100 / total, distanceKm: 0, movingSeconds: 0, tripsCount: 0, landmarks: 0, likes: 0, extremeTouched: 0, extremeTotal: world ? 0 : 4);
     }

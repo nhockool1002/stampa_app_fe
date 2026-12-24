@@ -37,7 +37,7 @@ void main() {
 
   test('Đóng dấu: mỗi tỉnh chỉ 1 dấu, đổi khuôn được lưu', () async {
     StampClaim claim(String id) =>
-        StampClaim(clientClaimId: id, country: 'VN', slug: 'dak-nong', stampedAt: DateTime(2026, 3, 1), method: 'manual_checkin', frame: 'C');
+        StampClaim(clientClaimId: id, country: 'VN', slug: 'dak-nong', stampedAt: DateTime(2026, 3, 1), method: 'manual_checkin', frame: 'C', provinceSet: 'VN-63');
     expect(await store.saveClaim(claim('a')), isTrue);
     expect(await store.saveClaim(claim('b')), isFalse);
     await store.setFrame('VN', 'dak-nong', 'O');

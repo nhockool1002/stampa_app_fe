@@ -1268,6 +1268,18 @@ class $StampClaimsTable extends StampClaims
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _provinceSetMeta = const VerificationMeta(
+    'provinceSet',
+  );
+  @override
+  late final GeneratedColumn<String> provinceSet = GeneratedColumn<String>(
+    'province_set',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('VN-63'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     clientClaimId,
@@ -1279,6 +1291,7 @@ class $StampClaimsTable extends StampClaims
     lng,
     frame,
     tripId,
+    provinceSet,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1359,6 +1372,15 @@ class $StampClaimsTable extends StampClaims
         tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta),
       );
     }
+    if (data.containsKey('province_set')) {
+      context.handle(
+        _provinceSetMeta,
+        provinceSet.isAcceptableOrUnknown(
+          data['province_set']!,
+          _provinceSetMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1366,7 +1388,7 @@ class $StampClaimsTable extends StampClaims
   Set<GeneratedColumn> get $primaryKey => {clientClaimId};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-    {country, slug},
+    {country, slug, provinceSet},
   ];
   @override
   StampClaim map(Map<String, dynamic> data, {String? tablePrefix}) {
@@ -1408,6 +1430,10 @@ class $StampClaimsTable extends StampClaims
         DriftSqlType.string,
         data['${effectivePrefix}trip_id'],
       ),
+      provinceSet: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}province_set'],
+      )!,
     );
   }
 
@@ -1427,6 +1453,9 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
   final double? lng;
   final String frame;
   final String? tripId;
+
+  /// Bộ danh mục tỉnh lúc đóng dấu (VN-63, VN-34…): cùng slug ở hai bộ là hai tỉnh khác địa giới.
+  final String provinceSet;
   const StampClaim({
     required this.clientClaimId,
     required this.country,
@@ -1437,6 +1466,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
     this.lng,
     required this.frame,
     this.tripId,
+    required this.provinceSet,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1456,6 +1486,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
     if (!nullToAbsent || tripId != null) {
       map['trip_id'] = Variable<String>(tripId);
     }
+    map['province_set'] = Variable<String>(provinceSet);
     return map;
   }
 
@@ -1472,6 +1503,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
       tripId: tripId == null && nullToAbsent
           ? const Value.absent()
           : Value(tripId),
+      provinceSet: Value(provinceSet),
     );
   }
 
@@ -1490,6 +1522,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
       lng: serializer.fromJson<double?>(json['lng']),
       frame: serializer.fromJson<String>(json['frame']),
       tripId: serializer.fromJson<String?>(json['tripId']),
+      provinceSet: serializer.fromJson<String>(json['provinceSet']),
     );
   }
   @override
@@ -1505,6 +1538,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
       'lng': serializer.toJson<double?>(lng),
       'frame': serializer.toJson<String>(frame),
       'tripId': serializer.toJson<String?>(tripId),
+      'provinceSet': serializer.toJson<String>(provinceSet),
     };
   }
 
@@ -1518,6 +1552,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
     Value<double?> lng = const Value.absent(),
     String? frame,
     Value<String?> tripId = const Value.absent(),
+    String? provinceSet,
   }) => StampClaim(
     clientClaimId: clientClaimId ?? this.clientClaimId,
     country: country ?? this.country,
@@ -1528,6 +1563,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
     lng: lng.present ? lng.value : this.lng,
     frame: frame ?? this.frame,
     tripId: tripId.present ? tripId.value : this.tripId,
+    provinceSet: provinceSet ?? this.provinceSet,
   );
   StampClaim copyWithCompanion(StampClaimsCompanion data) {
     return StampClaim(
@@ -1542,6 +1578,9 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
       lng: data.lng.present ? data.lng.value : this.lng,
       frame: data.frame.present ? data.frame.value : this.frame,
       tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      provinceSet: data.provinceSet.present
+          ? data.provinceSet.value
+          : this.provinceSet,
     );
   }
 
@@ -1556,7 +1595,8 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
           ..write('lat: $lat, ')
           ..write('lng: $lng, ')
           ..write('frame: $frame, ')
-          ..write('tripId: $tripId')
+          ..write('tripId: $tripId, ')
+          ..write('provinceSet: $provinceSet')
           ..write(')'))
         .toString();
   }
@@ -1572,6 +1612,7 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
     lng,
     frame,
     tripId,
+    provinceSet,
   );
   @override
   bool operator ==(Object other) =>
@@ -1585,7 +1626,8 @@ class StampClaim extends DataClass implements Insertable<StampClaim> {
           other.lat == this.lat &&
           other.lng == this.lng &&
           other.frame == this.frame &&
-          other.tripId == this.tripId);
+          other.tripId == this.tripId &&
+          other.provinceSet == this.provinceSet);
 }
 
 class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
@@ -1598,6 +1640,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
   final Value<double?> lng;
   final Value<String> frame;
   final Value<String?> tripId;
+  final Value<String> provinceSet;
   final Value<int> rowid;
   const StampClaimsCompanion({
     this.clientClaimId = const Value.absent(),
@@ -1609,6 +1652,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
     this.lng = const Value.absent(),
     this.frame = const Value.absent(),
     this.tripId = const Value.absent(),
+    this.provinceSet = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   StampClaimsCompanion.insert({
@@ -1621,6 +1665,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
     this.lng = const Value.absent(),
     this.frame = const Value.absent(),
     this.tripId = const Value.absent(),
+    this.provinceSet = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : clientClaimId = Value(clientClaimId),
        country = Value(country),
@@ -1637,6 +1682,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
     Expression<double>? lng,
     Expression<String>? frame,
     Expression<String>? tripId,
+    Expression<String>? provinceSet,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1649,6 +1695,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
       if (lng != null) 'lng': lng,
       if (frame != null) 'frame': frame,
       if (tripId != null) 'trip_id': tripId,
+      if (provinceSet != null) 'province_set': provinceSet,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1663,6 +1710,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
     Value<double?>? lng,
     Value<String>? frame,
     Value<String?>? tripId,
+    Value<String>? provinceSet,
     Value<int>? rowid,
   }) {
     return StampClaimsCompanion(
@@ -1675,6 +1723,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
       lng: lng ?? this.lng,
       frame: frame ?? this.frame,
       tripId: tripId ?? this.tripId,
+      provinceSet: provinceSet ?? this.provinceSet,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1709,6 +1758,9 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
     if (tripId.present) {
       map['trip_id'] = Variable<String>(tripId.value);
     }
+    if (provinceSet.present) {
+      map['province_set'] = Variable<String>(provinceSet.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1727,6 +1779,7 @@ class StampClaimsCompanion extends UpdateCompanion<StampClaim> {
           ..write('lng: $lng, ')
           ..write('frame: $frame, ')
           ..write('tripId: $tripId, ')
+          ..write('provinceSet: $provinceSet, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2643,36 +2696,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$LocalTripsTableCreateCompanionBuilder =
-    LocalTripsCompanion Function({
-      required String id,
-      Value<String?> serverId,
-      required String title,
-      required DateTime startedAt,
-      Value<DateTime?> endedAt,
-      required String status,
-      Value<double> distanceM,
-      Value<int> movingSeconds,
-      Value<double> altitudeM,
-      Value<int> photos,
-      Value<int> lastSeq,
-      Value<int> rowid,
-    });
-typedef $$LocalTripsTableUpdateCompanionBuilder =
-    LocalTripsCompanion Function({
-      Value<String> id,
-      Value<String?> serverId,
-      Value<String> title,
-      Value<DateTime> startedAt,
-      Value<DateTime?> endedAt,
-      Value<String> status,
-      Value<double> distanceM,
-      Value<int> movingSeconds,
-      Value<double> altitudeM,
-      Value<int> photos,
-      Value<int> lastSeq,
-      Value<int> rowid,
-    });
+typedef $$LocalTripsTableCreateCompanionBuilder = LocalTripsCompanion Function({
+  required String id,
+  Value<String?> serverId,
+  required String title,
+  required DateTime startedAt,
+  Value<DateTime?> endedAt,
+  required String status,
+  Value<double> distanceM,
+  Value<int> movingSeconds,
+  Value<double> altitudeM,
+  Value<int> photos,
+  Value<int> lastSeq,
+  Value<int> rowid,
+});
+typedef $$LocalTripsTableUpdateCompanionBuilder = LocalTripsCompanion Function({
+  Value<String> id,
+  Value<String?> serverId,
+  Value<String> title,
+  Value<DateTime> startedAt,
+  Value<DateTime?> endedAt,
+  Value<String> status,
+  Value<double> distanceM,
+  Value<int> movingSeconds,
+  Value<double> altitudeM,
+  Value<int> photos,
+  Value<int> lastSeq,
+  Value<int> rowid,
+});
 
 final class $$LocalTripsTableReferences
     extends BaseReferences<_$AppDatabase, $LocalTripsTable, LocalTrip> {
@@ -3410,17 +3461,15 @@ class $$TrackPointsTableTableManager
                     >
                   >(state) {
                     if (tripId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.tripId,
-                                referencedTable: $$TrackPointsTableReferences
-                                    ._tripIdTable(db),
-                                referencedColumn: $$TrackPointsTableReferences
-                                    ._tripIdTable(db)
-                                    .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tripId,
+                        referencedTable: $$TrackPointsTableReferences
+                            ._tripIdTable(db),
+                        referencedColumn: $$TrackPointsTableReferences
+                            ._tripIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -3459,6 +3508,7 @@ typedef $$StampClaimsTableCreateCompanionBuilder =
       Value<double?> lng,
       Value<String> frame,
       Value<String?> tripId,
+      Value<String> provinceSet,
       Value<int> rowid,
     });
 typedef $$StampClaimsTableUpdateCompanionBuilder =
@@ -3472,6 +3522,7 @@ typedef $$StampClaimsTableUpdateCompanionBuilder =
       Value<double?> lng,
       Value<String> frame,
       Value<String?> tripId,
+      Value<String> provinceSet,
       Value<int> rowid,
     });
 
@@ -3526,6 +3577,11 @@ class $$StampClaimsTableFilterComposer
 
   ColumnFilters<String> get tripId => $composableBuilder(
     column: $table.tripId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get provinceSet => $composableBuilder(
+    column: $table.provinceSet,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -3583,6 +3639,11 @@ class $$StampClaimsTableOrderingComposer
     column: $table.tripId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get provinceSet => $composableBuilder(
+    column: $table.provinceSet,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$StampClaimsTableAnnotationComposer
@@ -3622,6 +3683,11 @@ class $$StampClaimsTableAnnotationComposer
 
   GeneratedColumn<String> get tripId =>
       $composableBuilder(column: $table.tripId, builder: (column) => column);
+
+  GeneratedColumn<String> get provinceSet => $composableBuilder(
+    column: $table.provinceSet,
+    builder: (column) => column,
+  );
 }
 
 class $$StampClaimsTableTableManager
@@ -3664,6 +3730,7 @@ class $$StampClaimsTableTableManager
                 Value<double?> lng = const Value.absent(),
                 Value<String> frame = const Value.absent(),
                 Value<String?> tripId = const Value.absent(),
+                Value<String> provinceSet = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StampClaimsCompanion(
                 clientClaimId: clientClaimId,
@@ -3675,6 +3742,7 @@ class $$StampClaimsTableTableManager
                 lng: lng,
                 frame: frame,
                 tripId: tripId,
+                provinceSet: provinceSet,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3688,6 +3756,7 @@ class $$StampClaimsTableTableManager
                 Value<double?> lng = const Value.absent(),
                 Value<String> frame = const Value.absent(),
                 Value<String?> tripId = const Value.absent(),
+                Value<String> provinceSet = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StampClaimsCompanion.insert(
                 clientClaimId: clientClaimId,
@@ -3699,6 +3768,7 @@ class $$StampClaimsTableTableManager
                 lng: lng,
                 frame: frame,
                 tripId: tripId,
+                provinceSet: provinceSet,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3887,24 +3957,22 @@ typedef $$WishlistItemsTableProcessedTableManager =
       WishlistItem,
       PrefetchHooks Function()
     >;
-typedef $$SyncQueueTableCreateCompanionBuilder =
-    SyncQueueCompanion Function({
-      Value<int> id,
-      required String endpoint,
-      required String payload,
-      required DateTime createdAt,
-      Value<int> attempts,
-      Value<String?> lastError,
-    });
-typedef $$SyncQueueTableUpdateCompanionBuilder =
-    SyncQueueCompanion Function({
-      Value<int> id,
-      Value<String> endpoint,
-      Value<String> payload,
-      Value<DateTime> createdAt,
-      Value<int> attempts,
-      Value<String?> lastError,
-    });
+typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
+  Value<int> id,
+  required String endpoint,
+  required String payload,
+  required DateTime createdAt,
+  Value<int> attempts,
+  Value<String?> lastError,
+});
+typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
+  Value<int> id,
+  Value<String> endpoint,
+  Value<String> payload,
+  Value<DateTime> createdAt,
+  Value<int> attempts,
+  Value<String?> lastError,
+});
 
 class $$SyncQueueTableFilterComposer
     extends Composer<_$AppDatabase, $SyncQueueTable> {
@@ -4109,20 +4177,18 @@ typedef $$SyncQueueTableProcessedTableManager =
       SyncQueueData,
       PrefetchHooks Function()
     >;
-typedef $$KvCacheTableCreateCompanionBuilder =
-    KvCacheCompanion Function({
-      required String key,
-      required String value,
-      required DateTime updatedAt,
-      Value<int> rowid,
-    });
-typedef $$KvCacheTableUpdateCompanionBuilder =
-    KvCacheCompanion Function({
-      Value<String> key,
-      Value<String> value,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$KvCacheTableCreateCompanionBuilder = KvCacheCompanion Function({
+  required String key,
+  required String value,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$KvCacheTableUpdateCompanionBuilder = KvCacheCompanion Function({
+  Value<String> key,
+  Value<String> value,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
 
 class $$KvCacheTableFilterComposer
     extends Composer<_$AppDatabase, $KvCacheTable> {

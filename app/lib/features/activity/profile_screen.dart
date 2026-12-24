@@ -133,7 +133,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       followers: 140 + seed * 37 + (_following ? 1 : 0),
       following: 40 + seed * 9,
       vnStamped: 6 + (seed * 7) % 30,
-      vnTotal: 63,
+      vnTotal: ref.watch(destinationsProvider('VN')).value?.length ?? 0,
       countries: 1 + seed % 5,
       distanceKm: 900 + seed * 311,
     );
@@ -525,7 +525,7 @@ class _VisibilityPill extends StatelessWidget {
   }
 }
 
-/// Tóm tắt Hộ chiếu thu nhỏ: x/63 tỉnh · quốc gia · km + vài con dấu gần nhất.
+/// Tóm tắt Hộ chiếu thu nhỏ: số tỉnh đã đến / tổng số tỉnh của danh mục · quốc gia · km + vài con dấu gần nhất.
 class _PassportMini extends ConsumerWidget {
   const _PassportMini({required this.p, required this.mine});
   final _ProfileView p;

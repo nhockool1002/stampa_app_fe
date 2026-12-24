@@ -19,9 +19,9 @@ abstract class OfflineStore {
   // Con dấu
   Future<List<StampClaim>> claims(String country);
   Future<bool> saveClaim(StampClaim claim); // false nếu tỉnh đã có dấu
-  Future<void> setFrame(String country, String slug, String frame);
-  Future<void> setStampDate(String country, String slug, DateTime date);
-  Future<void> deleteClaim(String country, String slug);
+  Future<void> setFrame(String country, String slug, String frame, {String set = 'VN-63'});
+  Future<void> setStampDate(String country, String slug, DateTime date, {String set = 'VN-63'});
+  Future<void> deleteClaim(String country, String slug, {String set = 'VN-63'});
 
   // Muốn đến
   Future<Set<String>?> wishlist(); // null = chưa khởi tạo lần nào
@@ -95,15 +95,15 @@ class DriftOfflineStore implements OfflineStore {
   }
 
   @override
-  Future<void> setFrame(String country, String slug, String frame) =>
-      (db.update(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug))).write(StampClaimsCompanion(frame: Value(frame)));
+  Future<void> setFrame(String country, String slug, String frame, {String set = 'VN-63'}) =>
+      (db.update(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug) & c.provinceSet.equals(set))).write(StampClaimsCompanion(frame: Value(frame)));
 
   @override
-  Future<void> setStampDate(String country, String slug, DateTime date) =>
-      (db.update(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug))).write(StampClaimsCompanion(stampedAt: Value(date)));
+  Future<void> setStampDate(String country, String slug, DateTime date, {String set = 'VN-63'}) =>
+      (db.update(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug) & c.provinceSet.equals(set))).write(StampClaimsCompanion(stampedAt: Value(date)));
 
   @override
-  Future<void> deleteClaim(String country, String slug) => (db.delete(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug))).go();
+  Future<void> deleteClaim(String country, String slug, {String set = 'VN-63'}) => (db.delete(db.stampClaims)..where((c) => c.country.equals(country) & c.slug.equals(slug) & c.provinceSet.equals(set))).go();
 
   @override
   Future<Set<String>?> wishlist() async {
@@ -196,25 +196,25 @@ class MemoryOfflineStore implements OfflineStore {
 
   @override
   Future<bool> saveClaim(StampClaim claim) async {
-    if (_claims.any((c) => c.country == claim.country && c.slug == claim.slug)) return false;
+    if (_claims.any((c) => c.country == claim.country && c.slug == claim.slug && c.provinceSet == claim.provinceSet)) return false;
     _claims.add(claim);
     return true;
   }
 
   @override
-  Future<void> setFrame(String country, String slug, String frame) async {
-    final i = _claims.indexWhere((c) => c.country == country && c.slug == slug);
+  Future<void> setFrame(String country, String slug, String frame, {String set = 'VN-63'}) async {
+    final i = _claims.indexWhere((c) => c.country == country && c.slug == slug && c.provinceSet == set);
     if (i >= 0) _claims[i] = _claims[i].copyWith(frame: frame);
   }
 
   @override
-  Future<void> setStampDate(String country, String slug, DateTime date) async {
-    final i = _claims.indexWhere((c) => c.country == country && c.slug == slug);
+  Future<void> setStampDate(String country, String slug, DateTime date, {String set = 'VN-63'}) async {
+    final i = _claims.indexWhere((c) => c.country == country && c.slug == slug && c.provinceSet == set);
     if (i >= 0) _claims[i] = _claims[i].copyWith(stampedAt: date);
   }
 
   @override
-  Future<void> deleteClaim(String country, String slug) async => _claims.removeWhere((c) => c.country == country && c.slug == slug);
+  Future<void> deleteClaim(String country, String slug, {String set = 'VN-63'}) async => _claims.removeWhere((c) => c.country == country && c.slug == slug && c.provinceSet == set);
 
   @override
   Future<Set<String>?> wishlist() async => _wish == null ? null : {..._wish!};

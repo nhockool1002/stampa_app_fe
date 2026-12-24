@@ -49,12 +49,15 @@ class StampClaims extends Table {
   TextColumn get frame => text().withDefault(const Constant('C'))();
   TextColumn get tripId => text().nullable()();
 
+  /// Bộ danh mục tỉnh lúc đóng dấu (VN-63, VN-34…): cùng slug ở hai bộ là hai tỉnh khác địa giới.
+  TextColumn get provinceSet => text().withDefault(const Constant('VN-63'))();
+
   @override
   Set<Column> get primaryKey => {clientClaimId};
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {country, slug},
+        {country, slug, provinceSet},
       ];
 }
 
@@ -94,10 +97,14 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _open() => driftDatabase(name: 'stampa');
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          // v2: con dấu có mã bộ danh mục; dấu cũ thuộc VN-63.
+          if (from < 2) await m.alterTable(TableMigration(stampClaims, newColumns: [stampClaims.provinceSet]));
+        },
         beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
       );
 }

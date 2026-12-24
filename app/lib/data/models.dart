@@ -24,8 +24,19 @@ class LatLng {
 
 /// Danh mục con dấu (assets/stamps/index.json ⇐ GET_DESTINATIONS / GET_REGIONS_CATALOG).
 class Destination {
-  const Destination({required this.slug, required this.name, required this.recommendedFrame, required this.icon, required this.landmarkVi, required this.landmarkEn, this.svg = const {}});
+  const Destination({required this.slug, required this.name, required this.recommendedFrame, required this.icon, required this.landmarkVi, required this.landmarkEn, this.svg = const {}, this.mergedFrom = const [], this.center, this.radiusKm});
   final String slug, name, recommendedFrame, icon, landmarkVi, landmarkEn;
+
+  /// Các tỉnh của bộ danh mục trước đã nhập vào tỉnh này (GET_DESTINATIONS `merged_from`).
+  final List<String> mergedFrom;
+
+  /// `centroid_lat` / `centroid_lng` / `bbox_radius_km` — null khi server chưa có.
+  final LatLng? center;
+  final double? radiusKm;
+
+  Destination copyWith({String? name, String? landmarkVi, String? landmarkEn, List<String>? mergedFrom}) => Destination(
+        slug: slug, name: name ?? this.name, recommendedFrame: recommendedFrame, icon: icon, landmarkVi: landmarkVi ?? this.landmarkVi, landmarkEn: landmarkEn ?? this.landmarkEn,
+        svg: svg, mergedFrom: mergedFrom ?? this.mergedFrom, center: center, radiusKm: radiusKm);
 
   /// Đường dẫn SVG trên R2 theo khuôn → biến thể (GET_DESTINATIONS `svg[frame][variant]`). Rỗng = dùng dấu đóng gói sẵn.
   final Map<String, Map<String, String>> svg;
@@ -39,6 +50,9 @@ class Destination {
         landmarkVi: _s(j['landmark_vi']),
         landmarkEn: _s(j['landmark_en']),
         svg: svgMap(j['svg']),
+        mergedFrom: [for (final x in (j['merged_from'] as List? ?? const [])) '$x'],
+        center: j['centroid_lat'] is num && j['centroid_lng'] is num ? LatLng(_d(j['centroid_lat']), _d(j['centroid_lng'])) : null,
+        radiusKm: j['bbox_radius_km'] is num && j['bbox_radius_km'] > 0 ? _d(j['bbox_radius_km']) : null,
       );
   static Map<String, Map<String, String>> svgMap(Object? v) => v is Map
       ? {for (final f in v.entries) if (f.value is Map) '${f.key}': {for (final e in (f.value as Map).entries) '${e.key}': '${e.value}'}}
@@ -69,14 +83,23 @@ class MyStamp {
   /// Dấu GPS / từ ảnh ghi đúng lúc xảy ra → server khoá ngày (STAMPA_STAMP_DATE_LOCKED).
   bool get dateEditable => const {'past_visit', 'manual_checkin', 'manual', 'guest_import'}.contains(method);
   MyStamp copyWith({DateTime? stampedAt, String? frame}) =>
-      MyStamp(slug: slug, stampedAt: stampedAt ?? this.stampedAt, method: method, frame: frame ?? this.frame, tripsCount: tripsCount, coverUrl: coverUrl);
-  const MyStamp({required this.slug, required this.stampedAt, required this.method, required this.frame, required this.tripsCount, this.coverUrl});
+      MyStamp(slug: slug, stampedAt: stampedAt ?? this.stampedAt, method: method, frame: frame ?? this.frame, tripsCount: tripsCount, coverUrl: coverUrl, provinceSet: provinceSet, sources: sources);
+  MyStamp merged({required String slug, required String provinceSet, required List<MyStamp> sources, int? tripsCount}) =>
+      MyStamp(slug: slug, stampedAt: stampedAt, method: method, frame: frame, tripsCount: tripsCount ?? this.tripsCount, coverUrl: coverUrl, provinceSet: provinceSet, sources: sources);
+  const MyStamp({required this.slug, required this.stampedAt, required this.method, required this.frame, required this.tripsCount, this.coverUrl, this.provinceSet = 'VN-63', this.sources = const []});
+
+  /// Bộ danh mục mà [slug] thuộc về, và các con dấu gốc đã gộp thành dấu này (xem ProvinceCatalog.project).
+  final String provinceSet;
+  final List<MyStamp> sources;
+
+  /// Con dấu gốc đang hiển thị ngày / khuôn.
+  MyStamp get primary => sources.isEmpty ? this : sources.reduce((a, b) => b.stampedAt.isBefore(a.stampedAt) ? b : a);
   final String? coverUrl;
   final String slug, method, frame;
   final DateTime stampedAt;
   final int tripsCount;
   factory MyStamp.fromJson(Json j) =>
-      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at']) ?? DateTime.now(), method: j['method'] ?? 'gps_auto', frame: j['frame'] ?? 'C', tripsCount: _i(j['trips_count']), coverUrl: imageUrl(j['cover_photo_url']));
+      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at']) ?? DateTime.now(), method: j['method'] ?? 'gps_auto', frame: j['frame'] ?? 'C', tripsCount: _i(j['trips_count']), coverUrl: imageUrl(j['cover_photo_url']), provinceSet: j['province_set'] is String ? j['province_set'] : 'VN-63');
 }
 
 /// GET_PASSPORT_SUMMARY
