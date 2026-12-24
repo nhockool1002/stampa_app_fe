@@ -7,7 +7,10 @@ int _i(Object? v) => (v as num?)?.toInt() ?? 0;
 double _d(Object? v) => (v as num?)?.toDouble() ?? 0;
 String _s(Object? v) => v?.toString() ?? '';
 
-/// Seed ổn định từ id — dùng cho ảnh giữ chỗ (API chưa có URL ảnh thật, chỉ trả media id).
+/// URL ảnh từ API (presigned, hết hạn sau 1 giờ). Một số trường của server vẫn trả media id thô → coi như chưa có ảnh.
+String? imageUrl(Object? v) => v is String && (v.startsWith('https://') || v.startsWith('http://')) ? v : null;
+
+/// Seed ổn định từ id — dùng cho ảnh giữ chỗ khi không có ảnh hoặc ảnh tải lỗi.
 int seedOf(String? id) => (id ?? '').codeUnits.fold(7, (a, c) => (a * 31 + c) & 0x7fffffff) % 50;
 
 /// route_preview / polyline của API: mảng [[lat,lng],...] (bản import có thể là {"encoded":...}).
@@ -125,8 +128,13 @@ class Badge {
 }
 
 class Photo {
-  const Photo(this.id, this.seed, this.caption);
+  const Photo(this.id, this.seed, this.caption, {this.file, this.path, this.pos, this.url});
   final String id, caption;
+
+  /// Ảnh thêm từ máy này: tên tệp trong PhotoFiles + đường dẫn đầy đủ.
+  final String? file, path;
+  final String? url; // ảnh trên server
+  final LatLng? pos;
   final int seed; // mock: ảnh giả bằng gradient theo seed
   factory Photo.fromJson(Json j) => Photo(j['photo_id'], j['seed'], j['caption'] ?? '');
 }
@@ -148,14 +156,23 @@ class TripDay {
 /// LIST_MY_TRIPS / GET_TRIP_DETAIL
 class Trip {
   const Trip(
-      {required this.id, required this.title, required this.visibility, required this.startedAt, required this.endedAt, required this.days, required this.distanceKm, required this.movingSeconds, required this.stamps, required this.likes, required this.comments, required this.route, required this.dayDetails, required this.photosCount, required this.coverSeed});
+      {required this.id, required this.title, required this.visibility, required this.startedAt, required this.endedAt, required this.days, required this.distanceKm, required this.movingSeconds, required this.stamps, required this.likes, required this.comments, required this.route, required this.dayDetails, required this.photosCount, required this.coverSeed, this.isMine = true, this.isLocal = false, this.coverUrl});
+  final String? coverUrl;
   final String id, title, visibility;
+  final bool isMine; // chuyến của tài khoản đang đăng nhập
+  final bool isLocal; // ghi trên máy này (id = client_trip_id)
   final DateTime startedAt, endedAt;
   final int days, movingSeconds, likes, comments, photosCount, coverSeed;
   final double distanceKm;
   final List<String> stamps;
   final List<LatLng> route;
   final List<TripDay> dayDetails;
+
+  Trip copyWith({List<TripDay>? dayDetails, int? photosCount}) => Trip(
+      id: id, title: title, visibility: visibility, startedAt: startedAt, endedAt: endedAt, days: days, distanceKm: distanceKm, movingSeconds: movingSeconds,
+      stamps: stamps, likes: likes, comments: comments, route: route, dayDetails: dayDetails ?? this.dayDetails, photosCount: photosCount ?? this.photosCount,
+      coverSeed: coverSeed, isMine: isMine, isLocal: isLocal, coverUrl: coverUrl);
+
   factory Trip.fromJson(Json j) => Trip(
         id: j['trip_id'],
         title: j['title'],
@@ -193,6 +210,7 @@ class Trip {
       dayDetails: const [],
       photosCount: _i(j['photos_count']),
       coverSeed: seedOf(j['trip_id']),
+      coverUrl: imageUrl(j['cover_url']),
     );
   }
 
@@ -223,19 +241,32 @@ class Trip {
             for (final p in (d['places'] as List? ?? const [])) (id: _s(p['place_id']), name: _s(p['name']), at: _s(p['arrived_at']))
           ], [
             for (final c in (d['photo_clusters'] as List? ?? const []))
-              for (final id in (c['photo_ids'] as List? ?? const [])) Photo('$id', seedOf('$id'), '')
+              ..._clusterPhotos(c as Map)
           ]),
       ],
       photosCount: _i(j['stats']?['photos']),
       coverSeed: seedOf(j['trip_id']),
+      isMine: j['is_mine'] == true,
     );
   }
+}
+
+/// `photo_clusters[]`: có `photos` (URL từng ảnh) thì dùng, server cũ chỉ có `photo_ids`.
+List<Photo> _clusterPhotos(Map c) {
+  LatLng? pos(Object? lat, Object? lng) => lat is num && lng is num ? LatLng(lat.toDouble(), lng.toDouble()) : null;
+  final at = pos(c['lat'], c['lng']);
+  final photos = c['photos'];
+  if (photos is List && photos.isNotEmpty) {
+    return [for (final p in photos) Photo(_s(p['photo_id']), seedOf(_s(p['photo_id'])), _s(p['caption']), pos: pos(p['lat'], p['lng']) ?? at, url: imageUrl(p['url']))];
+  }
+  return [for (final id in (c['photo_ids'] as List? ?? const [])) Photo('$id', seedOf('$id'), '', pos: at)];
 }
 
 /// GET_PLACE_DETAIL
 class Place {
   const Place(
-      {required this.id, required this.name, required this.type, required this.typeName, required this.summary, required this.lat, required this.lng, required this.elevationM, required this.visited, required this.visits, required this.wishlisted, required this.visitorsCount, required this.seed, required this.provinceName});
+      {required this.id, required this.name, required this.type, required this.typeName, required this.summary, required this.lat, required this.lng, required this.elevationM, required this.visited, required this.visits, required this.wishlisted, required this.visitorsCount, required this.seed, required this.provinceName, this.photoUrls = const []});
+  final List<String> photoUrls; // ảnh công khai của cộng đồng
   final String id, name, type, typeName, summary, provinceName;
   final double lat, lng;
   final int elevationM, visits, visitorsCount, seed;
@@ -272,17 +303,19 @@ class Place {
         visitorsCount: _i(j['visitors_count']),
         seed: seedOf(j['place_id']),
         provinceName: _s(j['province']?['name']),
+        photoUrls: [for (final p in (j['photos'] as List? ?? const [])) ?imageUrl(p['url'])],
       );
 
   Place copyWith({bool? wishlisted, bool? visited}) => Place(
       id: id, name: name, type: type, typeName: typeName, summary: summary, lat: lat, lng: lng, elevationM: elevationM, visited: visited ?? this.visited,
-      visits: visits, wishlisted: wishlisted ?? this.wishlisted, visitorsCount: visitorsCount, seed: seed, provinceName: provinceName);
+      visits: visits, wishlisted: wishlisted ?? this.wishlisted, visitorsCount: visitorsCount, seed: seed, provinceName: provinceName, photoUrls: photoUrls);
 }
 
 /// GET_DESTINATION_PAGE
 class DestinationPage {
   const DestinationPage(
-      {required this.slug, required this.name, required this.regionName, required this.heroSeed, required this.stamped, this.stampedAt, required this.seasonText, required this.placesCount, required this.myVisits, required this.typesCount, required this.placeIds});
+      {required this.slug, required this.name, required this.regionName, required this.heroSeed, required this.stamped, this.stampedAt, required this.seasonText, required this.placesCount, required this.myVisits, required this.typesCount, required this.placeIds, this.heroUrl});
+  final String? heroUrl;
   final String slug, name, regionName, seasonText;
   final int heroSeed, placesCount, myVisits, typesCount;
   final bool stamped;
@@ -330,6 +363,7 @@ class DestinationPage {
       name: _s(j['name']),
       regionName: _s(j['region_name']),
       heroSeed: seedOf(j['slug']),
+      heroUrl: imageUrl(j['hero_url']),
       stamped: j['my_status']?['stamped'] == true,
       stampedAt: _dt(j['my_status']?['stamped_at']),
       seasonText: _s(j['best_season']?['text']),
@@ -365,7 +399,8 @@ class Guide {
 /// GET_COMMUNITY_FEED / GET_EXPLORE_HOME → featured
 class FeedItem {
   const FeedItem(
-      {required this.tripId, this.authorId = '', required this.author, required this.authorSeed, required this.title, required this.coverSeed, required this.days, required this.distanceKm, required this.photos, required this.newStamps, required this.likes, required this.comments, required this.likedByMe, required this.place, required this.route, required this.publishedAt});
+      {required this.tripId, this.authorId = '', required this.author, required this.authorSeed, required this.title, required this.coverSeed, required this.days, required this.distanceKm, required this.photos, required this.newStamps, required this.likes, required this.comments, required this.likedByMe, required this.place, required this.route, required this.publishedAt, this.coverUrl, this.authorAvatar});
+  final String? coverUrl, authorAvatar;
   final String tripId, author, title, place;
 
   /// user_id (UUID) của tác giả — rỗng với dữ liệu mẫu.
@@ -401,6 +436,8 @@ class FeedItem {
         authorSeed: seedOf(j['author']?['user_id']),
         title: _s(j['title']).isEmpty ? 'Hành trình' : _s(j['title']),
         coverSeed: seedOf(j['trip_id']),
+        coverUrl: imageUrl(j['cover_url']),
+        authorAvatar: imageUrl(j['author']?['avatar_url']),
         days: _i(j['days']),
         distanceKm: _d(j['distance_km']),
         photos: _i(j['photos_count']),
@@ -415,15 +452,16 @@ class FeedItem {
 
   FeedItem withLike(bool liked, int likes) => FeedItem(
       tripId: tripId, authorId: authorId, author: author, authorSeed: authorSeed, title: title, coverSeed: coverSeed, days: days, distanceKm: distanceKm, photos: photos,
-      newStamps: newStamps, likes: likes, comments: comments, likedByMe: liked, place: place, route: route, publishedAt: publishedAt);
+      newStamps: newStamps, likes: likes, comments: comments, likedByMe: liked, place: place, route: route, publishedAt: publishedAt, coverUrl: coverUrl, authorAvatar: authorAvatar);
 
   FeedItem toggleLike() => FeedItem(
       tripId: tripId, authorId: authorId, author: author, authorSeed: authorSeed, title: title, coverSeed: coverSeed, days: days, distanceKm: distanceKm, photos: photos,
-      newStamps: newStamps, likes: likes + (likedByMe ? -1 : 1), comments: comments, likedByMe: !likedByMe, place: place, route: route, publishedAt: publishedAt);
+      newStamps: newStamps, likes: likes + (likedByMe ? -1 : 1), comments: comments, likedByMe: !likedByMe, place: place, route: route, publishedAt: publishedAt, coverUrl: coverUrl, authorAvatar: authorAvatar);
 }
 
 class AppNotification {
-  const AppNotification(this.id, this.type, this.text, this.seed, this.at, this.read);
+  const AppNotification(this.id, this.type, this.text, this.seed, this.at, this.read, {this.avatar});
+  final String? avatar;
   final String id, type, text;
   final int seed;
   final DateTime at;
@@ -443,24 +481,31 @@ class AppNotification {
             'milestone' => 'Bạn vừa đạt một cột mốc mới!',
             _ => 'Bạn có thông báo mới.',
           };
-    return AppNotification(_s(j['notification_id']), type, text, seedOf(j['actor']?['user_id'] ?? j['notification_id']), _dt(j['created_at']) ?? DateTime.now(), j['read'] == true);
+    return AppNotification(_s(j['notification_id']), type, text, seedOf(j['actor']?['user_id'] ?? j['notification_id']), _dt(j['created_at']) ?? DateTime.now(), j['read'] == true,
+        avatar: imageUrl(j['actor']?['avatar_url']));
   }
 }
 
 class Comment {
-  const Comment(this.id, this.author, this.seed, this.text, this.at);
+  const Comment(this.id, this.author, this.seed, this.text, this.at, {this.mine = false, this.avatar});
+  final String? avatar;
+  final bool mine;
   final String id, author, text;
   final int seed;
   final DateTime at;
   factory Comment.fromJson(Json j) => Comment(j['id'], j['author'], j['seed'], j['text'], _dt(j['at'])!);
   factory Comment.fromApi(Json j) => Comment(_s(j['comment_id']), _s(j['author']?['display_name']).isEmpty ? 'Lữ khách' : _s(j['author']?['display_name']),
-      seedOf(j['author']?['user_id']), _s(j['text']), _dt(j['created_at']) ?? DateTime.now());
+      seedOf(j['author']?['user_id']), _s(j['text']), _dt(j['created_at']) ?? DateTime.now(), mine: j['is_mine'] == true, avatar: imageUrl(j['author']?['avatar_url']));
 }
 
 /// GET_MY_PROFILE
 class Profile {
   const Profile(
-      {required this.userId, required this.username, required this.displayName, required this.bio, required this.avatarSeed, required this.followers, required this.following, required this.isPro, required this.vnStamped, required this.vnTotal, required this.countries, required this.distanceKm, this.isFollowing = false});
+      {required this.userId, required this.username, required this.displayName, required this.bio, required this.avatarSeed, required this.followers, required this.following, required this.isPro, required this.vnStamped, required this.vnTotal, required this.countries, required this.distanceKm, this.isFollowing = false, this.recentTrips = const [], this.avatarUrl});
+  final String? avatarUrl;
+
+  /// Tối đa 5 chuyến gần nhất mà người xem được phép thấy (GET_PUBLIC_PROFILE).
+  final List<FeedItem> recentTrips;
   final String userId, username, displayName, bio;
   final bool isFollowing;
   final int avatarSeed, followers, following, vnStamped, vnTotal, countries, distanceKm;
@@ -487,6 +532,7 @@ class Profile {
         displayName: _s(j['display_name']).isEmpty ? 'Lữ khách Stampa' : _s(j['display_name']),
         bio: _s(j['bio']),
         avatarSeed: seedOf(j['user_id']),
+        avatarUrl: imageUrl(j['avatar_url']),
         followers: _i(j['followers_count']),
         following: _i(j['following_count']),
         isPro: j['is_pro'] == true,
@@ -495,6 +541,7 @@ class Profile {
         countries: _i(j['passport_mini']?['countries_stamped']),
         distanceKm: _d(j['passport_mini']?['total_distance_km']).round(),
         isFollowing: j['is_following'] == true,
+        recentTrips: [for (final t in (j['recent_trips'] as List? ?? const [])) FeedItem.fromApi((t as Map).cast())],
       );
 }
 
@@ -510,4 +557,49 @@ class ProPlan {
     final yearly = _s(j['plan']).contains('year');
     return ProPlan(_s(j['plan']), yearly ? 'Năm' : 'Tháng', yearly ? '419.000 ₫' : '59.000 ₫', yearly ? '/năm' : '/tháng', j['badge'] as String?, _i(j['trial_days']));
   }
+}
+
+/// LIST_FOLLOWS → item
+class FollowUser {
+  const FollowUser({required this.userId, required this.name, required this.username, required this.isFollowing, this.avatar});
+  final String? avatar;
+  final String userId, name, username;
+  final bool isFollowing;
+  int get seed => seedOf(userId);
+  factory FollowUser.fromApi(Json j) => FollowUser(
+        userId: _s(j['user_id']),
+        name: _s(j['display_name']).isEmpty ? 'Lữ khách Stampa' : _s(j['display_name']),
+        username: _s(j['username']),
+        isFollowing: j['is_following'] == true,
+        avatar: imageUrl(j['avatar_url']),
+      );
+}
+
+/// GET_STAMP_DETAIL
+class StampDetail {
+  const StampDetail({required this.method, required this.stampedAt, required this.visits, required this.trips});
+  final String method;
+  final DateTime? stampedAt;
+  final int visits;
+  final List<({String id, String title, DateTime? startedAt, int days, double distanceKm})> trips;
+  factory StampDetail.fromApi(Json j) => StampDetail(
+        method: _s(j['method']),
+        stampedAt: _dt(j['stamped_at']),
+        visits: _i(j['visits_count']),
+        trips: [
+          for (final t in (j['trips'] as List? ?? const []))
+            (id: _s(t['trip_id']), title: _s(t['title']), startedAt: _dt(t['started_at']), days: _i(t['days']), distanceKm: _d(t['distance_km']))
+        ],
+      );
+}
+
+/// GET_MAP_OVERVIEW
+class MapOverview {
+  const MapOverview({this.routes = const {}, this.clusters = const []});
+  final Map<String, List<LatLng>> routes; // trip_id → tuyến rút gọn
+  final List<({String tripId, LatLng pos, int count})> clusters;
+  factory MapOverview.fromApi(Json j) => MapOverview(
+        routes: {for (final r in (j['routes'] as List? ?? const [])) _s(r['trip_id']): routeOf(r['polyline'])},
+        clusters: [for (final c in (j['photo_clusters'] as List? ?? const [])) (tripId: _s(c['trip_id']), pos: LatLng(_d(c['lat']), _d(c['lng'])), count: _i(c['count']))],
+      );
 }

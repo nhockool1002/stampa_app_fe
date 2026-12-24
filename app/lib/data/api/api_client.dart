@@ -11,7 +11,19 @@ class ApiConfig {
   static const base = String.fromEnvironment('STAMPA_API_BASE', defaultValue: 'https://dev100-api-center.nhutnm.id.vn/api/v1/stampaapp');
   static const appId = String.fromEnvironment('STAMPA_APP_ID');
   static const appSecret = String.fromEnvironment('STAMPA_APP_SECRET');
-  static bool get configured => appId.isNotEmpty && appSecret.isNotEmpty;
+
+  /// Bản web xem thử (web-preview/): gọi `/api/proxy` cùng tên miền, máy chủ giữ secret và ký thay.
+  /// Bản build này KHÔNG được chứa STAMPA_APP_ID / STAMPA_APP_SECRET.
+  static const proxy = bool.fromEnvironment('STAMPA_WEB_PROXY');
+
+  /// `?data=demo` trên bản web xem thử → dùng dữ liệu mẫu.
+  static bool get configured => proxy ? Uri.base.queryParameters['data'] != 'demo' : appId.isNotEmpty && appSecret.isNotEmpty;
+
+  static Uri proxyUrl(String path, String query, {Uri? origin}) =>
+      (origin ?? Uri.base).resolve('/api/proxy?p=${ApiClient.rfc3986(path)}${query.isEmpty ? '' : '&q=${ApiClient.rfc3986(query)}'}');
+
+  /// Kho R2 chưa bật CORS nên trình duyệt phải tải ảnh / con dấu qua `/api/cdn`. App trên máy dùng URL gốc.
+  static String assetUrl(String url) => proxy ? Uri.base.resolve('/api/cdn?u=${ApiClient.rfc3986(url)}').toString() : url;
 }
 
 /// Lỗi trả về từ api-center (envelope success=false) hoặc lỗi mạng.
@@ -66,12 +78,14 @@ class ApiClient {
     this.appId = ApiConfig.appId,
     this.appSecret = ApiConfig.appSecret,
     this.timeout = const Duration(seconds: 20),
+    this.proxy = ApiConfig.proxy,
   }) : _http = httpClient ?? http.Client();
 
   final String baseUrl, appId, appSecret, deviceId, platform, appVersion;
   final Future<Session?> Function() loadSession;
   final Future<void> Function(Session?) saveSession;
   final Duration timeout;
+  final bool proxy;
   final http.Client _http;
   Future<Session?>? _refreshing;
 
@@ -120,7 +134,7 @@ class ApiClient {
 
   /// Gửi request đã ký; trả về `data` của envelope. Ném [ApiException] khi thất bại.
   Future<dynamic> send(String method, String path, {Map<String, Object?>? query, Object? body, bool auth = true, bool retried = false}) async {
-    if (appId.isEmpty || appSecret.isEmpty) {
+    if (!proxy && (appId.isEmpty || appSecret.isEmpty)) {
       throw ApiException(0, 'CONFIG_MISSING', 'Chưa cấu hình STAMPA_APP_ID / STAMPA_APP_SECRET (--dart-define-from-file=env/dev.json).');
     }
     Session? session;
@@ -137,17 +151,19 @@ class ApiClient {
     final headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
-      'X-App-ID': appId,
-      'X-Timestamp': ts,
-      'X-Nonce': nonce,
       'X-Platform': platform,
       'X-App-Version': appVersion,
       if (_device.isNotEmpty) 'X-Device-ID': _device,
       'Accept-Language': 'vi',
-      'X-Signature': sign(secret: appSecret, method: method, path: uri.path, query: q, timestamp: ts, nonce: nonce, body: bytes),
+      if (!proxy) ...{
+        'X-App-ID': appId,
+        'X-Timestamp': ts,
+        'X-Nonce': nonce,
+        'X-Signature': sign(secret: appSecret, method: method, path: uri.path, query: q, timestamp: ts, nonce: nonce, body: bytes),
+      },
       if (session != null) 'Authorization': 'Bearer ${session.accessToken}',
     };
-    final url = Uri.parse('${uri.scheme}://${uri.authority}${uri.path}${q.isEmpty ? '' : '?$q'}');
+    final url = proxy ? ApiConfig.proxyUrl(path, q) : Uri.parse('${uri.scheme}://${uri.authority}${uri.path}${q.isEmpty ? '' : '?$q'}');
     http.Response res;
     try {
       final req = http.Request(method, url)..headers.addAll(headers);

@@ -41,7 +41,15 @@ assets/
 
 ## Kết nối API (dev1002-api-center)
 
-App gọi 63 endpoint của workspace `stampaapp` (bảng mã → path ở `lib/data/api/endpoints.dart`).
+Workspace `stampaapp` có 63 endpoint (bảng mã → path ở `lib/data/api/endpoints.dart`), app đang dùng **57**. Còn 6 mã chưa dùng:
+
+| Mã | Lý do |
+| --- | --- |
+| `AUTH_EMAIL_REQUEST_OTP`, `AUTH_EMAIL_VERIFY_OTP` | Đã nối, tạm ẩn: ưu tiên tài khoản thường trước |
+| `AUTH_LOGIN_APPLE` | Tài khoản Apple Developer, bật Sign in with Apple |
+| `AUTH_LOGIN_GOOGLE` | OAuth Client ID cho iOS / Android |
+| `REGISTER_PUSH_TOKEN` | Dự án Firebase (FCM) + khoá APNs |
+| `GET_BOUNDARY_PACK` | Server chưa có gói ranh giới (`STAMPA_BOUNDARY_NOT_AVAILABLE`) và GPS nền thật |
 
 ```bash
 cp env/example.json env/dev.json   # điền STAMPA_APP_ID / STAMPA_APP_SECRET từ Admin Dashboard
@@ -55,7 +63,8 @@ flutter run --dart-define-from-file=env/dev.json
 - **Phiên đăng nhập:**
   - Bearer JWT 1 giờ, lưu trong Keychain / Keystore (`flutter_secure_storage`).
   - Khi gần hết hạn hoặc gặp `AUTH_USER_TOKEN_INVALID`, app tự gọi `AUTH_REFRESH_TOKEN` (xoay vòng refresh token) rồi gửi lại request.
-- **Đăng nhập:** Email OTP là thật. Apple / Google cần cấu hình OAuth client ID và SDK, chưa bật.
+- **Đăng nhập:** tài khoản thường (`AUTH_REGISTER`, `AUTH_LOGIN_PASSWORD`), **chờ backend mở** `/auth/register` và `/auth/login`.
+  Apple, Google và mã OTP qua Email tạm ẩn; bật lại bằng `--dart-define=STAMPA_ALT_LOGIN=true`.
 - **Khách** (chưa đăng nhập):
   - Hộ chiếu, hành trình và dấu được lưu trên máy.
   - Màn cộng đồng, hồ sơ, khám phá hiện nút “Đăng nhập”.
@@ -76,13 +85,16 @@ flutter run --dart-define-from-file=env/dev.json
 
   ```bash
   flutter test test/live_api_test.dart --dart-define-from-file=env/dev.json
+  flutter test test/live_catalog_test.dart --dart-define-from-file=env/dev.json   # danh mục + SVG trên R2
   ```
 
 ## Phần còn giả lập / chờ backend
 
 - **Bản đồ:** `RouteMap` tự vẽ. Bước tiếp: `mapbox_maps_flutter` + access token.
 - **GPS nền:** điểm GPS giả, nhưng lưu thật vào SQLite và đồng bộ thật. Bước tiếp: module native lấy vị trí nền.
-- **Ảnh:** API hiện chỉ trả media id, chưa có URL ảnh. `PhotoBox` vẽ ảnh giữ chỗ theo seed.
+- **Ảnh:** ảnh thêm từ máy được xoay, thu nhỏ, **xoá EXIF** rồi vào hàng đợi (`UPLOAD_TRIP_PHOTO` = `REQUEST_MEDIA_UPLOAD` → PUT → `ATTACH_TRIP_PHOTOS`).
+  Ảnh từ server là URL presigned hết hạn sau 1 giờ; `cached_network_image` lưu theo đường dẫn (bỏ chữ ký) và bị xoá khi đăng xuất. Ảnh trên máy được ưu tiên, tải lỗi thì vẽ ảnh giữ chỗ.
+- **Dữ liệu khách:** khi đăng nhập, `IMPORT_GUEST_DATA` gộp con dấu + Muốn đến; chuyến đi và check-in đi qua hàng đợi để giữ điểm GPS.
 - **Chưa có trên backend:**
   - `VERIFY_PURCHASE` / webhook store: "Khôi phục mua hàng" chỉ đọc `GET_MY_SUBSCRIPTION`.
   - `IMPORT_TRIP_FROM_PHOTOS`.

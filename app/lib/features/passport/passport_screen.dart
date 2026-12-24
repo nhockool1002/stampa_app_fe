@@ -75,7 +75,7 @@ class _TopBar extends ConsumerWidget {
             onTap: () => context.push('/profile'),
             child: SizedBox.square(
               dimension: 44,
-              child: Center(child: Avatar(seed: me?.avatarSeed ?? 0, name: me?.displayName ?? '', size: 36)),
+              child: Center(child: Avatar(seed: me?.avatarSeed ?? 0, url: me?.avatarUrl, name: me?.displayName ?? '', size: 36)),
             ),
           ),
         ),

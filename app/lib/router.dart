@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/activity/follows_screen.dart';
 import 'features/activity/activity_screen.dart';
 import 'features/activity/profile_screen.dart';
 import 'features/explore/destination_screen.dart';
@@ -57,6 +58,8 @@ final router = GoRouter(
     GoRoute(path: '/place/:id', builder: (_, s) => PlaceDetailScreen(placeId: s.pathParameters['id']!)), // SCR-14
     GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()), // SCR-16 (của tôi)
     GoRoute(path: '/user/:id', builder: (_, s) => ProfileScreen(userId: s.pathParameters['id'])), // SCR-16 (công khai)
+    GoRoute(
+        path: '/user/:id/follows', builder: (_, s) => FollowsScreen(userId: s.pathParameters['id']!, followers: s.uri.queryParameters['type'] != 'following')), // LIST_FOLLOWS
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()), // SCR-18
     GoRoute(path: '/pro', pageBuilder: (_, _) => const MaterialPage(fullscreenDialog: true, child: PaywallScreen())), // SCR-19
     GoRoute(path: '/system-states', builder: (_, _) => const SystemStatesScreen()), // SCR-20

@@ -9,7 +9,11 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../data/api/api_client.dart';
+import '../../data/trip_actions.dart';
 import '../activity/activity_screen.dart' show postComment;
+import '../activity/comment_actions.dart';
+import 'photo_picker.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
@@ -47,19 +51,98 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
     final text = _comment.text.trim();
     if (text.isEmpty) return;
     final me = ref.read(meProvider).value;
-    final c = Comment('local_${_mine.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 1, text, DateTime.now());
+    final c = Comment('local_${_mine.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 1, text, DateTime.now(), avatar: me?.avatarUrl);
     setState(() {
       _mine.add(c);
       _comment.clear();
     });
     postComment(ref, widget.tripId, text).then((ok) {
-      if (!ok && mounted) {
-        setState(() => _mine.remove(c));
+      if (!mounted) return;
+      if (!ok || ref.read(useApiProvider)) setState(() => _mine.remove(c));
+      if (!ok) {
         _toast('Chưa gửi được bình luận. Thử lại sau nhé.');
       }
     });
     FocusScope.of(context).unfocus();
   }
+
+  /// Chạy thao tác, báo lỗi bằng SnackBar. true = thành công.
+  Future<bool> _run(Future<void> Function() f, String done) async {
+    try {
+      await f();
+      if (mounted) _toast(done);
+      return true;
+    } catch (e) {
+      if (mounted) _toast(e is ApiException ? e.message : 'Chưa thực hiện được. Thử lại sau.');
+      return false;
+    }
+  }
+
+  /// UPDATE_TRIP visibility — đổi ngay trên giao diện, hoàn tác nếu server từ chối.
+  Future<void> _setVisibility(Trip t, String v) async {
+    final before = _visibility;
+    setState(() => _visibility = v);
+    if (!ref.read(useApiProvider)) return _toast('Đã đổi quyền xem: ${_visLabel(v)}');
+    final ok = await _run(() => ref.read(tripActionsProvider).update(t, visibility: v), 'Đã đổi quyền xem: ${_visLabel(v)}');
+    if (!ok && mounted) setState(() => _visibility = before);
+  }
+
+  Future<void> _rename(Trip t) async {
+    final ctrl = TextEditingController(text: t.title);
+    final v = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.sc.surface,
+        title: const Text('Đổi tên chuyến đi'),
+        content: TextField(controller: ctrl, autofocus: true, maxLength: 80, onSubmitted: (s) => Navigator.pop(ctx, s)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Lưu')),
+        ],
+      ),
+    );
+    final title = v?.trim() ?? '';
+    if (title.isEmpty || title == t.title) return;
+    await _run(() => ref.read(tripActionsProvider).update(t, title: title), 'Đã đổi tên chuyến đi.');
+  }
+
+  Future<void> _delete(Trip t) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.sc.surface,
+        title: const Text('Xoá chuyến đi này?'),
+        content: const Text('Tuyến đường, ảnh và bình luận của chuyến sẽ bị xoá vĩnh viễn, không khôi phục được. Con dấu đã nhận vẫn được giữ trong hộ chiếu.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error), child: const Text('Xoá')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final nav = GoRouter.of(context);
+    if (await _run(() => ref.read(tripActionsProvider).delete(t), 'Đã xoá chuyến đi.')) nav.canPop() ? nav.pop() : nav.go('/map');
+  }
+
+  /// DELETE_TRIP_PHOTO
+  Future<void> _deletePhoto(Trip t, Photo p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.sc.surface,
+        title: const Text('Xoá ảnh khỏi chuyến đi?'),
+        content: const Text('Ảnh gốc trong thư viện máy không bị ảnh hưởng.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Xoá')),
+        ],
+      ),
+    );
+    if (ok == true) await _run(() => ref.read(tripActionsProvider).deletePhoto(t, p), 'Đã xoá ảnh.');
+  }
+
+  /// Bản demo không sửa được chuyến mẫu; chuyến tự ghi trên máy thì luôn sửa được.
+  bool _canEdit(Trip t) => t.isMine && (ref.watch(useApiProvider) || t.isLocal);
 
   void _openFullMap(Trip t) {
     showDialog<void>(
@@ -130,6 +213,16 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         title: const Text('Chi tiết chuyến đi'),
         actions: [
           IconButton(tooltip: 'Chia sẻ', onPressed: () => showShareSheet(context, tripId: widget.tripId), icon: const Icon(Icons.ios_share)),
+          if (trip.value != null && _canEdit(trip.value!))
+            PopupMenuButton<String>(
+              tooltip: 'Tuỳ chọn chuyến đi',
+              color: context.sc.surfaceElevated,
+              onSelected: (v) => v == 'rename' ? _rename(trip.value!) : _delete(trip.value!),
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'rename', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Đổi tên'), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline), title: Text('Xoá chuyến đi'), contentPadding: EdgeInsets.zero)),
+              ],
+            ),
           const SizedBox(width: Space.xs),
         ],
       ),
@@ -247,9 +340,22 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         // Day Timeline
         Text('Dòng thời gian', style: context.tt.headlineMedium),
         const SizedBox(height: Space.md),
-        for (var i = 0; i < t.dayDetails.length; i++) _DayTimeline(day: t.dayDetails[i], last: i == t.dayDetails.length - 1),
+        for (var i = 0; i < t.dayDetails.length; i++) _DayTimeline(day: t.dayDetails[i], last: i == t.dayDetails.length - 1, onPhotoLongPress: _canEdit(t) && ref.watch(useApiProvider) ? (p) => _deletePhoto(t, p) : null),
         const SizedBox(height: Space.sm),
-        OutlinedButton.icon(
+        if (_canEdit(t) && ref.watch(useApiProvider)) ...[
+          FilledButton.tonalIcon(
+            onPressed: () => pickTripPhotos(context, ref, t.id, endedAt: t.endedAt),
+            icon: const Icon(Icons.add_a_photo_outlined),
+            label: const Text('Thêm ảnh vào chuyến'),
+          ),
+          if (t.photosCount > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.xs),
+              child: Text('Nhấn giữ một ảnh để xoá.', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
+            ),
+          const SizedBox(height: Space.sm),
+        ],
+        if (t.isMine) OutlinedButton.icon(
           onPressed: _importExif,
           icon: const Icon(Icons.add_photo_alternate_outlined),
           label: const Text('Nhập ảnh cũ từ thư viện'),
@@ -257,16 +363,14 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
         const SizedBox(height: Space.xxl),
 
         // Quyền riêng tư
+        if (t.isMine) ...[
         Text('Ai có thể xem?', style: context.tt.headlineMedium),
         const SizedBox(height: Space.md),
         PillSegment<String>(
           values: const ['private', 'friends', 'public'],
           labels: const ['Chỉ mình tôi', 'Bạn bè', 'Công khai'],
           selected: vis,
-          onChanged: (v) {
-            setState(() => _visibility = v);
-            _toast('Đã đổi quyền xem: ${_visLabel(v)}');
-          },
+          onChanged: (v) => v == vis ? null : _setVisibility(t, v),
         ),
         const SizedBox(height: Space.md),
         Container(
@@ -288,9 +392,10 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           ]),
         ),
         const SizedBox(height: Space.xxl),
+        ],
 
         // Bình luận
-        _Comments(tripId: t.id, extra: _mine, controller: _comment, onSend: _sendComment),
+        _Comments(tripId: t.id, ownsTrip: t.isMine, extra: _mine, controller: _comment, onSend: _sendComment),
       ],
     );
   }
@@ -318,7 +423,8 @@ class _VisibilityBadge extends StatelessWidget {
 }
 
 class _DayTimeline extends StatelessWidget {
-  const _DayTimeline({required this.day, required this.last});
+  const _DayTimeline({required this.day, required this.last, this.onPhotoLongPress});
+  final void Function(Photo)? onPhotoLongPress;
   final TripDay day;
   final bool last;
 
@@ -346,11 +452,12 @@ class _DayTimeline extends StatelessWidget {
                 Text('${fmtDec(day.distanceKm)} km', style: context.tt.labelMedium?.copyWith(color: c.textSecondary, fontFeatures: _tab)),
               ]),
               const SizedBox(height: Space.sm),
+              if (day.places.isEmpty && day.photos.isNotEmpty) _PhotoGrid(photos: day.photos, onLongPress: onPhotoLongPress),
               for (var j = 0; j < day.places.length; j++) ...[
                 _PlaceRow(id: day.places[j].id, name: day.places[j].name, at: day.places[j].at),
                 if (groups.length > j && groups[j].isNotEmpty) ...[
                   const SizedBox(height: Space.xs),
-                  _PhotoGrid(photos: groups[j]),
+                  _PhotoGrid(photos: groups[j], onLongPress: onPhotoLongPress),
                   const SizedBox(height: Space.sm),
                 ],
               ],
@@ -391,7 +498,8 @@ class _PlaceRow extends StatelessWidget {
 }
 
 class _PhotoGrid extends StatelessWidget {
-  const _PhotoGrid({required this.photos});
+  const _PhotoGrid({required this.photos, this.onLongPress});
+  final void Function(Photo)? onLongPress;
   final List<Photo> photos;
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
@@ -403,15 +511,20 @@ class _PhotoGrid extends StatelessWidget {
             Semantics(
               image: true,
               label: p.caption.isEmpty ? 'Ảnh' : p.caption,
-              child: PhotoBox(seed: p.seed, width: big ? math.min(box.maxWidth, size * 2 + gap) : size, height: size, radius: Radii.small, label: big ? p.caption : null),
+              child: GestureDetector(
+                onLongPress: onLongPress == null ? null : () => onLongPress!(p),
+                child: PhotoBox(
+                    seed: p.seed, path: p.path, url: p.url, width: big ? math.min(box.maxWidth, size * 2 + gap) : size, height: size, radius: Radii.small, label: big && p.caption.isNotEmpty ? p.caption : null),
+              ),
             ),
         ]);
       });
 }
 
 class _Comments extends ConsumerWidget {
-  const _Comments({required this.tripId, required this.extra, required this.controller, required this.onSend});
+  const _Comments({required this.tripId, required this.ownsTrip, required this.extra, required this.controller, required this.onSend});
   final String tripId;
+  final bool ownsTrip;
   final List<Comment> extra;
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -436,7 +549,7 @@ class _Comments extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: Space.lg),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Avatar(seed: cm.seed, name: cm.author, size: 36),
+                Avatar(seed: cm.seed, url: cm.avatar, name: cm.author, size: 36),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -449,6 +562,7 @@ class _Comments extends ConsumerWidget {
                     Text(cm.text, style: context.tt.bodyMedium),
                   ]),
                 ),
+                DeleteCommentButton(tripId: tripId, comment: cm, ownsTrip: ownsTrip),
               ]),
             ),
         ]);

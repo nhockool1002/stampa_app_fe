@@ -320,7 +320,7 @@ class _ReplayFrame extends StatelessWidget {
                     boxShadow: const [BoxShadow(blurRadius: 16, color: Color(0x66000000))],
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    PhotoBox(seed: cl.seed, height: 76, width: w - 12, radius: Radii.small),
+                    PhotoBox(seed: cl.seed, path: cl.photos.firstOrNull?.path, url: cl.photos.firstOrNull?.url, height: 76, width: w - 12, radius: Radii.small),
                     const SizedBox(height: 6),
                     Text(cl.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelMedium?.copyWith(fontWeight: FontWeight.w700)),
                   ]),

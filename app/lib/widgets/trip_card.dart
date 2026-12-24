@@ -20,6 +20,8 @@ class TripCard extends StatelessWidget {
     this.place,
     this.author,
     this.authorSeed = 0,
+    this.coverUrl,
+    this.authorAvatar,
     this.likes,
     this.comments,
     this.liked = false,
@@ -30,6 +32,7 @@ class TripCard extends StatelessWidget {
   });
 
   final String title;
+  final String? coverUrl, authorAvatar;
   final int coverSeed, days;
   final double distanceKm;
   final List<LatLng> route;
@@ -56,7 +59,7 @@ class TripCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 16 / 10,
               child: Stack(fit: StackFit.expand, children: [
-                PhotoBox(seed: coverSeed, radius: 0),
+                PhotoBox(seed: coverSeed, url: coverUrl, radius: 0),
                 Positioned(
                   left: 12,
                   top: 12,
@@ -82,7 +85,7 @@ class TripCard extends StatelessWidget {
                 if (author != null) ...[
                   const SizedBox(height: Space.md),
                   Row(children: [
-                    Avatar(seed: authorSeed, name: author!, size: 28),
+                    Avatar(seed: authorSeed, url: authorAvatar, name: author!, size: 28),
                     const SizedBox(width: 8),
                     Expanded(child: Text(author!, style: context.tt.labelMedium)),
                     if (likes != null)

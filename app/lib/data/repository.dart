@@ -23,6 +23,9 @@ abstract class StampaRepository {
   Future<StampSvg> stampSvg({required String country, required String slug, required String frame, required String variant});
   Future<SearchResult> search(String q);
   Future<Profile> publicProfile(String userId);
+  Future<({List<FollowUser> items, String? next})> follows(String userId, {required bool followers, String? cursor});
+  Future<StampDetail?> stampDetail(String country, String slug);
+  Future<MapOverview> mapOverview();
 
   Future<Profile> me();
   Future<PassportSummary> passportSummary({required bool world});
@@ -200,6 +203,24 @@ class MockStampaRepository implements StampaRepository {
 
   @override
   Future<Profile> publicProfile(String userId) => me();
+
+  @override
+  Future<({List<FollowUser> items, String? next})> follows(String userId, {required bool followers, String? cursor}) async {
+    final seen = <String>{};
+    return (
+      items: [
+        for (final f in await feed())
+          if (seen.add(f.author)) FollowUser(userId: '${f.authorSeed}', name: f.author, username: '', isFollowing: !followers)
+      ],
+      next: null
+    );
+  }
+
+  @override
+  Future<StampDetail?> stampDetail(String country, String slug) async => null; // bản demo dùng dữ liệu sẵn có trên máy
+
+  @override
+  Future<MapOverview> mapOverview() async => const MapOverview();
 
   Future<String> stampSvgTemplate(String country, String slug, String frame) async {
     const fs = {'C': 'tron', 'R': 'chu-nhat', 'O': 'oval', 'G': 'bat-giac'};

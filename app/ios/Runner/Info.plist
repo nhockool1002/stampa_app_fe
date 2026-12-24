@@ -24,6 +24,10 @@
 		<string>????</string>
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Stampa dùng máy ảnh để bạn chụp và gắn ảnh vào hành trình.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Stampa đọc ảnh bạn chọn để gắn vào hành trình hoặc làm ảnh đại diện.</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>UIApplicationSceneManifest</key>

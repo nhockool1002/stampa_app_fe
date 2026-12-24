@@ -7,6 +7,8 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../data/trip_actions.dart' show serverTripId;
+import 'comment_actions.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
@@ -49,7 +51,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                 radius: 26,
                 child: SizedBox.square(
                   dimension: 48,
-                  child: Center(child: Avatar(seed: me?.avatarSeed ?? 3, name: me?.displayName ?? '', size: 36)),
+                  child: Center(child: Avatar(seed: me?.avatarSeed ?? 3, url: me?.avatarUrl, name: me?.displayName ?? '', size: 36)),
                 ),
               ),
             ),
@@ -268,7 +270,7 @@ class _FeedEntry extends ConsumerWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
                   child: Row(children: [
-                    Avatar(seed: f.authorSeed, name: f.author, size: 40),
+                    Avatar(seed: f.authorSeed, url: f.authorAvatar, name: f.author, size: 40),
                     const SizedBox(width: Space.md),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -287,18 +289,19 @@ class _FeedEntry extends ConsumerWidget {
         TripCard(
           title: f.title,
           coverSeed: f.coverSeed,
+          coverUrl: f.coverUrl,
           days: f.days,
           distanceKm: f.distanceKm,
           route: f.route,
           photos: f.photos,
           place: f.place,
           onTap: () {
-            if (_myTrips.contains(f.tripId)) {
+            if (f.authorId.isNotEmpty || _myTrips.contains(f.tripId)) {
               context.push('/trip/${f.tripId}');
             } else {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text('Chi tiết hành trình của bạn đồng hành sẽ có ở bản sau.')));
+                ..showSnackBar(const SnackBar(content: Text('Bản demo chưa mở được hành trình của người khác.')));
             }
           },
         ),
@@ -389,8 +392,13 @@ class _ActionButton extends StatelessWidget {
 Future<bool> postComment(WidgetRef ref, String tripId, String text) async {
   if (!ref.read(useApiProvider)) return true;
   try {
-    await ref.read(repoProvider).send('ADD_TRIP_COMMENT', {'trip_id': tripId, 'text': text, 'client_comment_id': newClientId()});
-    ref.invalidate(commentsProvider(tripId));
+    final sid = await serverTripId(ref.read(offlineStoreProvider), tripId);
+    if (sid == null) return false; // chuyến chưa đồng bộ lên server
+    await ref.read(repoProvider).send('ADD_TRIP_COMMENT', {'trip_id': sid, 'text': text, 'client_comment_id': newClientId()});
+    // Tải lại xong mới trả về: nơi gọi bỏ bình luận tạm, tránh hiện 2 lần.
+    try {
+      final _ = await ref.refresh(commentsProvider(tripId).future);
+    } catch (_) {}
     return true;
   } catch (_) {
     return false;
@@ -433,13 +441,13 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     final me = ref.read(meProvider).value;
-    final c = Comment('local_${_added.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 3, text, DateTime.now());
+    final c = Comment('local_${_added.length}', me?.displayName ?? 'Bạn', me?.avatarSeed ?? 3, text, DateTime.now(), avatar: me?.avatarUrl);
     setState(() {
       _added.add(c);
       _ctrl.clear();
     });
     postComment(ref, widget.item.tripId, text).then((ok) {
-      if (!ok && mounted) setState(() => _added.remove(c));
+      if (mounted && (!ok || ref.read(useApiProvider))) setState(() => _added.remove(c));
     });
   }
 
@@ -482,7 +490,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                   itemBuilder: (_, i) {
                     final cm = all[i];
                     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Avatar(seed: cm.seed, name: cm.author, size: 32),
+                      Avatar(seed: cm.seed, url: cm.avatar, name: cm.author, size: 32),
                       const SizedBox(width: Space.md),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -494,6 +502,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                           Text(cm.text, style: context.tt.bodyMedium),
                         ]),
                       ),
+                      DeleteCommentButton(tripId: widget.item.tripId, comment: cm),
                     ]);
                   },
                 );
@@ -506,7 +515,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(Space.screen, Space.sm, Space.sm, Space.sm),
               child: Row(children: [
-                Avatar(seed: me?.avatarSeed ?? 3, name: me?.displayName ?? '', size: 32),
+                Avatar(seed: me?.avatarSeed ?? 3, url: me?.avatarUrl, name: me?.displayName ?? '', size: 32),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: TextField(
@@ -647,7 +656,7 @@ class _NotificationTile extends StatelessWidget {
                 dimension: 44,
                 child: Stack(clipBehavior: Clip.none, children: [
                   if (hasActor)
-                    Avatar(seed: n.seed, name: actorName, size: 44)
+                    Avatar(seed: n.seed, url: n.avatar, name: actorName, size: 44)
                   else
                     Container(
                       width: 44,

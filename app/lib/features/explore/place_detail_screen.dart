@@ -66,7 +66,9 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
     final visits = p.visits + _extraVisits;
     final visited = p.visited || _extraVisits > 0;
     final typeColor = (ref.watch(placeTypesProvider).value ?? const <PlaceType>[]).where((t) => t.code == p.type).map((t) => Color(t.color)).firstOrNull ?? c.brandAccent;
-    final seeds = [for (var i = 0; i < 4; i++) p.seed + i * 7];
+    // Ảnh cộng đồng từ server; bản demo vẽ 4 ảnh giữ chỗ.
+    final urls = p.photoUrls;
+    final seeds = [for (var i = 0; i < (urls.isNotEmpty ? urls.length : ref.watch(useApiProvider) ? 1 : 4); i++) p.seed + i * 7];
 
     return CustomScrollView(slivers: [
       SliverAppBar(
@@ -94,7 +96,7 @@ class _PlaceDetailScreenState extends ConsumerState<PlaceDetailScreen> {
                 controller: _pager,
                 itemCount: seeds.length,
                 onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (_, i) => PhotoBox(seed: seeds[i], radius: 0),
+                itemBuilder: (_, i) => PhotoBox(seed: seeds[i], url: urls.elementAtOrNull(i), radius: 0),
               ),
             ),
             const IgnorePointer(

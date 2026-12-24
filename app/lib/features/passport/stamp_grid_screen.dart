@@ -208,8 +208,9 @@ const _frames = [('C', 'Tròn'), ('R', 'Chữ nhật'), ('O', 'Oval'), ('G', 'B�
 
 String _methodLabel(String m) => switch (m) {
       'gps_auto' => 'Tự động bằng GPS',
-      'manual' => 'Đóng dấu thủ công',
-      'photo' => 'Từ ảnh có vị trí',
+      'manual' || 'manual_checkin' => 'Đóng dấu thủ công',
+      'guest_import' => 'Đóng ở chế độ khách',
+      'photo' || 'photo_import' => 'Từ ảnh có vị trí',
       _ => m,
     };
 
@@ -250,6 +251,11 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
     final s = (ref.watch(myStampsProvider).value ?? const <MyStamp>[]).where((e) => e.slug == d.slug).firstOrNull;
     if (s == null) return const SizedBox(height: 200);
     final trips = (ref.watch(myTripsProvider).value ?? const <Trip>[]).where((t) => t.stamps.contains(d.slug)).toList();
+    // GET_STAMP_DETAIL: chuyến gắn với con dấu — bổ sung khi danh sách trên máy không có. Lỗi thì giữ dữ liệu sẵn có.
+    final detailAsync = ref.watch(stampDetailProvider(d.slug));
+    final detail = detailAsync.value;
+    final more = [for (final t in detail?.trips ?? const <({String id, String title, DateTime? startedAt, int days, double distanceKm})>[]) if (!trips.any((x) => x.id == t.id)) t];
+    final count = trips.isNotEmpty || more.isNotEmpty ? trips.length + more.length : s.tripsCount;
     return ListView(controller: widget.scroll, padding: const EdgeInsets.fromLTRB(Space.screen, Space.md, Space.screen, Space.xxxl), children: [
       Center(
         child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.borderSubtle, borderRadius: BorderRadius.circular(Radii.pill))),
@@ -267,8 +273,8 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
       Text(d.landmarkVi, style: context.tt.bodyMedium?.copyWith(color: c.textSecondary)),
       const SizedBox(height: Space.lg),
       _InfoRow(icon: Icons.event_outlined, label: 'Ngày đóng dấu', value: '${stampDate(s.stampedAt)} · ${dmy(s.stampedAt)}'),
-      _InfoRow(icon: Icons.gps_fixed, label: 'Cách đóng', value: _methodLabel(s.method)),
-      _InfoRow(icon: Icons.luggage_outlined, label: 'Số chuyến', value: '${trips.isEmpty ? s.tripsCount : trips.length} chuyến'),
+      _InfoRow(icon: Icons.gps_fixed, label: 'Cách đóng', value: _methodLabel(detail?.method.isNotEmpty == true ? detail!.method : s.method)),
+      _InfoRow(icon: Icons.luggage_outlined, label: 'Số chuyến', value: '$count chuyến'),
       const SizedBox(height: Space.lg),
       Text('Khuôn con dấu', style: context.tt.titleMedium),
       const SizedBox(height: Space.sm),
@@ -323,9 +329,24 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
       ),
       if (_showTrips) ...[
         const SizedBox(height: Space.md),
-        if (trips.isEmpty)
+        if (trips.isEmpty && detailAsync.isLoading)
+          const SkeletonList(count: 2, padding: EdgeInsets.zero)
+        else if (trips.isEmpty && more.isEmpty)
           Text('Chưa có hành trình nào được ghi tại đây.', style: context.tt.bodyMedium?.copyWith(color: c.textSecondary))
-        else
+        else ...[
+          for (final t in more)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              minTileHeight: 56,
+              leading: SizedBox.square(dimension: 48, child: PhotoBox(seed: seedOf(t.id), radius: Radii.small)),
+              title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text('${fmtInt(t.distanceKm)} km · ${t.days} ngày${t.startedAt == null ? '' : ' · ${dmy(t.startedAt!)}'}', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
+              trailing: Icon(Icons.chevron_right, color: c.textSecondary),
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/trip/${t.id}');
+              },
+            ),
           for (final t in trips)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -339,6 +360,7 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
                 context.push('/trip/${t.id}');
               },
             ),
+        ],
       ],
       const SizedBox(height: Space.sm),
       TextButton(

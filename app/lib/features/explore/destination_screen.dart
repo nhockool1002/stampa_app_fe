@@ -130,7 +130,7 @@ class _Hero extends ConsumerWidget {
             opacity: collapsed ? 0 : 1,
             duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 150),
             child: Stack(fit: StackFit.expand, children: [
-              PhotoBox(seed: page.heroSeed, radius: 0, grayscale: !stamped),
+              PhotoBox(seed: page.heroSeed, url: page.heroUrl, radius: 0, grayscale: !stamped),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .35, 1], colors: [Color(0x66000000), Colors.transparent, Color(0xCC000000)]),

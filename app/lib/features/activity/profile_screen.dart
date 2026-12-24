@@ -6,12 +6,14 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/api/api_client.dart';
+import '../../data/media/media_upload.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/stamp_view.dart';
 import '../../widgets/trip_card.dart';
+import '../map/photo_picker.dart';
 
 /// SCR-16 — Hồ sơ Cá nhân ([userId] == null) & Hồ sơ Công khai ([userId] = seed tác giả trong bảng tin).
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -36,7 +38,13 @@ class _ProfileView {
     required this.countries,
     required this.distanceKm,
     this.isPro = false,
+    this.userId = '',
+    this.avatarUrl,
+    this.trips,
   });
+  final String userId;
+  final String? avatarUrl;
+  final List<FeedItem>? trips; // recent_trips của GET_PUBLIC_PROFILE; null = lấy từ bảng tin mẫu
   final String name, username, bio;
   final int seed, followers, following, vnStamped, vnTotal, countries, distanceKm;
   final bool isPro;
@@ -101,6 +109,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         countries: p.countries,
         distanceKm: p.distanceKm,
         isPro: p.isPro,
+        userId: p.userId,
+        avatarUrl: p.avatarUrl,
+        trips: _mine ? null : p.recentTrips,
       );
 
   /// Hồ sơ công khai giả lập từ dữ liệu bảng tin (tên/seed tác giả); số liệu suy ra từ seed.
@@ -137,12 +148,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           padding: const EdgeInsets.fromLTRB(Space.screen, Space.md, Space.screen, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Semantics(label: 'Ảnh đại diện ${p.name}', image: true, child: Avatar(seed: p.seed, name: p.name, size: 80)),
+              Semantics(label: 'Ảnh đại diện ${p.name}', image: true, child: Avatar(seed: p.seed, name: p.name, size: 80, url: p.avatarUrl)),
               const SizedBox(width: Space.xl),
               Expanded(
                 child: Row(children: [
-                  Expanded(child: _Count(value: p.followers, label: 'Người theo dõi')),
-                  Expanded(child: _Count(value: p.following, label: 'Đang theo dõi')),
+                  Expanded(child: _Count(value: p.followers, label: 'Người theo dõi', onTap: () => _openFollows(p, 'followers'))),
+                  Expanded(child: _Count(value: p.following, label: 'Đang theo dõi', onTap: () => _openFollows(p, 'following'))),
                 ]),
               ),
             ]),
@@ -158,7 +169,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ],
             ]),
-            Text('@${p.username}', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
+            if (p.username.isNotEmpty) Text('@${p.username}', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
             if (p.bio.isNotEmpty) ...[const SizedBox(height: Space.sm), Text(p.bio, style: context.tt.bodyLarge)],
             const SizedBox(height: Space.lg),
             _mine ? _myActions() : _publicActions(p),
@@ -166,10 +177,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
         _PassportMini(p: p, mine: _mine),
         SectionHeader(_mine ? 'Hành trình của tôi' : 'Hành trình công khai'),
-        _mine ? _myTrips() : _publicTrips(p.seed),
+        _mine ? _myTrips() : _publicTrips(p),
       ],
     );
   }
+
+  void _openFollows(_ProfileView p, String type) => context.push('/user/${p.userId.isEmpty ? p.seed : p.userId}/follows?type=$type');
 
   Widget _myActions() => Row(children: [
         Expanded(
@@ -248,6 +261,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 TripCard(
                   title: t.title,
                   coverSeed: t.coverSeed,
+                  coverUrl: t.coverUrl,
                   days: t.days,
                   distanceKm: t.distanceKm,
                   route: t.route,
@@ -263,8 +277,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Widget _publicTrips(int seed) {
-    final items = (ref.watch(feedProvider).value ?? const <FeedItem>[]).where((f) => f.authorSeed == seed).toList();
+  Widget _publicTrips(_ProfileView p) {
+    final items = p.trips ?? (ref.watch(feedProvider).value ?? const <FeedItem>[]).where((f) => f.authorSeed == p.seed).toList();
     if (items.isEmpty) {
       return const EmptyState(icon: Icons.route_outlined, title: 'Chưa có hành trình công khai');
     }
@@ -275,14 +289,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           child: TripCard(
             title: f.title,
             coverSeed: f.coverSeed,
+            coverUrl: f.coverUrl,
             days: f.days,
             distanceKm: f.distanceKm,
             route: f.route,
             photos: f.photos,
             place: f.place,
-            onTap: () => ScaffoldMessenger.of(context)
+            onTap: () {
+              if (p.trips != null) {
+                context.push('/trip/${f.tripId}');
+                return;
+              }
+              ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(const SnackBar(content: Text('Chi tiết hành trình của bạn đồng hành sẽ có ở bản sau.'))),
+              ..showSnackBar(const SnackBar(content: Text('Bản demo chưa mở được hành trình của người khác.')));
+            },
           ),
         ),
     ]);
@@ -318,9 +339,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: Space.lg),
               Center(
                 child: Column(children: [
-                  Avatar(seed: p.avatarSeed, name: nameCtrl.text, size: 72),
+                  Consumer(builder: (_, r, _) => Avatar(seed: p.avatarSeed, name: nameCtrl.text, size: 72, url: r.watch(meProvider).value?.avatarUrl)),
                   TextButton(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đổi ảnh đại diện sẽ có ở bản sau.'))),
+                    onPressed: () => ref.read(useApiProvider) ? _changeAvatar() : ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bản demo chưa đổi được ảnh đại diện.'))),
                     child: const Text('Đổi ảnh đại diện'),
                   ),
                 ]),
@@ -328,19 +349,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               const SizedBox(height: Space.md),
               TextField(controller: nameCtrl, decoration: deco('Tên hiển thị'), textInputAction: TextInputAction.next),
               const SizedBox(height: Space.md),
-              TextField(controller: userCtrl, decoration: deco('Tên người dùng', prefix: '@', helper: 'Đổi tên người dùng sẽ có ở bản sau.'), enabled: false),
+              TextField(controller: userCtrl, decoration: deco('Tên người dùng', prefix: '@', helper: '3–30 ký tự'), maxLength: 30, enabled: ref.read(useApiProvider), autocorrect: false),
               const SizedBox(height: Space.md),
-              TextField(controller: bioCtrl, decoration: deco('Giới thiệu ngắn'), maxLength: 120, maxLines: 3, minLines: 2),
+              TextField(controller: bioCtrl, decoration: deco('Giới thiệu ngắn'), maxLength: 160, maxLines: 3, minLines: 2),
               const SizedBox(height: Space.lg),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: () async {
-                    final name = nameCtrl.text.trim(), bio = bioCtrl.text.trim();
+                    final name = nameCtrl.text.trim(), bio = bioCtrl.text.trim(), user = userCtrl.text.trim();
                     Navigator.of(ctx).pop();
                     if (ref.read(useApiProvider)) {
                       // UPDATE_MY_PROFILE
-                      final err = await _call('UPDATE_MY_PROFILE', {if (name.isNotEmpty) 'display_name': name, 'bio': bio});
+                      final err = await _call('UPDATE_MY_PROFILE', {if (name.isNotEmpty) 'display_name': name, 'bio': bio, if (user.isNotEmpty && user != p.username) 'username': user});
                       if (err != null || !mounted) return;
                       ref.invalidate(meProvider);
                     }
@@ -364,6 +385,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     });
   }
 
+  /// REQUEST_MEDIA_UPLOAD (avatar) → PUT → UPDATE_MY_PROFILE.
+  Future<void> _changeAvatar() async {
+    final m = ScaffoldMessenger.of(context);
+    final p = (await pickPhotos(context, multiple: false, maxSide: 768)).firstOrNull;
+    if (p == null) return;
+    try {
+      final repo = ref.read(repoProvider);
+      final id = await uploadMedia(repo, ref.read(uploadClientProvider), p.jpeg, purpose: 'avatar');
+      await repo.send('UPDATE_MY_PROFILE', {'avatar_media_id': id});
+      ref.invalidate(meProvider);
+      m.showSnackBar(const SnackBar(content: Text('Đã đổi ảnh đại diện.')));
+    } catch (e) {
+      m.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : 'Chưa đổi được ảnh. Thử lại sau.')));
+    }
+  }
+
   Future<void> _confirmBlock() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -383,7 +420,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         final err = await _call('BLOCK_USER', {'user_id': widget.userId, 'blocked': true});
         if (err != null || !mounted) return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã chặn. Bạn có thể bỏ chặn trong Cài đặt.')));
+      final repo = ref.read(repoProvider), api = ref.read(useApiProvider), id = widget.userId;
+      final m = ScaffoldMessenger.of(context);
+      ref.invalidate(feedProvider);
+      m.showSnackBar(SnackBar(
+        content: const Text('Đã chặn người dùng này.'),
+        action: SnackBarAction(
+          label: 'Hoàn tác',
+          onPressed: () async {
+            if (!api) return;
+            try {
+              await repo.send('BLOCK_USER', {'user_id': id, 'blocked': false});
+              m.showSnackBar(const SnackBar(content: Text('Đã bỏ chặn.')));
+            } catch (e) {
+              m.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : 'Chưa bỏ chặn được.')));
+            }
+          },
+        ),
+      ));
       if (context.canPop()) context.pop();
     }
   }
@@ -430,17 +484,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 }
 
 class _Count extends StatelessWidget {
-  const _Count({required this.value, required this.label});
+  const _Count({required this.value, required this.label, this.onTap});
+  final VoidCallback? onTap;
   final int value;
   final String label;
   @override
   Widget build(BuildContext context) => Semantics(
+        button: onTap != null,
         label: '${fmtInt(value)} $label',
         excludeSemantics: true,
-        child: Column(children: [
+        onTap: onTap,
+        child: InkWell(borderRadius: BorderRadius.circular(Radii.tile), onTap: onTap, child: Column(children: [
           Text(fmtInt(value), style: context.tt.headlineMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
           Text(label, textAlign: TextAlign.center, style: context.tt.labelMedium?.copyWith(color: context.sc.textSecondary)),
-        ]),
+        ])),
       );
 }
 
@@ -481,6 +538,8 @@ class _PassportMini extends ConsumerWidget {
     if (mine) {
       final list = [...(ref.watch(myStampsProvider).value ?? const <MyStamp>[])]..sort((a, b) => b.stampedAt.compareTo(a.stampedAt));
       stamps = [for (final s in list.take(4)) (slug: s.slug, frame: s.frame, date: s.stampedAt)];
+    } else if (ref.watch(useApiProvider)) {
+      stamps = const []; // API không trả con dấu của người khác — không hiện dấu mẫu
     } else {
       final feed = ref.watch(feedProvider).value ?? const <FeedItem>[];
       final slugs = <String>{

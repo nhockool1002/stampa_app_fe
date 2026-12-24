@@ -105,7 +105,7 @@ Hoặc cài bản dựng sẵn ở trang [**Releases**](https://github.com/nhock
 stampa_app_fe/
 ├── app/                 Ứng dụng Flutter — 20 màn hình SCR-01 → SCR-20 (xem app/README.md)
 │   ├── lib/core         Semantic tokens Night Atlas / Giấy Hộ chiếu, theme, format
-│   ├── lib/data         ApiStampaRepository (63 API), bản demo Mock, SQLite, Riverpod
+│   ├── lib/data         ApiStampaRepository (57/63 API), bản demo Mock, SQLite, Riverpod
 │   ├── lib/features     onboarding · passport · map · explore · activity · settings · share · pro · system
 │   └── assets/          Con dấu SVG mẫu + dữ liệu giả
 └── docs/
@@ -124,7 +124,8 @@ stampa_app_fe/
 - [x] Mockup Flutter đủ 20 màn hình trên dữ liệu giả — **v0.1.0**
 - [x] Font nhúng, icon app, splash hoạt cảnh, lưu offline SQLite + hàng đợi đồng bộ
 - [ ] Mapbox (`stampa-dark-atlas` / `stampa-light-paper`) & GPS nền native
-- [x] Nối 63 API `dev1002-api-center`, đăng nhập Email OTP, skeleton khi tải — **v0.3.0**
+- [x] Nối API `dev1002-api-center`, đăng nhập Email OTP, skeleton khi tải — **v0.3.0**
+- [x] Tải ảnh lên, sửa / xoá chuyến, danh sách theo dõi, nhập dữ liệu khách — 57/63 API có màn hình sử dụng
 - [ ] Đăng nhập Apple / Google
 - [ ] Ký ứng dụng, TestFlight & Google Play nội bộ
 

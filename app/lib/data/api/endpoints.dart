@@ -2,6 +2,9 @@
 /// `auth: false` = chỉ cần App Sign; còn lại cần Bearer JWT.
 const stampaEndpoints = <String, ({String method, String path, bool auth})>{
   // Auth & tài khoản
+  // Tài khoản thường (tên người dùng / email + mật khẩu) — chờ backend mở 2 endpoint này.
+  'AUTH_REGISTER': (method: 'POST', path: '/auth/register', auth: false),
+  'AUTH_LOGIN_PASSWORD': (method: 'POST', path: '/auth/login', auth: false),
   'AUTH_LOGIN_APPLE': (method: 'POST', path: '/auth/apple', auth: false),
   'AUTH_LOGIN_GOOGLE': (method: 'POST', path: '/auth/google', auth: false),
   'AUTH_EMAIL_REQUEST_OTP': (method: 'POST', path: '/auth/email/otp', auth: false),

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stampa giả lập</title>
+<link rel="icon" href="/icon.svg">
+<style>
+@font-face{font-family:BVP;src:url(/BeVietnamPro-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:BVP;src:url(/BeVietnamPro-SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:BVP;src:url(/BeVietnamPro-ExtraBold.ttf);font-weight:800;font-display:swap}
+:root{color-scheme:dark;--bg:#1F4D36;--deep:#173C2A;--ink:#F2F2EE;--soft:#B9D3C4;--mint:#7CC49A;--red:#FF9C89;--line:#3B6A51}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 BVP,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;display:grid;grid-template-columns:290px minmax(0,1fr) minmax(260px,340px)}
+@media(min-width:1081px){main{height:100vh}main>section{overflow:auto}}
+section{padding:24px}
+h1{white-space:nowrap;font-size:26px;line-height:1.05;font-weight:800;margin:0 0 24px;display:flex;align-items:center;gap:12px}
+h1 img{width:44px;border-radius:10px}
+h2{font-size:16px;font-weight:600;margin:0 0 10px}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+button,select,.btn{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--deep);padding:8px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+select{width:100%;justify-content:start}
+button:hover,.btn:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#data button{font-size:15px;padding:8px 6px}
+.seg button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#10241A;font-weight:600}
+.note{color:var(--soft);font-size:14px;margin:8px 0 0}
+#screens{display:flex;flex-wrap:wrap;gap:8px}
+#screens button{font-size:14px;padding:6px 12px}
+#screens button[aria-current=true]{border-color:var(--mint);color:var(--mint)}
+.stage{background:var(--deep);position:relative;display:flex;align-items:center;justify-content:center;height:100vh;position:sticky;top:0;overflow:hidden!important}
+#fit{position:relative}
+#phone{position:absolute;left:0;top:0;transform-origin:0 0;background:#0B0D0B;border-radius:58px;padding:12px;box-shadow:inset 0 0 0 2px #59635C,0 0 0 1px #0B0D0B}
+#phone.flat{border-radius:34px;padding:64px 12px}
+#view{overflow:hidden;border-radius:46px;background:#121412;display:flex;flex-direction:column;height:100%}
+#phone.flat #view{border-radius:3px}
+#bar{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-weight:600;font-size:15px;position:relative}
+#phone.flat #bar{height:22px;font-size:12px;padding:0 8px}
+#bar i{position:absolute;left:50%;top:11px;width:118px;height:33px;margin-left:-59px;border-radius:20px;background:#000}
+#phone.dot #bar{height:36px}
+#phone.dot #bar i{width:20px;height:20px;margin-left:-10px;top:9px}
+#phone.flat #bar i{display:none}
+iframe{border:0;width:100%;flex:1;display:block;background:#121412}
+ol{list-style:none;margin:0;padding:0;font-size:14px}
+li{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px}
+li b{font-weight:600}li span{overflow-wrap:anywhere}li em{font-style:normal;color:var(--soft)}
+li small{grid-column:2/-1;font-size:13px;color:var(--red)}
+.ok{color:var(--mint)}.bad{color:var(--red)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.head h2{margin:0}
+#log{max-height:calc(100vh - 150px);overflow:auto}
+@media(max-width:1080px){main{grid-template-columns:270px minmax(0,1fr)}.api{grid-column:1/-1}#log{max-height:none}}
+@media(max-width:640px){main{display:block}section{padding:20px 16px}.stage{height:auto;position:static;padding:20px 16px}}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <h1><img src="/icon.svg" alt="">Stampa giả lập</h1>
+  <fieldset><legend>Dữ liệu</legend>
+    <div class="seg" id="data"><button data-v="live">Máy chủ thật</button><button data-v="demo">Dữ liệu mẫu</button></div>
+    <p class="note" id="hint"></p>
+  </fieldset>
+  <fieldset><legend><label for="device">Máy</label></legend><select id="device"></select></fieldset>
+  <fieldset><legend>Màn hình</legend><div id="screens"></div></fieldset>
+  <div class="seg"><button id="reload">Mở lại app</button><a class="btn" id="full" target="_blank">Toàn màn hình</a></div>
+</section>
+<section class="stage" id="stage"><div id="fit"><div id="phone"><div id="view"><div id="bar"><span id="clock"></span><i></i><span>5G</span></div><iframe id="app" title="Ứng dụng Stampa"></iframe></div></div></div></section>
+<section class="api">
+  <div class="head"><h2>Các lần gọi API</h2><button id="clear">Xoá</button></div>
+  <ol id="log" aria-live="polite"></ol>
+</section>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const DEVICES = {
+    'iPhone 15 Pro': [393, 852, ''], 'iPhone 15 Pro Max': [430, 932, ''], 'iPhone SE': [375, 667, 'flat'],
+    'Pixel 8': [412, 915, 'dot'], 'Android nhỏ': [360, 740, 'dot'],
+  };
+  const SCREENS = [
+    ['Mở đầu', '/splash'], ['Giới thiệu', '/onboarding'], ['Đăng nhập', '/login'], ['Hộ chiếu', '/passport'], ['Bộ dấu', '/passport/stamps'], ['Điểm cực', '/passport/extremes'],
+    ['Bản đồ', '/map'], ['Khám phá', '/explore'], ['Tỉnh Lâm Đồng', '/destination/lam-dong'], ['Cẩm nang', '/destination/lam-dong/guide'], ['Địa điểm', '/place/plc_datanla', 1],
+    ['Chuyến đi', '/trip/trp_dalat', 1], ['Phát lại', '/trip/trp_dalat/replay', 1], ['Hoạt động', '/activity'], ['Hồ sơ', '/profile'], ['Cài đặt', '/settings'], ['Stampa Pro', '/pro'], ['Trạng thái hệ thống', '/system-states'],
+  ];
+  const store = { get: (k) => { try { return localStorage.getItem('stampa.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('stampa.' + k, v); } catch {} } };
+  let data = store.get('data') === 'demo' ? 'demo' : 'live';
+  let device = DEVICES[store.get('device')] ? store.get('device') : 'iPhone 15 Pro';
+  let calls = 0;
+  const frame = $('app');
+  const route = () => { try { return frame.contentWindow.location.hash.slice(1); } catch { return ''; } };
+  const src = (path) => `/app/?data=${data}#${path}`;
+
+  const empty = () => { calls = 0; $('log').replaceChildren(); const p = document.createElement('li'); p.className = 'none'; p.style.display = 'block'; p.textContent = data === 'demo' ? 'Dữ liệu mẫu không gọi máy chủ.' : 'Chưa có lần gọi nào.'; $('log').append(p); };
+  const open = (path) => { // replace: không làm đầy lịch sử của trình duyệt
+    frame.contentWindow.location.replace('about:blank');
+    setTimeout(() => frame.contentWindow.location.replace(src(path)), 30);
+  };
+  const paint = () => {
+    for (const b of $('data').children) b.setAttribute('aria-pressed', b.dataset.v === data);
+    $('hint').textContent = data === 'demo' ? 'Đủ mọi màn hình, kể cả chuyến đi mẫu.' : 'Gọi API Stampa thật. Tải lại trang sẽ xoá phiên đăng nhập.';
+    $('screens').replaceChildren(...SCREENS.filter((s) => data === 'demo' || !s[2]).map(([name, path]) => {
+      const b = document.createElement('button'); b.textContent = name; b.dataset.path = path; b.onclick = () => { frame.contentWindow.location.hash = path; }; return b;
+    }));
+  };
+  const fit = () => {
+    const [w, h, kind] = DEVICES[device], phone = $('phone');
+    phone.className = kind;
+    const W = w + 24, H = h + (kind === 'flat' ? 128 : 24);
+    phone.style.width = W + 'px'; phone.style.height = H + 'px';
+    const box = $('stage'), wide = innerWidth > 640;
+    const k = Math.min(1, (box.clientWidth - 32) / W, wide ? (innerHeight - 48) / H : 1);
+    phone.style.transform = `scale(${k})`;
+    $('fit').style.width = W * k + 'px'; $('fit').style.height = H * k + 'px';
+  };
+
+  for (const n in DEVICES) $('device').add(new Option(n, n, false, n === device));
+  $('device').onchange = (e) => { device = e.target.value; store.set('device', device); fit(); };
+  $('data').onclick = (e) => { const v = e.target.dataset.v; if (!v || v === data) return; data = v; store.set('data', v); paint(); empty(); open('/passport'); };
+  $('reload').onclick = () => { empty(); open('/splash'); };
+  $('clear').onclick = empty;
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== frame.contentWindow || e.data?.stampa !== 'api') return;
+    const { method, path, status, code, ms } = e.data;
+    if (!calls++) $('log').replaceChildren();
+    const li = document.createElement('li'), put = (tag, text, cls) => { const x = document.createElement(tag); x.textContent = text; if (cls) x.className = cls; li.append(x); };
+    put('b', status || 'Lỗi', status >= 200 && status < 300 ? 'ok' : 'bad'); put('span', `${method} ${path}`); put('em', `${ms} ms`);
+    if (code) put('small', code);
+    $('log').prepend(li);
+    while ($('log').children.length > 100) $('log').lastChild.remove();
+  });
+  const tick = () => {
+    $('clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const r = route();
+    for (const b of $('screens').children) b.setAttribute('aria-current', b.dataset.path === r);
+    $('full').href = src(r || '/splash');
+  };
+  addEventListener('resize', fit);
+  paint(); empty(); fit(); open('/splash'); tick(); setInterval(tick, 500);
+}
+</script>
+</body>
+</html>

@@ -210,20 +210,22 @@ class ApiStampaRepository implements StampaRepository {
       }
       if (rel == null || rel.isEmpty) throw StateError('Chưa có SVG trên server');
       final url = stampUrl(base, rel);
-      final key = 'svg:$url';
+      final key = 'svg-utf8:$url'; // khoá cũ `svg:` chứa bản sai dấu tiếng Việt
       final cached = await store.kvGet(key);
       if (cached != null && cached.isNotEmpty) return (svg: cached, template: false);
-      final res = await _cdn.get(Uri.parse(url)).timeout(const Duration(seconds: 15));
-      if (res.statusCode != 200 || !res.body.contains('<svg')) throw StateError('HTTP ${res.statusCode}');
-      await store.kvSet(key, res.body);
-      return (svg: res.body, template: false);
+      final res = await _cdn.get(Uri.parse(ApiConfig.assetUrl(url))).timeout(const Duration(seconds: 15));
+      // R2 trả `image/svg+xml` không kèm charset → `res.body` sẽ đọc theo latin1 và vỡ dấu.
+      final svg = utf8.decode(res.bodyBytes);
+      if (res.statusCode != 200 || !svg.contains('<svg')) throw StateError('HTTP ${res.statusCode}');
+      await store.kvSet(key, svg);
+      return (svg: svg, template: false);
     } catch (_) {
       return bundled.stampSvg(country: country, slug: slug, frame: frame, variant: variant);
     }
   }
 
-  /// Nối `stamp_cdn_base` với đường dẫn SVG. Server trả storage key đầy đủ (`stampaapp/badges/svg/...`)
-  /// trong khi base đã kết thúc bằng `/stampaapp/badges/` → bỏ phần lặp.
+  /// Nối `stamp_cdn_base` với đường dẫn SVG tương đối (`svg/<variant>/<ISO>/...`).
+  /// Danh mục cache từ trước 24/12/2026 còn tiền tố `stampaapp/badges/` trùng với base → vẫn bỏ phần lặp.
   static String stampUrl(String base, String rel) {
     var b = base.endsWith('/') ? base : '$base/';
     var r = rel.startsWith('/') ? rel.substring(1) : rel;
@@ -391,5 +393,30 @@ class ApiStampaRepository implements StampaRepository {
   Future<Profile> publicProfile(String userId) async {
     await _requireLogin('hồ sơ');
     return Profile.fromApi(await _get('GET_PUBLIC_PROFILE', {'user_id': userId}));
+  }
+
+  @override
+  Future<({List<FollowUser> items, String? next})> follows(String userId, {required bool followers, String? cursor}) async {
+    await _requireLogin('danh sách theo dõi');
+    final d = await _get('LIST_FOLLOWS', {'user_id': userId, 'type': followers ? 'followers' : 'following', 'limit': 30, 'cursor': cursor});
+    return (items: [for (final u in (d['items'] as List? ?? const [])) FollowUser.fromApi((u as Map).cast())], next: d['next_cursor'] as String?);
+  }
+
+  /// null = server chưa có con dấu này (đang chờ đồng bộ) hoặc đang ở chế độ khách.
+  @override
+  Future<StampDetail?> stampDetail(String country, String slug) async {
+    if (!await signedIn()) return null;
+    try {
+      return StampDetail.fromApi(await _get('GET_STAMP_DETAIL', {'destination_slug': slug, 'country': country}));
+    } on ApiException catch (e) {
+      if (e.code == 'STAMPA_STAMP_NOT_FOUND') return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<MapOverview> mapOverview() async {
+    if (!await signedIn()) return const MapOverview();
+    return MapOverview.fromApi(await _get('GET_MAP_OVERVIEW', {'bbox': '-180,-90,180,90'})); // minLng,minLat,maxLng,maxLat
   }
 }

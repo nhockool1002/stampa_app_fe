@@ -11,7 +11,10 @@ import '../../data/providers.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 
-/// SCR-02 — Đăng nhập / Tạo Hộ chiếu. Email OTP gọi api-center thật (AUTH_EMAIL_REQUEST_OTP → AUTH_EMAIL_VERIFY_OTP).
+/// Apple / Google / mã OTP qua Email: tạm ẩn, bật lại bằng `--dart-define=STAMPA_ALT_LOGIN=true` khi backend sẵn sàng.
+const _altLogin = bool.fromEnvironment('STAMPA_ALT_LOGIN');
+
+/// SCR-02 — Đăng nhập / Tạo Hộ chiếu bằng tài khoản thường (AUTH_LOGIN_PASSWORD, AUTH_REGISTER).
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -34,6 +37,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
     setState(() => _busy = null);
     context.go('/passport');
+  }
+
+  Future<void> _account({required bool register}) async {
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _AccountSheet(register: register),
+    );
+    if (ok == true && mounted) context.go('/passport');
   }
 
   Future<void> _email() async {
@@ -82,34 +95,53 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Text('Tạo cuốn hộ chiếu số để đồng bộ hành trình và con dấu trên mọi thiết bị.',
                     textAlign: TextAlign.center, style: context.tt.bodyLarge?.copyWith(color: c.textSecondary)),
                 const SizedBox(height: Space.xxxl),
-                // Apple đứng đầu
                 _AuthButton(
-                  label: 'Tiếp tục với Apple',
-                  icon: Icon(Icons.apple, color: appleFg, size: 22),
-                  background: appleBg,
-                  foreground: appleFg,
-                  busy: _busy == 'apple',
-                  onPressed: _busy == null ? () => _signIn('apple') : null,
+                  label: 'Đăng nhập',
+                  icon: const Icon(Icons.login, color: Color(0xFFF2F2EE), size: 22),
+                  background: StampaColors.forestStamp,
+                  foreground: const Color(0xFFF2F2EE),
+                  onPressed: _busy == null ? () => _account(register: false) : null,
                 ),
                 const SizedBox(height: Space.md),
                 _AuthButton(
-                  label: 'Tiếp tục với Google',
-                  icon: Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.textPrimary)),
+                  label: 'Tạo tài khoản',
+                  icon: Icon(Icons.person_add_alt_1_outlined, color: c.textPrimary, size: 22),
                   background: c.surfaceElevated,
                   foreground: c.textPrimary,
                   border: c.borderSubtle,
-                  busy: _busy == 'google',
-                  onPressed: _busy == null ? () => _signIn('google') : null,
+                  onPressed: _busy == null ? () => _account(register: true) : null,
                 ),
-                const SizedBox(height: Space.md),
-                _AuthButton(
-                  label: 'Tiếp tục bằng Email',
-                  icon: Icon(Icons.mail_outline, color: c.textPrimary, size: 22),
-                  background: c.surfaceElevated,
-                  foreground: c.textPrimary,
-                  border: c.borderSubtle,
-                  onPressed: _busy == null ? _email : null,
-                ),
+                if (_altLogin) ...[
+                  const SizedBox(height: Space.md),
+                  // Apple đứng đầu
+                  _AuthButton(
+                    label: 'Tiếp tục với Apple',
+                    icon: Icon(Icons.apple, color: appleFg, size: 22),
+                    background: appleBg,
+                    foreground: appleFg,
+                    busy: _busy == 'apple',
+                    onPressed: _busy == null ? () => _signIn('apple') : null,
+                  ),
+                  const SizedBox(height: Space.md),
+                  _AuthButton(
+                    label: 'Tiếp tục với Google',
+                    icon: Text('G', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: c.textPrimary)),
+                    background: c.surfaceElevated,
+                    foreground: c.textPrimary,
+                    border: c.borderSubtle,
+                    busy: _busy == 'google',
+                    onPressed: _busy == null ? () => _signIn('google') : null,
+                  ),
+                  const SizedBox(height: Space.md),
+                  _AuthButton(
+                    label: 'Nhận mã qua Email',
+                    icon: Icon(Icons.mail_outline, color: c.textPrimary, size: 22),
+                    background: c.surfaceElevated,
+                    foreground: c.textPrimary,
+                    border: c.borderSubtle,
+                    onPressed: _busy == null ? _email : null,
+                  ),
+                ],
                 const SizedBox(height: Space.lg),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: c.brandAccent, minimumSize: const Size(44, 44)),
@@ -193,7 +225,173 @@ class _AuthButton extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- Email + OTP (giả lập)
+// ---------------------------------------------------------------- Tài khoản thường
+
+class _AccountSheet extends ConsumerStatefulWidget {
+  const _AccountSheet({required this.register});
+  final bool register;
+
+  @override
+  ConsumerState<_AccountSheet> createState() => _AccountSheetState();
+}
+
+class _AccountSheetState extends ConsumerState<_AccountSheet> {
+  late bool _register = widget.register;
+  final _form = GlobalKey<FormState>();
+  final _login = TextEditingController(); // đăng nhập: tên người dùng hoặc email; đăng ký: tên người dùng
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _hide = true, _busy = false, _tried = false;
+  String? _error;
+
+  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _userRe = RegExp(r'^[a-z0-9._]{3,30}$'); // khớp usernameRegex của server
+
+  @override
+  void dispose() {
+    _login.dispose();
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _switch() => setState(() {
+        _register = !_register;
+        _tried = false;
+        _error = null;
+        _password.clear();
+      });
+
+  Future<void> _submit() async {
+    setState(() {
+      _tried = true;
+      _error = null;
+    });
+    if (_busy || !_form.currentState!.validate()) return;
+    if (!ref.read(useApiProvider)) return Navigator.of(context).pop(true); // bản demo
+    setState(() => _busy = true);
+    try {
+      final auth = ref.read(authProvider.notifier);
+      _register
+          ? await auth.register(username: _login.text, email: _email.text, password: _password.text)
+          : await auth.loginPassword(_login.text, _password.text);
+      TextInput.finishAutofillContext(); // mời hệ điều hành lưu mật khẩu
+      if (mounted) Navigator.of(context).pop(true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      final missing = e.status == 404 || e.status == 405; // server chưa mở /auth/register, /auth/login
+      setState(() => _error = missing ? 'Máy chủ chưa hỗ trợ tài khoản thường. Bạn dùng chế độ khách trước nhé.' : e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sc;
+    OutlineInputBorder line(Color color, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(Radii.tile), borderSide: BorderSide(color: color, width: w));
+    InputDecoration deco(String label, IconData icon, {String? helper, Widget? suffix}) => InputDecoration(
+          labelText: label,
+          helperText: helper,
+          errorMaxLines: 2,
+          filled: true,
+          fillColor: c.surfaceElevated,
+          prefixIcon: Icon(icon, color: c.textSecondary),
+          suffixIcon: suffix,
+          border: line(c.borderSubtle),
+          enabledBorder: line(c.borderSubtle),
+          focusedBorder: line(c.brandAccent, 1.5),
+        );
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(Space.screen, 0, Space.screen, MediaQuery.viewInsetsOf(context).bottom + Space.xl),
+      child: Form(
+        key: _form,
+        autovalidateMode: _tried ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
+        child: AutofillGroup(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(_register ? 'Tạo tài khoản' : 'Đăng nhập', style: context.tt.headlineMedium),
+            if (!ref.watch(useApiProvider)) ...[
+              const SizedBox(height: Space.sm),
+              Text('Bản demo: thông tin nhập ở đây không được gửi đi.', style: context.tt.bodyMedium?.copyWith(color: c.textSecondary)),
+            ],
+            const SizedBox(height: Space.xl),
+            TextFormField(
+              key: const Key('login'),
+              controller: _login,
+              autofocus: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: _register ? TextInputType.text : TextInputType.emailAddress,
+              autofillHints: [_register ? AutofillHints.newUsername : AutofillHints.username],
+              textInputAction: TextInputAction.next,
+              decoration: deco(_register ? 'Tên người dùng' : 'Tên người dùng hoặc email', Icons.person_outline, helper: _register ? '3–30 ký tự: a–z, số, dấu . và _' : null),
+              validator: (v) {
+                final t = (v ?? '').trim();
+                if (t.isEmpty) return _register ? 'Nhập tên người dùng.' : 'Nhập tên người dùng hoặc email.';
+                return _register && !_userRe.hasMatch(t.toLowerCase()) ? 'Tên người dùng chưa đúng định dạng.' : null;
+              },
+            ),
+            const SizedBox(height: Space.md),
+            if (_register) ...[
+              TextFormField(
+                key: const Key('email'),
+                controller: _email,
+                autocorrect: false,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                textInputAction: TextInputAction.next,
+                decoration: deco('Email', Icons.mail_outline),
+                validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : 'Email chưa đúng định dạng.',
+              ),
+              const SizedBox(height: Space.md),
+            ],
+            TextFormField(
+              key: const Key('password'),
+              controller: _password,
+              obscureText: _hide,
+              autofillHints: [_register ? AutofillHints.newPassword : AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              decoration: deco(
+                'Mật khẩu',
+                Icons.lock_outline,
+                helper: _register ? 'Từ 8 đến 64 ký tự' : null,
+                suffix: IconButton(
+                  tooltip: _hide ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                  icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: c.textSecondary),
+                  onPressed: () => setState(() => _hide = !_hide),
+                ),
+              ),
+              validator: (v) {
+                final n = (v ?? '').length;
+                if (n == 0) return 'Nhập mật khẩu.';
+                return _register && (n < 8 || n > 64) ? 'Mật khẩu cần từ 8 đến 64 ký tự.' : null;
+              },
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: Space.md),
+              Semantics(liveRegion: true, child: Text(_error!, style: context.tt.bodyMedium?.copyWith(color: StampaColors.inkRed))),
+            ],
+            const SizedBox(height: Space.xl),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFF2F2EE)))
+                  : Text(_register ? 'Tạo tài khoản' : 'Đăng nhập'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: c.brandAccent, minimumSize: const Size(44, 44)),
+              onPressed: _busy ? null : _switch,
+              child: Text(_register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Tạo mới'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Email + OTP (ẩn sau _altLogin)
 
 class _EmailSheet extends ConsumerStatefulWidget {
   const _EmailSheet();

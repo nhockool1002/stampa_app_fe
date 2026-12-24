@@ -1,0 +1,11 @@
+# Không tải lên Vercel khi deploy bằng CLI
+app/env/*.json
+app/build
+app/.dart_tool
+app/android
+app/ios
+app/test
+docs
+web-preview/dist
+web-preview/.cache
+.env*

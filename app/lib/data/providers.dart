@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, debugPrint;
 
 import 'api/api_client.dart';
@@ -13,7 +15,10 @@ import 'api/session_store.dart';
 import 'local/database.dart';
 import 'local/offline_store.dart';
 import 'models.dart';
+import 'media/media_upload.dart';
+import 'media/photo_prep.dart';
 import 'repository.dart';
+import 'trip_actions.dart';
 
 /// Phiên bản app gửi kèm header X-App-Version (đồng bộ với pubspec).
 const appVersion = '0.3.0';
@@ -79,6 +84,13 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   ApiClient get _api => ref.read(apiClientProvider);
   Future<String> get _device => ref.read(deviceIdProvider.future);
 
+  /// AUTH_REGISTER — tạo tài khoản thường, server trả token luôn.
+  Future<bool> register({required String username, required String email, required String password}) =>
+      _login('/auth/register', {'username': username.trim().toLowerCase(), 'email': email.trim(), 'password': password});
+
+  /// AUTH_LOGIN_PASSWORD — [login] là tên người dùng hoặc email.
+  Future<bool> loginPassword(String login, String password) => _login('/auth/login', {'login': login.trim(), 'password': password});
+
   /// AUTH_EMAIL_REQUEST_OTP — trả về số giây phải chờ trước khi gửi lại.
   Future<int> requestOtp(String email) async {
     final d = await _api.post('/auth/email/otp', auth: false, body: {'email': email.trim(), 'locale': 'vi', 'device_id': await _device}) as Map;
@@ -98,6 +110,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     final user = (d['user'] as Map?)?.cast<String, dynamic>();
     await ref.read(offlineStoreProvider).kvSet('auth_user', user == null ? '' : jsonEncode(user));
     state = AsyncData(AuthState(signedIn: true, user: user));
+    await ref.read(syncProvider.notifier).importGuestData();
     unawaited(ref.read(syncProvider.notifier).syncNow()); // đẩy dữ liệu ghi khi chưa đăng nhập lên tài khoản
     return d['is_new_user'] == true;
   }
@@ -111,6 +124,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
     }
     await ref.read(sessionStoreProvider).save(null);
     await ref.read(offlineStoreProvider).kvSet('auth_user', '');
+    await clearImageCache();
     state = const AsyncData(AuthState());
   }
 
@@ -118,6 +132,7 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
   Future<DateTime?> deleteAccount(String confirmText) async {
     final d = await ref.read(repoProvider).send('DELETE_ACCOUNT', {'confirm_text': confirmText}) as Map?;
     await ref.read(sessionStoreProvider).save(null);
+    await clearImageCache();
     state = const AsyncData(AuthState());
     return DateTime.tryParse('${d?['delete_after']}');
   }
@@ -184,11 +199,16 @@ final myTripsProvider = FutureProvider<List<Trip>>((ref) async {
   final server = await ref.watch(repoProvider).myTrips();
   // Chuyến ghi trên máy đã đồng bộ thì server có bản trùng (trip_id do server cấp) → chỉ giữ bản trên máy.
   final synced = <String>{for (final l in local) (await store.kvGet('trip_map:${l.trip.id}')) ?? ''};
-  return [for (final l in local) _tripFromLocal(l.trip, l.points), ...server.where((t) => !synced.contains(t.id))];
+  final mine = <Trip>[];
+  for (final l in local) {
+    final raw = await store.kvGet('trip_meta:${l.trip.id}');
+    mine.add(await withLocalPhotos(store, _tripFromLocal(l.trip, l.points, raw == null || raw.isEmpty ? const {} : jsonDecode(raw) as Map)));
+  }
+  return [...mine, ...server.where((t) => !synced.contains(t.id))];
 });
 
 /// Chuyển chuyến ghi trên máy (SQLite) sang model Trip để các màn hình dùng chung.
-Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts) {
+Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts, Map meta) {
   final route = [for (final p in pts) LatLng(p.lat, p.lng)];
   final end = t.endedAt ?? t.startedAt;
   final days = <DateTime, List<TrackPoint>>{};
@@ -199,8 +219,9 @@ Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts) {
   final keys = days.keys.toList()..sort();
   return Trip(
     id: t.id,
-    title: t.title,
-    visibility: 'private',
+    title: '${meta['title'] ?? t.title}',
+    visibility: '${meta['visibility'] ?? 'private'}',
+    isLocal: true,
     startedAt: t.startedAt,
     endedAt: end,
     days: keys.length,
@@ -220,9 +241,23 @@ Trip _tripFromLocal(LocalTrip t, List<TrackPoint> pts) {
 final tripProvider = FutureProvider.family<Trip, String>((ref, id) async {
   final hit = (await ref.watch(myTripsProvider.future)).where((t) => t.id == id).firstOrNull;
   if (hit != null && (hit.dayDetails.isNotEmpty || !ref.watch(useApiProvider))) return hit;
-  return ref.watch(repoProvider).trip(id); // GET_TRIP_DETAIL (chuyến của mình hoặc từ bảng tin)
+  return withLocalPhotos(ref.watch(offlineStoreProvider), await ref.watch(repoProvider).trip(id)); // GET_TRIP_DETAIL (chuyến của mình hoặc từ bảng tin)
 });
-final commentsProvider = FutureProvider.family<List<Comment>, String>((ref, id) => ref.watch(repoProvider).comments(id));
+final commentsProvider = FutureProvider.family<List<Comment>, String>((ref, id) async {
+  final sid = await serverTripId(ref.watch(offlineStoreProvider), id);
+  return sid == null ? const [] : ref.watch(repoProvider).comments(sid); // chuyến chưa đồng bộ thì chưa có bình luận
+});
+/// GET_MAP_OVERVIEW — bỏ các chuyến đã có bản ghi trên máy (cùng chuyến, khác id) để không vẽ trùng.
+final mapOverviewProvider = FutureProvider<MapOverview>((ref) async {
+  final store = ref.watch(offlineStoreProvider);
+  final o = await ref.watch(repoProvider).mapOverview();
+  final dup = <String>{for (final l in await store.finishedTrips()) (await store.kvGet('trip_map:${l.trip.id}')) ?? ''};
+  return MapOverview(
+    routes: {for (final e in o.routes.entries) if (!dup.contains(e.key)) e.key: e.value},
+    clusters: [for (final c in o.clusters) if (!dup.contains(c.tripId)) c],
+  );
+});
+final stampDetailProvider = FutureProvider.autoDispose.family<StampDetail?, String>((ref, slug) => ref.watch(repoProvider).stampDetail('VN', slug));
 final destinationPageProvider = FutureProvider.family<DestinationPage, String>((ref, s) => ref.watch(repoProvider).destinationPage(s));
 final guideProvider = FutureProvider.family<Guide, String>((ref, s) => ref.watch(repoProvider).guide(s));
 final placeProvider = FutureProvider.family<Place, String>((ref, id) => ref.watch(repoProvider).place(id));
@@ -568,7 +603,7 @@ class TrackingNotifier extends Notifier<TrackingState> {
     if (_timer == null || !_timer!.isActive) _tick();
   }
 
-  void addPhoto() => state = state.copyWith(photos: state.photos + 1);
+  void addPhoto([int n = 1]) => state = state.copyWith(photos: state.photos + n);
 
   /// FINISH_TRIP — chốt chuyến trong SQLite, chuyến xuất hiện ngay trong danh sách hành trình.
   TrackingState finish() {
@@ -604,7 +639,7 @@ class SyncStatus {
   final DateTime? lastSyncAt;
 }
 
-/// Đẩy hàng đợi lên server khi có mạng. Bản hiện tại chưa có API thật nên "gửi" giả lập 150 ms / yêu cầu.
+/// Đẩy hàng đợi lên server khi có mạng (bản demo: "gửi" giả lập 150 ms / yêu cầu).
 class SyncNotifier extends AsyncNotifier<SyncStatus> {
   static DateTime? _last;
   Timer? _auto;
@@ -620,6 +655,80 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
 
   static bool _running = false;
 
+  /// IMPORT_GUEST_DATA — gộp con dấu + Muốn đến ghi ở chế độ khách vào tài khoản trong 1 lần gọi
+  /// (đi qua CLAIM_STAMP từng cái sẽ vướng giới hạn 10 lần thủ công / ngày).
+  /// Chuyến đi và check-in vẫn đi qua hàng đợi: import làm mất điểm GPS, và check-in tự đóng dấu ở server.
+  /// Lỗi thì giữ nguyên hàng đợi — các mục vẫn được gửi theo cách thường.
+  Future<void> importGuestData() async {
+    if (!ref.read(useApiProvider) || _running) return;
+    final store = ref.read(offlineStoreProvider);
+    final stamps = <({int id, Map<String, Object?> body})>[];
+    final wish = <String, bool>{};
+    final wishIds = <int>[];
+    for (final q in await store.pending(limit: 100000)) {
+      final p = (jsonDecode(q.payload) as Map).cast<String, Object?>();
+      if (q.endpoint == 'CLAIM_STAMP' && p['trip_id'] == null) {
+        stamps.add((id: q.id, body: {
+          'client_id': p['client_claim_id'], 'destination_slug': p['destination_slug'], 'country': p['country'],
+          'stamped_at': p['stamped_at'], 'lat': p['lat'], 'lng': p['lng'],
+        }));
+      } else if (q.endpoint == 'TOGGLE_WISHLIST' && p['target_type'] == 'place') {
+        wish['${p['target_id']}'] = p['wishlisted'] == true;
+        wishIds.add(q.id);
+      }
+    }
+    // Có mục bị bỏ khỏi Muốn đến → để hàng đợi gửi đúng thứ tự thêm / bỏ.
+    final saved = wish.values.every((v) => v) ? wish.keys.toList() : const <String>[];
+    if (stamps.isEmpty && saved.isEmpty) return;
+    try {
+      final d = await ref.read(repoProvider).send('IMPORT_GUEST_DATA', {
+        if (stamps.isNotEmpty) 'stamps': [for (final s in stamps) s.body],
+        if (saved.isNotEmpty) 'wishlist_place_ids': saved,
+      });
+      int n(String group, String k) => d is Map ? ((d[group] as Map?)?[k] as num?)?.toInt() ?? 0 : 0;
+      // Server bỏ qua êm tỉnh chưa có trong danh mục → chỉ xoá khỏi hàng đợi khi nhận đủ.
+      if (stamps.isNotEmpty && n('imported', 'stamps') + n('skipped_duplicates', 'stamps') >= stamps.length) {
+        for (final s in stamps) {
+          await store.markSynced(s.id);
+        }
+      }
+      if (saved.isNotEmpty) {
+        for (final id in wishIds) {
+          await store.markSynced(id);
+        }
+      }
+    } on ApiException catch (e) {
+      debugPrint('import guest: $e');
+    }
+  }
+
+  /// REQUEST_MEDIA_UPLOAD → PUT → ATTACH_TRIP_PHOTOS cho 1 ảnh trong hàng đợi.
+  Future<void> _uploadPhoto(OfflineStore store, StampaRepository repo, Map<String, Object?> p) async {
+    final file = '${p['file']}', localTrip = '${p['local_trip_id']}';
+    final bytes = await PhotoFiles.read(file);
+    if (bytes == null) return; // ảnh đã bị xoá trên máy
+    final mediaId = await uploadMedia(repo, ref.read(uploadClientProvider), bytes, purpose: 'trip_photo');
+    final d = await repo.send('ATTACH_TRIP_PHOTOS', {
+      'trip_id': p['trip_id'],
+      'photos': [
+        {'media_id': mediaId, 'taken_at': p['taken_at'], if (p['lat'] != null) 'lat': p['lat'], if (p['lng'] != null) 'lng': p['lng']}
+      ],
+    });
+    final attached = d is Map ? d['attached'] as List? : null;
+    final photoId = attached == null || attached.isEmpty ? null : (attached.first as Map)['photo_id'];
+    if (photoId == null) {
+      final failed = d is Map ? d['failed'] as List? : null;
+      if (failed != null && failed.isNotEmpty && (failed.first as Map)['reason'] == 'STAMPA_MEDIA_NOT_READY') {
+        throw ApiException(503, 'STAMPA_MEDIA_NOT_READY', 'Ảnh chưa sẵn sàng trên máy chủ.'); // server chưa thấy tệp → giữ lại, tải lại lần đồng bộ sau
+      }
+      debugPrint('sync: ảnh $file không gắn được — ${d is Map ? d['failed'] : d}'); // hết hạn mức gói miễn phí: ảnh vẫn còn trên máy
+      return;
+    }
+    await TripPhotoStore(store).edit(localTrip, (l) => [for (final x in l) x.file == file ? x.withId('$photoId') : x]);
+    ref.invalidate(tripProvider(localTrip));
+    ref.invalidate(mapOverviewProvider);
+  }
+
   /// Gửi lần lượt từng yêu cầu trong hàng đợi (đúng thứ tự). Dừng khi mất mạng / chưa đăng nhập,
   /// bỏ yêu cầu bị server từ chối vĩnh viễn (4xx nghiệp vụ) để không chặn cả hàng đợi.
   Future<void> syncNow() async {
@@ -633,12 +742,24 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
       for (final q in await store.pending(limit: 200)) {
         final body = await _translate(store, q.endpoint, (jsonDecode(q.payload) as Map).cast<String, Object?>());
         try {
+          if (q.endpoint == uploadPhotoTask) {
+            if (body != null && ref.read(useApiProvider)) await _uploadPhoto(store, repo, body);
+            await store.markSynced(q.id);
+            continue;
+          }
           final d = body == null ? null : await repo.send(q.endpoint, body);
           if (q.endpoint == 'START_TRIP' && d is Map && d['trip_id'] != null) {
             await store.kvSet('trip_map:${body!['client_trip_id']}', '${d['trip_id']}');
           }
           await store.markSynced(q.id);
         } on ApiException catch (e) {
+          // Danh mục trên server chưa có tỉnh này: giữ con dấu lại để gửi khi danh mục được nạp, không chặn mục sau.
+          // Ảnh lỗi phía kho lưu trữ cũng vậy — thử lại lần đồng bộ sau.
+          final keep = (q.endpoint == 'CLAIM_STAMP' && e.code == 'STAMPA_DESTINATION_UNKNOWN') || (q.endpoint == uploadPhotoTask && e.status >= 500);
+          if (keep) {
+            await store.markFailed(q.id, e.toString());
+            continue;
+          }
           if (e.isPermanent) {
             debugPrint('sync: bỏ ${q.endpoint} — $e');
             await store.markSynced(q.id);
@@ -665,5 +786,21 @@ class SyncNotifier extends AsyncNotifier<SyncStatus> {
     return p; // chưa có ánh xạ (START_TRIP lỗi) → server trả 404, yêu cầu bị bỏ
   }
 }
+
+/// Xoá ảnh riêng tư đã lưu trên máy khi đăng xuất / xoá tài khoản.
+Future<void> clearImageCache() async {
+  try {
+    await DefaultCacheManager().emptyCache();
+  } catch (e) {
+    debugPrint('image cache: $e');
+  }
+}
+
+/// Client dùng để PUT ảnh lên kho lưu trữ (tách riêng để test thay được).
+final uploadClientProvider = Provider<http.Client>((ref) {
+  final c = http.Client();
+  ref.onDispose(c.close);
+  return c;
+});
 
 final syncProvider = AsyncNotifierProvider<SyncNotifier, SyncStatus>(SyncNotifier.new);

@@ -267,7 +267,7 @@ class _ShareCard extends ConsumerWidget {
       _Template.paper => const ColoredBox(color: StampaColors.paper),
       _Template.night => const ColoredBox(color: StampaColors.nightAtlas),
       _Template.photo => Stack(fit: StackFit.expand, children: [
-          PhotoBox(seed: trip?.coverSeed ?? (stampSlug ?? 'stampa').hashCode, radius: 0),
+          PhotoBox(seed: trip?.coverSeed ?? (stampSlug ?? 'stampa').hashCode, url: trip?.coverUrl, radius: 0),
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

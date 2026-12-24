@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:math';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,10 +12,19 @@ import '../data/api/api_client.dart';
 import '../data/providers.dart';
 import 'skeleton.dart';
 
+/// Khoá cache ảnh: bỏ chữ ký của URL presigned (đổi sau mỗi lần gọi API) để không tải lại cùng một ảnh.
+String imageCacheKey(String url) {
+  final u = Uri.parse(url);
+  return '${u.host}${u.path}';
+}
+
 /// Ảnh giả (mock) — gradient + đường đồi theo seed, có chế độ đen trắng cho nơi "Chưa đến".
 class PhotoBox extends StatelessWidget {
-  const PhotoBox({super.key, required this.seed, this.label, this.radius = Radii.tile, this.grayscale = false, this.aspectRatio, this.height, this.width});
+  const PhotoBox({super.key, required this.seed, this.label, this.radius = Radii.tile, this.grayscale = false, this.aspectRatio, this.height, this.width, this.path, this.url});
   final int seed;
+
+  /// Ảnh thật: tệp trên máy ([path]) được ưu tiên hơn ảnh trên server ([url]). Không có / tải lỗi = ảnh giữ chỗ theo seed.
+  final String? path, url;
   final String? label;
   final double radius;
   final bool grayscale;
@@ -35,15 +46,27 @@ class PhotoBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: CustomPaint(
         painter: _HillsPainter(p, seed),
-        child: label == null
-            ? const SizedBox.expand()
-            : Align(
-                alignment: Alignment.bottomLeft,
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 6)])),
-                ),
+        child: Stack(fit: StackFit.expand, children: [
+          if (path != null)
+            Image.file(File(path!), fit: BoxFit.cover, cacheWidth: 800, errorBuilder: (_, _, _) => const SizedBox.expand())
+          else if (url != null)
+            CachedNetworkImage(
+              imageUrl: ApiConfig.assetUrl(url!),
+              cacheKey: imageCacheKey(url!),
+              fit: BoxFit.cover,
+              memCacheWidth: 1000,
+              placeholder: (_, _) => const Skeleton(child: SkelBox(height: double.infinity, radius: 0)),
+              errorWidget: (_, _, _) => const SizedBox.expand(), // lộ ảnh giữ chỗ phía sau
+            ),
+          if (label != null)
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 6)])),
               ),
+            ),
+        ]),
       ),
     );
     if (grayscale) {
@@ -82,7 +105,8 @@ class _HillsPainter extends CustomPainter {
 }
 
 class Avatar extends StatelessWidget {
-  const Avatar({super.key, required this.seed, this.name = '', this.size = 40});
+  const Avatar({super.key, required this.seed, this.name = '', this.size = 40, this.url});
+  final String? url; // avatar_url của server
   final int seed;
   final String name;
   final double size;
@@ -92,6 +116,8 @@ class Avatar extends StatelessWidget {
     return CircleAvatar(
       radius: size / 2,
       backgroundColor: colors[seed.abs() % colors.length],
+      foregroundImage: url == null ? null : CachedNetworkImageProvider(ApiConfig.assetUrl(url!), cacheKey: imageCacheKey(url!), maxWidth: 256),
+      onForegroundImageError: url == null ? null : (_, _) {}, // lỗi tải → hiện chữ cái đầu
       child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(),
           style: TextStyle(color: const Color(0xFF181C19), fontWeight: FontWeight.w700, fontSize: size * .4)),
     );

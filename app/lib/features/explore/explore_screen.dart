@@ -297,6 +297,8 @@ class _FeaturedTrips extends ConsumerWidget {
                 width: 280,
                 title: t.title,
                 coverSeed: t.coverSeed,
+                coverUrl: t.coverUrl,
+                authorAvatar: t.authorAvatar,
                 days: t.days,
                 distanceKm: t.distanceKm,
                 route: t.route,

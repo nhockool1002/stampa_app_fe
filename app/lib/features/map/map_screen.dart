@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
 import '../passport/stamp_unlock.dart';
+import 'photo_picker.dart';
 
 // ---------------------------------------------------------------------------
 // Tiện ích dùng chung cho Tab Bản đồ (SCR-07 → SCR-10)
@@ -49,6 +50,23 @@ List<TripCluster> tripClusters(Trip trip) {
   if (n == 0 || d == 0) return out;
   for (var i = 0; i < d; i++) {
     final day = trip.dayDetails[i];
+    if (day.places.isEmpty) {
+      // API không trả địa điểm theo ngày → gom ảnh theo toạ độ (làm tròn 0,01°), đặt lên điểm gần nhất của tuyến.
+      final byPos = <String, List<Photo>>{};
+      for (final p in day.photos) {
+        if (p.pos != null) (byPos['${p.pos!.lat.toStringAsFixed(2)},${p.pos!.lng.toStringAsFixed(2)}'] ??= []).add(p);
+      }
+      for (final ps in byPos.values) {
+        final pos = ps.first.pos!;
+        var idx = 0;
+        double dist(LatLng a) => (a.lat - pos.lat) * (a.lat - pos.lat) + (a.lng - pos.lng) * (a.lng - pos.lng);
+        for (var k = 1; k < n; k++) {
+          if (dist(trip.route[k]) < dist(trip.route[idx])) idx = k;
+        }
+        out.add((pos: pos, count: ps.length, seed: ps.first.seed, name: 'Ngày ${day.day}', placeId: '', day: day.day, t: n > 1 ? idx / (n - 1) : 1.0, photos: ps));
+      }
+      continue;
+    }
     final groups = groupPhotosByPlace(day);
     for (var j = 0; j < day.places.length; j++) {
       if (groups[j].isEmpty) continue;
@@ -140,8 +158,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
   }
 
-  void _addPhoto() {
+  Future<void> _addPhoto() async {
     final t = ref.read(trackingProvider);
+    if (ref.read(useApiProvider) && t.tripId != null) {
+      final at = t.points.isEmpty ? null : t.points.last;
+      final n = await pickTripPhotos(context, ref, t.tripId!, lat: at?.lat, lng: at?.lng);
+      if (n == 0 || !mounted) return;
+      ref.read(trackingProvider.notifier).addPhoto(n);
+      if (at != null) setState(() => _trackPhotos.add(at));
+      return;
+    }
     ref.read(trackingProvider.notifier).addPhoto();
     if (t.points.isNotEmpty) setState(() => _trackPhotos.add(t.points.last));
     _toast('Đã thêm ảnh · tự gắn toạ độ GPS');
@@ -191,6 +217,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final recording = tracking.status != TrackingStatus.idle;
     final tripsAsync = ref.watch(myTripsProvider);
     final trips = tripsAsync.value ?? const <Trip>[];
+    final overview = ref.watch(mapOverviewProvider).value ?? const MapOverview();
     final shown = _tripId == null ? trips : trips.where((t) => t.id == _tripId).toList();
 
     // Dữ liệu bản đồ
@@ -203,7 +230,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       clusters = [for (var i = 0; i < _trackPhotos.length; i++) (pos: _trackPhotos[i], count: 1, seed: 40 + i)];
       current = tracking.points.isEmpty ? null : tracking.points.last;
     } else {
-      routes = [for (final t in shown) t.route];
+      routes = [
+        for (final t in shown) t.route,
+        // GET_MAP_OVERVIEW: tuyến của các chuyến cũ nằm ngoài danh sách đã tải.
+        if (_tripId == null)
+          for (final e in overview.routes.entries)
+            if (e.value.length > 1 && !trips.any((t) => t.id == e.key && t.route.isNotEmpty)) e.value,
+      ];
       for (final t in shown) {
         final cls = tripClusters(t);
         if (_tripId == null && cls.isNotEmpty) {
@@ -220,6 +253,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             clusterRefs.add((tripId: t.id, cl: cl));
           }
         }
+      }
+      // Cụm ảnh theo toạ độ thật từ server cho các chuyến chưa có chi tiết trên máy.
+      final have = {for (final r in clusterRefs) r.tripId};
+      for (final cl in overview.clusters) {
+        if (have.contains(cl.tripId) || (_tripId != null && _tripId != cl.tripId)) continue;
+        clusterRefs.add((tripId: cl.tripId, cl: (pos: cl.pos, count: cl.count, seed: seedOf(cl.tripId), name: '', placeId: '', day: 1, t: 0, photos: const [])));
       }
       clusters = [for (final r in clusterRefs) (pos: r.cl.pos, count: r.cl.count, seed: r.cl.seed)];
       current = _showMe ? const LatLng(11.9404, 108.4583) : null;
