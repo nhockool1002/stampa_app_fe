@@ -63,7 +63,7 @@ flutter run --dart-define-from-file=env/dev.json
 - **Phiên đăng nhập:**
   - Bearer JWT 1 giờ, lưu trong Keychain / Keystore (`flutter_secure_storage`).
   - Khi gần hết hạn hoặc gặp `AUTH_USER_TOKEN_INVALID`, app tự gọi `AUTH_REFRESH_TOKEN` (xoay vòng refresh token) rồi gửi lại request.
-- **Đăng nhập:** tài khoản thường (`AUTH_REGISTER`, `AUTH_LOGIN_PASSWORD`), **chờ backend mở** `/auth/register` và `/auth/login`.
+- **Đăng nhập:** tài khoản thường (`AUTH_REGISTER`, `AUTH_LOGIN_PASSWORD`). Server đếm độ dài theo byte UTF-8, xem `lib/core/byte_limit.dart`.
   Apple, Google và mã OTP qua Email tạm ẩn; bật lại bằng `--dart-define=STAMPA_ALT_LOGIN=true`.
 - **Khách** (chưa đăng nhập):
   - Hộ chiếu, hành trình và dấu được lưu trên máy.
@@ -86,6 +86,7 @@ flutter run --dart-define-from-file=env/dev.json
   ```bash
   flutter test test/live_api_test.dart --dart-define-from-file=env/dev.json
   flutter test test/live_catalog_test.dart --dart-define-from-file=env/dev.json   # danh mục + SVG trên R2
+  flutter test test/live_account_test.dart --dart-define-from-file=env/dev.json --dart-define=STAMPA_LIVE_WRITE=true   # CÓ GHI DỮ LIỆU: tạo rồi yêu cầu xoá 2 tài khoản thử
   ```
 
 ## Phần còn giả lập / chờ backend

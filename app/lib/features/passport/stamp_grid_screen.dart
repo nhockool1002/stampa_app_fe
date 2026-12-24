@@ -159,7 +159,7 @@ class _StampTile extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               child: Opacity(
                 opacity: visited ? 1 : .3,
-                child: ClipOval(child: PhotoBox(seed: dest.slug.hashCode, grayscale: !visited, radius: 999)),
+                child: ClipOval(child: PhotoBox(seed: dest.slug.hashCode, url: stamp?.coverUrl, grayscale: !visited, radius: 999)),
               ),
             ),
           )
@@ -254,7 +254,7 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
     // GET_STAMP_DETAIL: chuyến gắn với con dấu — bổ sung khi danh sách trên máy không có. Lỗi thì giữ dữ liệu sẵn có.
     final detailAsync = ref.watch(stampDetailProvider(d.slug));
     final detail = detailAsync.value;
-    final more = [for (final t in detail?.trips ?? const <({String id, String title, DateTime? startedAt, int days, double distanceKm})>[]) if (!trips.any((x) => x.id == t.id)) t];
+    final more = [for (final t in detail?.trips ?? const <({String id, String title, DateTime? startedAt, int days, double distanceKm, String? coverUrl})>[]) if (!trips.any((x) => x.id == t.id)) t];
     final count = trips.isNotEmpty || more.isNotEmpty ? trips.length + more.length : s.tripsCount;
     return ListView(controller: widget.scroll, padding: const EdgeInsets.fromLTRB(Space.screen, Space.md, Space.screen, Space.xxxl), children: [
       Center(
@@ -338,7 +338,7 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               minTileHeight: 56,
-              leading: SizedBox.square(dimension: 48, child: PhotoBox(seed: seedOf(t.id), radius: Radii.small)),
+              leading: SizedBox.square(dimension: 48, child: PhotoBox(seed: seedOf(t.id), url: t.coverUrl, radius: Radii.small)),
               title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${fmtInt(t.distanceKm)} km · ${t.days} ngày${t.startedAt == null ? '' : ' · ${dmy(t.startedAt!)}'}', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
               trailing: Icon(Icons.chevron_right, color: c.textSecondary),
@@ -351,7 +351,7 @@ class _StampDetailSheetState extends ConsumerState<_StampDetailSheet> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               minTileHeight: 56,
-              leading: SizedBox.square(dimension: 48, child: PhotoBox(seed: t.coverSeed, radius: Radii.small)),
+              leading: SizedBox.square(dimension: 48, child: PhotoBox(seed: t.coverSeed, url: t.coverUrl, radius: Radii.small)),
               title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${fmtInt(t.distanceKm)} km · ${t.days} ngày · ${dmy(t.startedAt)}', style: context.tt.labelMedium?.copyWith(color: c.textSecondary)),
               trailing: Icon(Icons.chevron_right, color: c.textSecondary),

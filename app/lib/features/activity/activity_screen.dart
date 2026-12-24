@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/byte_limit.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -522,6 +523,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
                     controller: _ctrl,
                     minLines: 1,
                     maxLines: 4,
+                    inputFormatters: const [ByteLimit(500)],
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
                     style: context.tt.bodyMedium,

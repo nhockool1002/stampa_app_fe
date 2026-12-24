@@ -78,7 +78,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Tên người dùng chưa đúng định dạng.'), findsOneWidget);
     expect(find.text('Email chưa đúng định dạng.'), findsOneWidget);
-    expect(find.text('Mật khẩu cần từ 8 đến 64 ký tự.'), findsOneWidget);
+    expect(find.text('Mật khẩu cần ít nhất 8 ký tự.'), findsOneWidget);
     expect(calls, isEmpty);
 
     await t.enterText(find.byKey(const Key('login')), 'An.Binh');

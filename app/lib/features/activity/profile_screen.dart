@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/byte_limit.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -347,11 +348,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ]),
               ),
               const SizedBox(height: Space.md),
-              TextField(controller: nameCtrl, decoration: deco('Tên hiển thị'), textInputAction: TextInputAction.next),
+              TextField(controller: nameCtrl, decoration: deco('Tên hiển thị'), inputFormatters: const [ByteLimit(50)], textInputAction: TextInputAction.next),
               const SizedBox(height: Space.md),
               TextField(controller: userCtrl, decoration: deco('Tên người dùng', prefix: '@', helper: '3–30 ký tự'), maxLength: 30, enabled: ref.read(useApiProvider), autocorrect: false),
               const SizedBox(height: Space.md),
-              TextField(controller: bioCtrl, decoration: deco('Giới thiệu ngắn'), maxLength: 160, maxLines: 3, minLines: 2),
+              TextField(controller: bioCtrl, decoration: deco('Giới thiệu ngắn'), inputFormatters: const [ByteLimit(160)], maxLines: 3, minLines: 2),
               const SizedBox(height: Space.lg),
               SizedBox(
                 width: double.infinity,

@@ -39,19 +39,16 @@ final deviceIdProvider = FutureProvider<String>((ref) async {
   return id;
 });
 
-String _deviceIdSync = '';
-
 final apiClientProvider = Provider<ApiClient>((ref) {
   final sessions = ref.watch(sessionStoreProvider);
-  ref.listen(deviceIdProvider, (_, v) => _deviceIdSync = v.value ?? _deviceIdSync, fireImmediately: true);
   final c = ApiClient(
-    deviceId: _deviceIdSync,
+    deviceId: '',
     platform: apiPlatform,
     appVersion: appVersion,
     loadSession: sessions.load,
     saveSession: sessions.save,
   );
-  c.deviceIdOf = () => _deviceIdSync;
+  c.deviceIdOf = () => ref.read(deviceIdProvider.future);
   c.onSessionExpired = () => ref.invalidate(authProvider);
   return c;
 });
@@ -288,7 +285,7 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
       if (f != null) frames[s.slug] = f;
     }
     return [
-      for (final s in server) MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frames[s.slug] ?? s.frame, tripsCount: s.tripsCount),
+      for (final s in server) MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frames[s.slug] ?? s.frame, tripsCount: s.tripsCount, coverUrl: s.coverUrl),
       for (final c in local)
         if (!server.any((s) => s.slug == c.slug)) MyStamp(slug: c.slug, stampedAt: c.stampedAt, method: c.method, frame: c.frame, tripsCount: c.tripId == null ? 0 : 1),
     ];
@@ -326,7 +323,7 @@ class MyStampsNotifier extends AsyncNotifier<List<MyStamp>> {
   Future<void> setFrame(String slug, String frame) async {
     state = AsyncData([
       for (final s in state.value ?? <MyStamp>[])
-        s.slug == slug ? MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frame, tripsCount: s.tripsCount) : s
+        s.slug == slug ? MyStamp(slug: s.slug, stampedAt: s.stampedAt, method: s.method, frame: frame, tripsCount: s.tripsCount, coverUrl: s.coverUrl) : s
     ]);
     await _store.setFrame('VN', slug, frame);
     await _store.kvSet('frame:VN:$slug', frame);

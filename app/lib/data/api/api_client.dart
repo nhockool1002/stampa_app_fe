@@ -89,9 +89,9 @@ class ApiClient {
   final http.Client _http;
   Future<Session?>? _refreshing;
 
-  /// device_id thật (đọc trễ từ máy) — ưu tiên hơn [deviceId] lúc khởi tạo.
-  String Function()? deviceIdOf;
-  String get _device => (deviceIdOf?.call() ?? '').isNotEmpty ? deviceIdOf!() : deviceId;
+  /// Đọc device_id từ máy. Phải chờ đọc xong: server từ chối làm mới phiên nếu device_id khác lúc đăng nhập.
+  Future<String> Function()? deviceIdOf;
+  Future<String> get _device async => await deviceIdOf?.call() ?? deviceId;
 
   /// Gọi khi phiên hết hạn hẳn (refresh thất bại) — app đưa user về màn đăng nhập.
   void Function()? onSessionExpired;
@@ -148,12 +148,13 @@ class ApiClient {
     final bytes = body == null ? <int>[] : utf8.encode(jsonEncode(body));
     final ts = (DateTime.now().millisecondsSinceEpoch ~/ 1000).toString();
     final nonce = _nonce();
+    final device = await _device;
     final headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       'X-Platform': platform,
       'X-App-Version': appVersion,
-      if (_device.isNotEmpty) 'X-Device-ID': _device,
+      if (device.isNotEmpty) 'X-Device-ID': device,
       'Accept-Language': 'vi',
       if (!proxy) ...{
         'X-App-ID': appId,
@@ -181,12 +182,27 @@ class ApiClient {
       throw ApiException(res.statusCode, 'BAD_RESPONSE', 'Phản hồi không hợp lệ từ máy chủ (HTTP ${res.statusCode}).');
     }
     if (env['success'] == true) return env['data'];
-    final err = ApiException(res.statusCode, '${env['code'] ?? 'UNKNOWN'}', '${env['message'] ?? 'Đã có lỗi xảy ra.'}', requestId: env['request_id'] as String?);
+    final err = ApiException(res.statusCode, '${env['code'] ?? 'UNKNOWN'}', _fieldErrors(env['errors']) ?? '${env['message'] ?? 'Đã có lỗi xảy ra.'}', requestId: env['request_id'] as String?);
     if (auth && err.code == 'AUTH_USER_TOKEN_INVALID' && !retried) {
       final s = await refresh();
       if (s != null) return send(method, path, query: query, body: body, auth: auth, retried: true);
     }
     throw err;
+  }
+
+  static const _fieldNames = {
+    'username': 'Tên người dùng', 'email': 'Email', 'password': 'Mật khẩu', 'login': 'Tên đăng nhập', 'display_name': 'Tên hiển thị',
+    'bio': 'Giới thiệu', 'text': 'Bình luận', 'title': 'Tên chuyến đi', 'otp': 'Mã xác nhận',
+  };
+
+  /// `errors: [{field, reason}]` của VAL_INVALID_PARAMETERS → câu cụ thể cho các ô người dùng tự nhập.
+  static String? _fieldErrors(Object? errors) {
+    if (errors is! List) return null;
+    final lines = [
+      for (final e in errors)
+        if (e is Map && _fieldNames.containsKey(e['field']) && e['reason'] != null) '${_fieldNames[e['field']]}: ${e['reason']}'
+    ];
+    return lines.isEmpty ? null : lines.join('\n');
   }
 
   /// AUTH_REFRESH_TOKEN — gộp các lần gọi đồng thời thành 1.
@@ -196,12 +212,12 @@ class ApiClient {
     final cur = await loadSession();
     if (cur == null) return null;
     try {
-      final d = await send('POST', '/auth/refresh', body: {'refresh_token': cur.refreshToken, 'device_id': _device}, auth: false) as Map<String, dynamic>;
+      final d = await send('POST', '/auth/refresh', body: {'refresh_token': cur.refreshToken, 'device_id': await _device}, auth: false) as Map<String, dynamic>;
       final s = Session.fromAuthData(d);
       await saveSession(s);
       return s;
     } on ApiException catch (e) {
-      if (e.isNetwork) return cur; // mất mạng: giữ phiên cũ
+      if (!e.isAuth) return cur; // mất mạng / server lỗi tạm thời: giữ phiên, lần sau thử lại
       await saveSession(null);
       onSessionExpired?.call();
       return null;

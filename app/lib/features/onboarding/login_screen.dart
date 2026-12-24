@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/api/api_client.dart';
 import '../../data/providers.dart';
 
+import '../../core/byte_limit.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
 
@@ -363,9 +364,12 @@ class _AccountSheetState extends ConsumerState<_AccountSheet> {
                 ),
               ),
               validator: (v) {
-                final n = (v ?? '').length;
+                final p = v ?? '', n = utf8Length(p); // server đếm theo byte
                 if (n == 0) return 'Nhập mật khẩu.';
-                return _register && (n < 8 || n > 64) ? 'Mật khẩu cần từ 8 đến 64 ký tự.' : null;
+                if (!_register) return null;
+                if (n < 8) return 'Mật khẩu cần ít nhất 8 ký tự.';
+                if (n > 64) return p.length > 64 ? 'Mật khẩu tối đa 64 ký tự.' : 'Mật khẩu quá dài: mỗi chữ có dấu tính là 2–3 ký tự.';
+                return null;
               },
             ),
             if (_error != null) ...[

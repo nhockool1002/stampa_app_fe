@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +8,7 @@ import '../../core/theme.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
+import '../../data/trip_actions.dart';
 import '../../widgets/common.dart';
 import '../../widgets/skeleton.dart';
 import '../../widgets/route_map.dart';
@@ -159,18 +162,24 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     );
   }
 
-  void _mock(BuildContext context, String msg, String channel) {
-    // LOG_SHARE_EVENT — thống kê chia sẻ (gửi nền, lỗi bỏ qua).
-    if (ref.read(useApiProvider) && (ref.read(authProvider).value?.signedIn ?? false)) {
-      ref.read(repoProvider).send('LOG_SHARE_EVENT', {
+  /// LOG_SHARE_EVENT — thống kê chia sẻ (gửi nền, lỗi bỏ qua).
+  Future<void> _logShare(String channel) async {
+    try {
+      final repo = ref.read(repoProvider);
+      final body = {
         'source': widget.stampSlug != null ? 'stamp_unlock' : (widget.tripId != null ? 'trip' : 'passport'),
         'format': _ratio == _Ratio.story ? 'story_9_16' : 'post_1_1',
         'template': switch (_tpl) { _Template.paper => 'paper', _Template.night => 'night_atlas', _Template.photo => 'photo_overlay' },
         'channel': channel,
-        if (widget.tripId != null) 'trip_id': widget.tripId,
-        if (widget.stampSlug != null) 'destination_slug': widget.stampSlug,
-      }).catchError((_) => null);
-    }
+        'destination_slug': ?widget.stampSlug,
+      };
+      final trip = widget.tripId == null ? null : await serverTripId(ref.read(offlineStoreProvider), widget.tripId!); // chuyến ghi trên máy có id riêng
+      await repo.send('LOG_SHARE_EVENT', {...body, 'trip_id': ?trip});
+    } catch (_) {}
+  }
+
+  void _mock(BuildContext context, String msg, String channel) {
+    if (ref.read(useApiProvider) && (ref.read(authProvider).value?.signedIn ?? false)) unawaited(_logShare(channel));
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/byte_limit.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/tokens.dart';
@@ -94,7 +95,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: ctx.sc.surface,
         title: const Text('Đổi tên chuyến đi'),
-        content: TextField(controller: ctrl, autofocus: true, maxLength: 80, onSubmitted: (s) => Navigator.pop(ctx, s)),
+        content: TextField(controller: ctrl, autofocus: true, inputFormatters: const [ByteLimit(80)], onSubmitted: (s) => Navigator.pop(ctx, s)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
           FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Lưu')),
@@ -571,6 +572,7 @@ class _Comments extends ConsumerWidget {
         controller: controller,
         minLines: 1,
         maxLines: 4,
+        inputFormatters: const [ByteLimit(500)],
         textInputAction: TextInputAction.send,
         onSubmitted: (_) => onSend(),
         decoration: InputDecoration(

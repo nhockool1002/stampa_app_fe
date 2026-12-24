@@ -66,12 +66,13 @@ class VnRegion {
 
 /// LIST_MY_STAMPS → item
 class MyStamp {
-  const MyStamp({required this.slug, required this.stampedAt, required this.method, required this.frame, required this.tripsCount});
+  const MyStamp({required this.slug, required this.stampedAt, required this.method, required this.frame, required this.tripsCount, this.coverUrl});
+  final String? coverUrl;
   final String slug, method, frame;
   final DateTime stampedAt;
   final int tripsCount;
   factory MyStamp.fromJson(Json j) =>
-      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at']) ?? DateTime.now(), method: j['method'] ?? 'gps_auto', frame: j['frame'] ?? 'C', tripsCount: _i(j['trips_count']));
+      MyStamp(slug: j['slug'], stampedAt: _dt(j['stamped_at']) ?? DateTime.now(), method: j['method'] ?? 'gps_auto', frame: j['frame'] ?? 'C', tripsCount: _i(j['trips_count']), coverUrl: imageUrl(j['cover_photo_url']));
 }
 
 /// GET_PASSPORT_SUMMARY
@@ -581,14 +582,14 @@ class StampDetail {
   final String method;
   final DateTime? stampedAt;
   final int visits;
-  final List<({String id, String title, DateTime? startedAt, int days, double distanceKm})> trips;
+  final List<({String id, String title, DateTime? startedAt, int days, double distanceKm, String? coverUrl})> trips;
   factory StampDetail.fromApi(Json j) => StampDetail(
         method: _s(j['method']),
         stampedAt: _dt(j['stamped_at']),
         visits: _i(j['visits_count']),
         trips: [
           for (final t in (j['trips'] as List? ?? const []))
-            (id: _s(t['trip_id']), title: _s(t['title']), startedAt: _dt(t['started_at']), days: _i(t['days']), distanceKm: _d(t['distance_km']))
+            (id: _s(t['trip_id']), title: _s(t['title']), startedAt: _dt(t['started_at']), days: _i(t['days']), distanceKm: _d(t['distance_km']), coverUrl: imageUrl(t['cover_url']))
         ],
       );
 }

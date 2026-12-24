@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:image/image.dart' as img;
+import 'package:stampa/core/byte_limit.dart';
 import 'package:stampa/data/api/api_client.dart';
 import 'package:stampa/data/api/api_repository.dart';
 import 'package:stampa/data/local/database.dart';
@@ -272,5 +274,55 @@ void main() {
       await c.read(syncProvider.notifier).syncNow();
       expect(await store.pendingCount(), left, reason: reason);
     }
+  });
+
+  test('VAL_INVALID_PARAMETERS: hiện lý do của ô người dùng nhập, bỏ trường kỹ thuật', () async {
+    final api = ApiClient(
+        deviceId: 'd', platform: 'ios', appVersion: 't', appId: 'a', appSecret: 's', baseUrl: 'https://x.test', loadSession: () async => null, saveSession: (_) async {},
+        httpClient: MockClient((_) async => http.Response(
+            jsonEncode({'success': false, 'code': 'VAL_INVALID_PARAMETERS', 'message': 'chung', 'errors': [{'field': 'password', 'reason': 'Quá dài.'}, {'field': 'device_id', 'reason': 'x'}]}), 422,
+            headers: {'content-type': 'application/json; charset=utf-8'})));
+    await expectLater(api.post('/auth/register', auth: false), throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Mật khẩu: Quá dài.')));
+  });
+
+  test('ByteLimit: đếm byte UTF-8, không cắt giữa chữ, không cắt khi bộ gõ đang ghép', () {
+    TextEditingValue v(String t, {TextRange composing = TextRange.empty}) => TextEditingValue(text: t, composing: composing);
+    const f = ByteLimit(5);
+    expect(f.formatEditUpdate(v(''), v('abcde')).text, 'abcde');
+    expect(f.formatEditUpdate(v('abcde'), v('abcdef')).text, 'abcde');
+    expect(f.formatEditUpdate(v(''), v('ệệ')).text, 'ệ');
+    expect(f.formatEditUpdate(v('ệ'), v('ệệ', composing: const TextRange(start: 1, end: 2))).text, 'ệệ');
+  });
+
+  test('Ảnh bìa con dấu: nhận URL, bỏ media id thô', () {
+    expect(MyStamp.fromJson({'slug': 'ha-noi', 'cover_photo_url': 'https://r2.test/a.jpg'}).coverUrl, 'https://r2.test/a.jpg');
+    expect(StampDetail.fromApi({'trips': [{'trip_id': 't', 'cover_url': 'uuid'}]}).trips.single.coverUrl, null);
+  });
+
+  group('Làm mới phiên', () {
+    Future<(Session?, List<Map>)> run(int status, Object body) async {
+      Session? saved = Session(accessToken: 'old', refreshToken: 'r1', accessExpiresAt: DateTime.now().subtract(const Duration(hours: 1)));
+      final sent = <Map>[];
+      final api = ApiClient(
+          deviceId: '', platform: 'ios', appVersion: 't', appId: 'a', appSecret: 's', baseUrl: 'https://x.test', loadSession: () async => saved, saveSession: (s) async => saved = s,
+          httpClient: MockClient((r) async {
+            if (!r.url.path.endsWith('/auth/refresh')) return http.Response('{"success":true,"data":{}}', 200);
+            sent.add(jsonDecode(r.body) as Map);
+            return http.Response(jsonEncode(body), status);
+          }))
+        ..deviceIdOf = () => Future.delayed(const Duration(milliseconds: 20), () => 'dev-12345678'); // máy đọc chậm
+      try {
+        await api.get('/me');
+      } on ApiException catch (_) {}
+      return (saved, sent);
+    }
+
+    test('mở app sau hơn 1 giờ: chờ đọc device_id rồi mới làm mới', () async {
+      final (s, sent) = await run(200, {'success': true, 'data': {'access_token': 'new', 'refresh_token': 'r2', 'access_expires_in': 3600}});
+      expect(sent.single, {'refresh_token': 'r1', 'device_id': 'dev-12345678'});
+      expect(s!.refreshToken, 'r2');
+    });
+    test('server lỗi 500: giữ phiên', () async => expect((await run(500, {'success': false, 'code': 'SYS_INTERNAL_ERROR'})).$1?.refreshToken, 'r1'));
+    test('phiên bị thu hồi: đăng xuất', () async => expect((await run(401, {'success': false, 'code': 'STAMPA_REFRESH_INVALID'})).$1, null));
   });
 }
