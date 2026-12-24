@@ -1,7 +1,11 @@
 import 'dart:convert';
 
 /// Style OpenFreeMap dùng khi server chưa trả `map_styles` hợp lệ (quyết định PM ở stamppaapp#7).
-const defaultMapStyles = (light: 'https://tiles.openfreemap.org/styles/liberty', dark: 'https://tiles.openfreemap.org/styles/dark');
+/// `--dart-define=STAMPA_MAP_BASE=http://localhost:5198`: xem thử gói bản đồ tự dựng (maps/) trước khi đưa lên server.
+const _mapBase = String.fromEnvironment('STAMPA_MAP_BASE');
+const defaultMapStyles = _mapBase == ''
+    ? (light: 'https://tiles.openfreemap.org/styles/liberty', dark: 'https://tiles.openfreemap.org/styles/dark')
+    : (light: '$_mapBase/styles/v1/light.json', dark: '$_mapBase/styles/v1/dark.json');
 const defaultMapAttribution = 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
 
 /// MapLibre chỉ mở được style qua https (server cũ trả `mapbox://`).
@@ -21,11 +25,13 @@ const vnArchipelagos = [
   ),
 ];
 
-const vnLabelSource = 'stampa-vn-archipelagos', vnLabelLayer = 'stampa-vn-archipelagos-label';
+const vnLabelSource = 'stampa-vn-archipelagos', vnLabelLayer = 'stampa-vn-archipelagos-label', vnIslandsLayer = 'stampa-vn-islands-label';
 
 /// Chuẩn hoá style trước khi đưa vào bản đồ:
 /// 1. Hoàng Sa, Trường Sa: ẩn nhãn / ranh giới của dữ liệu gốc (và mọi ranh giới trên biển), thêm nhãn của Việt Nam ở mọi mức zoom.
 /// 2. Nhãn ưu tiên tiếng Việt, rồi chữ Latin.
+///
+/// Style của Stampa (maps/style.mjs, dữ liệu Protomaps) đã có sẵn nhãn tiếng Việt: chỉ áp lại mục 1 làm lớp bảo vệ.
 ///
 /// Ném [FormatException] nếu không bảo đảm được mục 1 — khi đó app không dùng style này.
 String prepareMapStyle(String source, {required bool dark}) {
@@ -38,10 +44,12 @@ String prepareMapStyle(String source, {required bool dark}) {
     for (final a in vnArchipelagos)
       ['!', ['within', {'type': 'Polygon', 'coordinates': [a.ring]}]],
   ];
+  final own = style['metadata'] is Map && (style['metadata'] as Map).containsKey('stampa:schema');
   List? font;
   for (final l in layers) {
-    final symbol = l['type'] == 'symbol', border = l['type'] == 'line' && l['source-layer'] == 'boundary';
+    final symbol = l['type'] == 'symbol', border = l['type'] == 'line' && const {'boundary', 'boundaries'}.contains(l['source-layer']);
     if (!symbol && !border) continue;
+    if (own && l['id'] == vnIslandsLayer) continue; // tên đảo đã duyệt
     final f = l['filter'];
     if (f != null && !isExpressionFilter(f)) throw FormatException('Lớp ${l['id']} dùng bộ lọc kiểu cũ');
     l['filter'] = [
@@ -52,7 +60,8 @@ String prepareMapStyle(String source, {required bool dark}) {
     ];
     final layout = l['layout'];
     if (!symbol || layout is! Map) continue;
-    if (layout['text-font'] case final List t when l['source-layer'] == 'place' && t.every((e) => e is String)) font ??= t;
+    if (layout['text-font'] case final List t when const {'place', 'places'}.contains(l['source-layer']) && t.every((e) => e is String)) font ??= t;
+    if (own) continue;
     if (layout['text-field'] case final t? when jsonEncode(t).contains('name')) {
       layout['text-field'] = ['coalesce', ['get', 'name:vi'], ['get', 'name:latin'], ['get', 'name']];
     }

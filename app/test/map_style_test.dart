@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -63,6 +64,26 @@ void main() {
     final layers = (jsonDecode(prepareMapStyle(jsonEncode(_style()), dark: false))['layers'] as List).cast<Map>();
     expect(layers.firstWhere((l) => l['id'] == 'village')['layout']['text-field'][1], ['get', 'name:vi']);
     expect(layers.firstWhere((l) => l['id'] == 'road')['layout']['text-field'], ['get', 'ref']);
+  });
+
+  test('Gói bản đồ Stampa: vùng quần đảo khớp với app; style tự dựng giữ nhãn riêng, vẫn được lọc', () {
+    final j = jsonDecode(File('../maps/archipelagos.json').readAsStringSync())['archipelagos'] as List;
+    expect(j.length, vnArchipelagos.length);
+    for (final (i, a) in vnArchipelagos.indexed) {
+      expect((j[i]['name'], jsonEncode(j[i]['label']), jsonEncode(j[i]['ring'])), (a.name, jsonEncode(a.label), jsonEncode(a.ring)));
+    }
+    final src = _style()..['metadata'] = {'stampa:schema': 'protomaps-4'};
+    (src['layers'] as List)
+      ..[1]['source-layer'] = 'boundaries'
+      ..[2]['source-layer'] = 'places'
+      ..add({'id': vnIslandsLayer, 'type': 'symbol', 'source': 'x', 'layout': {'text-field': ['get', 'name']}});
+    final layers = (jsonDecode(prepareMapStyle(jsonEncode(src), dark: false))['layers'] as List).cast<Map>();
+    Map of(String id) => layers.firstWhere((l) => l['id'] == id);
+    expect(of('village')['layout']['text-field'], ['get', 'name']);
+    expect(jsonEncode(of('village')['filter']), contains('within'));
+    expect(jsonEncode(of('border')['filter']), contains('within'));
+    expect(of(vnIslandsLayer).containsKey('filter'), isFalse);
+    expect(layers.last['id'], vnLabelLayer);
   });
 
   test('Style không chèn được bộ lọc hai quần đảo thì bị từ chối', () {

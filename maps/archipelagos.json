@@ -1,0 +1,8 @@
+{
+  "note": "Hai vùng quần đảo của Việt Nam. Phải khớp vnArchipelagos trong app/lib/core/map/map_style.dart (có test kiểm).",
+  "archipelagos": [
+    {"name": "Quần đảo Hoàng Sa\n(Việt Nam)", "label": [112.0, 16.4], "ring": [[110.6, 15.3], [113.4, 15.3], [113.4, 17.6], [110.6, 17.6], [110.6, 15.3]]},
+    {"name": "Quần đảo Trường Sa\n(Việt Nam)", "label": [114.2, 9.6], "ring": [[111.0, 6.4], [113.6, 6.4], [115.6, 7.2], [116.8, 9.0], [117.5, 10.5], [117.5, 12.2], [111.0, 12.2], [111.0, 6.4]]}
+  ],
+  "approved_labels": []
+}
