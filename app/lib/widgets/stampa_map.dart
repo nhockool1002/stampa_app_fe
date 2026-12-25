@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
@@ -217,7 +218,7 @@ class _StampaMapState extends ConsumerState<StampaMap> {
             ? const MapGestures(twoFingerDrag: null)
             // Nằm trong trang cuộn mà có cụm ảnh bấm được: một ngón vẫn cuộn trang, hai ngón điều khiển bản đồ.
             : widget.onClusterTap != null
-                ? const MapGestures.cooperative()
+                ? const MapGestures.cooperative(touchHint: 'Dùng hai ngón để di chuyển bản đồ', scrollWheelHint: 'Giữ Ctrl hoặc ⌘ và cuộn để phóng bản đồ', hintBuilder: _hint)
                 : const MapGestures.none(),
       ),
       onMapCreated: (m) => _map = m,
@@ -250,7 +251,7 @@ class _StampaMapState extends ConsumerState<StampaMap> {
             radius: 64,
             maxZoom: 16,
             builder: (_, g) {
-              final pins = [for (final m in g.markers) (m.child as _Pin).cluster];
+              final pins = [for (final m in g.markers) ((m.child as PinPointer).child as _Pin).cluster];
               return ClusterPin(seed: pins.first.seed, count: pins.fold(0, (s, p) => s + p.count), size: 48, selected: false);
             },
           ),
@@ -260,7 +261,10 @@ class _StampaMapState extends ConsumerState<StampaMap> {
               Marker(
                 point: toGeo(widget.clusters[i].pos),
                 size: const Size.square(64),
-                child: _Pin(cluster: widget.clusters[i], selected: i == widget.selectedCluster, onTap: widget.onClusterTap == null ? null : () => widget.onClusterTap!(i)),
+                // Chạm thì tới cụm ảnh; kéo, phóng bắt đầu từ cụm ảnh vẫn điều khiển bản đồ.
+                child: PinPointer(
+                  child: _Pin(cluster: widget.clusters[i], selected: i == widget.selectedCluster, onTap: widget.onClusterTap == null ? null : () => widget.onClusterTap!(i)),
+                ),
               ),
           ],
         ),
@@ -300,6 +304,21 @@ class _StampaMapState extends ConsumerState<StampaMap> {
   int? get _validSelection => switch (widget.selectedCluster) { final i? when i >= 0 && i < widget.clusters.length => i, _ => null };
 }
 
+/// Cú chạm tới [child], nhưng bản đồ phía sau cũng nhận: kéo hoặc phóng bắt đầu từ cụm ảnh vẫn điều khiển bản đồ.
+class PinPointer extends SingleChildRenderObjectWidget {
+  const PinPointer({super.key, required super.child});
+  @override
+  RenderProxyBox createRenderObject(BuildContext context) => _RenderPinPointer();
+}
+
+class _RenderPinPointer extends RenderProxyBox {
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    super.hitTest(result, position: position);
+    return false;
+  }
+}
+
 class _Pin extends StatelessWidget {
   const _Pin({required this.cluster, required this.selected, this.onTap});
   final MapCluster cluster;
@@ -314,6 +333,17 @@ class _Pin extends StatelessWidget {
         ),
       );
 }
+
+/// Gợi ý thao tác nằm sát mép trên: giữa bản đồ thì bị các cụm ảnh che mất.
+Widget _hint(BuildContext context, CooperativeHint _, String text) => Align(
+      alignment: Alignment.topCenter,
+      child: Container(
+        margin: const EdgeInsets.all(Space.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
+        decoration: BoxDecoration(color: context.sc.surface.withValues(alpha: .94), borderRadius: BorderRadius.circular(Radii.pill)),
+        child: Text(text, style: context.tt.labelMedium?.copyWith(color: context.sc.textPrimary)),
+      ),
+    );
 
 class _MapLoading extends StatelessWidget {
   const _MapLoading();

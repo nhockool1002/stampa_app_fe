@@ -231,10 +231,24 @@ final mapHttpProvider = Provider<http.Client>((ref) {
   return c;
 });
 
+/// Bản đồ chờ GET_APP_CONFIG tối đa chừng này.
+const mapConfigWait = Duration(seconds: 4);
+
+/// Cấu hình server trả ở lần mở app trước (ApiStampaRepository lưu lại).
+Future<AppConfig> savedAppConfig(OfflineStore store) async {
+  try {
+    final raw = await store.kvGet('api:app_config');
+    if (raw != null && raw.isNotEmpty) return AppConfig.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  } catch (_) {} // bản lưu hỏng → mặc định
+  return const AppConfig();
+}
+
 /// Style bản đồ sáng / tối đã chuẩn hoá (nhãn Hoàng Sa, Trường Sa). null = không tải được → dùng bản đồ vẽ sẵn.
 final mapStyleProvider = FutureProvider.family<String?, bool>((ref, dark) async {
-  final cfg = await ref.watch(appConfigProvider.future);
-  return loadMapStyle(ref.watch(mapHttpProvider), ref.watch(offlineStoreProvider), cfg.stylesFor(dark: dark), dark: dark);
+  final store = ref.watch(offlineStoreProvider);
+  // API treo thì không bắt bản đồ chờ theo: dùng cấu hình đã lưu lần trước, chưa có thì dùng mặc định.
+  final cfg = await ref.watch(appConfigProvider.future).timeout(mapConfigWait, onTimeout: () => savedAppConfig(store));
+  return loadMapStyle(ref.watch(mapHttpProvider), store, cfg.stylesFor(dark: dark), dark: dark);
 });
 final myCountryStampsProvider = FutureProvider((ref) => ref.watch(repoProvider).myCountryStamps());
 final extremePointsProvider = FutureProvider.family<List<ExtremePoint>, String>((ref, c) => ref.watch(repoProvider).extremePoints(c));

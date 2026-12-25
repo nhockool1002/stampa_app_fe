@@ -44,4 +44,20 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     expect(calls, greaterThan(before));
   });
+
+  testWidgets('TC-404: chạm vào cụm ảnh thì cụm nhận, kéo từ cụm ảnh thì bản đồ phía sau nhận', (t) async {
+    var taps = 0;
+    var dragged = Offset.zero;
+    await t.pumpWidget(MaterialApp(
+      home: Stack(children: [
+        Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onPanUpdate: (d) => dragged += d.delta)),
+        Center(child: PinPointer(child: GestureDetector(onTap: () => taps++, child: const SizedBox.square(dimension: 64, child: ColoredBox(color: Color(0xFF000000)))))),
+      ]),
+    ));
+    await t.tapAt(t.getCenter(find.byType(PinPointer)));
+    expect(taps, 1);
+    await t.dragFrom(t.getCenter(find.byType(PinPointer)), const Offset(120, 40));
+    expect(taps, 1);
+    expect(dragged.dx, greaterThan(60));
+  });
 }
