@@ -69,7 +69,7 @@ for (const name of ['light', 'dark']) {
   const vector = (file) => ({ type: 'vector', url: `pmtiles://${base}/tiles/${version}/${file}.pmtiles`, attribution: 'Protomaps © OpenStreetMap' });
   const text = (id, source, size) => ({
     id, type: 'symbol', source,
-    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-allow-overlap': true, 'text-ignore-placement': true },
+    layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-allow-overlap': true },
     paint: { 'text-color': c.island, 'text-halo-color': c.halo, 'text-halo-width': 1.4 },
   });
   const sources = {
@@ -77,11 +77,15 @@ for (const name of ['light', 'dark']) {
     'stampa-vn': vector('vn'),
     'stampa-vn-archipelagos': points(archipelagos),
   };
-  list.push(text('stampa-vn-archipelagos-label', 'stampa-vn-archipelagos', ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 12, 10, 16]));
   if (approved_labels.length) { // danh sách tên đảo do PM duyệt
     sources['stampa-vn-islands'] = points(approved_labels);
-    list.push({ ...text('stampa-vn-islands-label', 'stampa-vn-islands', 12), minzoom: 8 });
+    const l = text('stampa-vn-islands-label', 'stampa-vn-islands', ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 13]);
+    // Tên dày thì nhường nhau: "Đảo" trước, "Đá", "Cồn", "Bãi" sau; hiện dần khi phóng to.
+    l.layout = { ...l.layout, 'text-allow-overlap': false, 'text-anchor': 'top', 'text-offset': [0, 0.5], 'text-padding': 4, 'symbol-sort-key': ['match', ['slice', ['get', 'name'], 0, 3], 'Đảo', 0, 1] };
+    list.push({ ...l, minzoom: 8 });
   }
+  // Lớp trên cùng được xếp chỗ trước: tên quần đảo luôn hiện, tên khác tránh ra.
+  list.push(text('stampa-vn-archipelagos-label', 'stampa-vn-archipelagos', ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 12, 10, 16]));
   const style = {
     version: 8, name: `Stampa ${name === 'light' ? 'Giấy Hộ chiếu' : 'Night Atlas'}`, metadata: { 'stampa:schema': 'protomaps-4', 'stampa:data': version },
     glyphs: `${base}/fonts/v1/{fontstack}/{range}.pbf`, sprite: `${base}/sprites/v1/${name}`, sources, layers: list,

@@ -36,7 +36,8 @@ Cập nhật dữ liệu: tải thư mục `tiles/<ngày mới>` lên trước, 
 - `archipelagos.json`: hai vùng, trùng với `vnArchipelagos` trong app (có test đối chiếu).
 - `clean.py` bỏ mọi điểm, tên và ranh giới trong hai vùng; `scan.py` quét lại mọi ô ở mọi mức zoom.
 - Style lọc thêm một lần nữa, và app lọc lần thứ ba.
-- Tên từng đảo: chờ PM duyệt. Điền vào `approved_labels` theo dạng `{"name": "…", "label": [kinh độ, vĩ độ]}` rồi dựng lại. Không lấy tên từ nguồn mở.
+- Tên từng đảo (`approved_labels`): nguyên văn theo Danh mục kèm Thông tư 33/2024/TT-BTNMT, hiện từ zoom 8. Chỉ ghi nơi có hình trên bản đồ và một số đá có trong danh mục PM duyệt. Không lấy tên từ nguồn mở.
+- Chỉ đổi tên thì không cần dựng lại dữ liệu: chạy `node style.mjs https://stampa-maps.nhutnm.id.vn . 20261223`, commit 2 tệp trong `maps/styles/v1` rồi backend chép đè lên `styles/v1` ở R2.
 
 ## Xem thử trên máy
 

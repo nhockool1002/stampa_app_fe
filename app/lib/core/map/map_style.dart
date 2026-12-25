@@ -96,7 +96,6 @@ String prepareMapStyle(String source, {required bool dark}) {
       'text-font': font,
       'text-size': ['interpolate', ['linear'], ['zoom'], 3, 9, 6, 12, 10, 16],
       'text-allow-overlap': true,
-      'text-ignore-placement': true,
     },
     'paint': {
       'text-color': dark ? '#E8E6DC' : '#1F4D36',
