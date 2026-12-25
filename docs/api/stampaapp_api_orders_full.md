@@ -1451,7 +1451,7 @@ _Truyền qua query string._
   "features": { "community_feed": true, "group_trip": false, "badges": false, "exif_import": false, "pro": true, "world_scope": true },
   "catalog_version": "2026.12.13",
   "boundaries_version": "2026.12.13",
-  "map_styles": { "dark": "mapbox://styles/stampa/stampa-dark-atlas", "light": "mapbox://styles/stampa/stampa-light-paper" },
+  "map_styles": { "dark": "https://stampa-maps.nhutnm.id.vn/styles/v1/dark.json", "light": "https://stampa-maps.nhutnm.id.vn/styles/v1/light.json" },
   "stamp_cdn_base": "https://cdn.stampa.app/stamps/2026.12.13/",
   "legal": { "terms_url": "https://stampa.app/terms", "privacy_url": "https://stampa.app/privacy", "location_policy_url": "https://stampa.app/location" },
   "support_email": "support@stampa.app"

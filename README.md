@@ -80,7 +80,7 @@ Font **Be Vietnam Pro** · ink-red chỉ dùng tối đa 1 chỗ mỗi màn hìn
 | State | **Riverpod 3** — `Notifier`, `AsyncNotifier`, `FutureProvider.family` |
 | Điều hướng | **go_router 18** — `StatefulShellRoute` 4 tab + route push / modal |
 | Con dấu | `flutter_svg` — SVG từ bộ dấu Stampa, đổi màu mực theo vùng lúc chạy |
-| Bản đồ | Mapbox Maps SDK (đặc tả) · bản mock dùng `RouteMap` tự vẽ |
+| Bản đồ | **MapLibre** (`maplibre` 0.5) — dữ liệu Protomaps tự lưu tại `stampa-maps.nhutnm.id.vn`, dự phòng OpenFreeMap (xem [maps/](maps/README.md)) |
 | Backend | `dev1002-api-center` — workspace `stampaapp`, [67 API order](docs/api/stampaapp_api_orders_full.md) |
 
 ## ✦ Chạy thử
@@ -108,6 +108,7 @@ stampa_app_fe/
 │   ├── lib/data         ApiStampaRepository (57/63 API), bản demo Mock, SQLite, Riverpod
 │   ├── lib/features     onboarding · passport · map · explore · activity · settings · share · pro · system
 │   └── assets/          Con dấu SVG mẫu + dữ liệu giả
+├── maps/                Dựng gói bản đồ PMTiles, hai style và ranh giới tỉnh
 └── docs/
     ├── screens/         Define Screens Document (UI/UX & Component Spec)
     ├── brand/           Bộ nhận diện thương hiệu & Stamp Design Skill
@@ -123,7 +124,8 @@ stampa_app_fe/
 - [x] Đặc tả 20 màn hình & 67 API order
 - [x] Mockup Flutter đủ 20 màn hình trên dữ liệu giả — **v0.1.0**
 - [x] Font nhúng, icon app, splash hoạt cảnh, lưu offline SQLite + hàng đợi đồng bộ
-- [ ] Mapbox (`stampa-dark-atlas` / `stampa-light-paper`) & GPS nền native
+- [x] Bản đồ thật bằng MapLibre, giao diện sáng / tối riêng, đúng nhãn Hoàng Sa & Trường Sa, tô màu tỉnh đã đến
+- [ ] GPS nền native
 - [x] Nối API `dev1002-api-center`, đăng nhập Email OTP, skeleton khi tải — **v0.3.0**
 - [x] Tải ảnh lên, sửa / xoá chuyến, danh sách theo dõi, nhập dữ liệu khách — 57/63 API có màn hình sử dụng
 - [ ] Đăng nhập Apple / Google

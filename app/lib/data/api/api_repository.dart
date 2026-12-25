@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 
+import '../../core/map/boundaries.dart';
 import '../local/offline_store.dart';
 import '../app_config.dart';
 import '../models.dart';
@@ -64,6 +67,39 @@ class ApiStampaRepository implements StampaRepository {
       final raw = await store.kvGet('api:app_config');
       if (raw != null && raw.isNotEmpty) return _mem['config'] = jsonDecode(raw) as Json;
       rethrow;
+    }
+  }
+
+  /// GET_BOUNDARY_PACK — trả ngay bản đã lưu hoặc bản đóng sẵn; server có bản mới thì tải ngầm, dùng từ lần mở app sau.
+  @override
+  Future<BoundaryPack> boundaries() async {
+    var pack = await bundled.boundaries();
+    try {
+      final raw = await store.kvGet('boundaries:VN');
+      if (raw != null && raw.isNotEmpty) {
+        final j = jsonDecode(raw) as Json;
+        // Phiên bản đặt theo ngày. App mới cài có thể đóng sẵn bản mới hơn bản đã lưu.
+        if ('${j['version']}'.compareTo(pack.version) > 0) {
+          pack = BoundaryPack.parse(base64Decode(j['data']), version: '${j['version']}', provinceSet: provinceSetOf(j['province_set']));
+        }
+      }
+    } catch (_) {} // bản lưu hỏng → bản đóng sẵn
+    unawaited(refreshBoundaries(pack.version));
+    return pack;
+  }
+
+  Future<void> refreshBoundaries(String have) async {
+    try {
+      final d = await _get('GET_BOUNDARY_PACK', {'country': 'VN', 'version': have});
+      final version = '${d['boundaries_version'] ?? ''}';
+      if (d['unchanged'] == true || version.compareTo(have) <= 0) return;
+      final res = await _cdn.get(Uri.parse('${d['download_url']}')).timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200 || '${sha256.convert(res.bodyBytes)}' != d['sha256']) throw FormatException('HTTP ${res.statusCode} hoặc sai sha256');
+      final set = provinceSetOf(d['province_set']);
+      BoundaryPack.parse(res.bodyBytes, version: version, provinceSet: set); // chỉ lưu bản đọc được
+      await store.kvSet('boundaries:VN', jsonEncode({'version': version, 'province_set': set, 'data': base64Encode(res.bodyBytes)}));
+    } catch (e) {
+      debugPrint('ranh giới tỉnh: $e'); // giữ bản đang dùng
     }
   }
 

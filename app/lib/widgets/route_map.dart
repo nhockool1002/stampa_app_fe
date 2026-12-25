@@ -2,10 +2,14 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/map/map_geo.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
 
 typedef MapCluster = ({LatLng pos, int count, int seed});
+
+/// Đầu mỗi tuyến có ít nhất hai điểm.
+List<LatLng> routeStarts(List<List<LatLng>> routes) => [for (final r in routes) if (r.length > 1) r.first];
 
 /// Lớp phủ đặt theo toạ độ thật trên bản đồ (VD ảnh bật lên khi phát lại).
 typedef MapOverlayBuilder = Widget Function(BuildContext context, Offset Function(LatLng) project, Size size);
@@ -13,8 +17,10 @@ typedef MapOverlayBuilder = Widget Function(BuildContext context, Offset Functio
 /// Bản đồ vẽ sẵn, không cần mạng: nền địa hình tối giản + tuyến 4pt có viền + cụm ảnh tròn + vị trí hiện tại.
 /// Dùng cho màn Giới thiệu, test, và làm đường lùi của StampaMap khi không tải được bản đồ thật.
 class RouteMap extends StatelessWidget {
-  const RouteMap({super.key, required this.routes, this.clusters = const [], this.current, this.padding = 32, this.insets, this.progress = 1, this.onClusterTap, this.selectedCluster, this.overlayBuilder});
+  const RouteMap({super.key, required this.routes, this.starts, this.clusters = const [], this.current, this.padding = 32, this.insets, this.progress = 1, this.onClusterTap, this.selectedCluster, this.overlayBuilder});
   final List<List<LatLng>> routes;
+  /// Điểm xuất phát được đánh dấu; null = đầu mỗi tuyến. Tuyến chia đoạn thì truyền riêng, để chỗ ngắt không thành điểm xuất phát.
+  final List<LatLng>? starts;
   final List<MapCluster> clusters;
   final MapOverlayBuilder? overlayBuilder;
   final LatLng? current;
@@ -34,7 +40,7 @@ class RouteMap extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final proj = _Projector.fit([for (final r in routes) ...r, ...clusters.map((e) => e.pos), ?current], box.biggest, insets ?? EdgeInsets.all(padding));
       return Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _MapPainter(routes, proj, c.mapLand, c.mapWater, c.routeStroke, c.routeCasing, c.borderSubtle, progress))),
+        Positioned.fill(child: CustomPaint(painter: _MapPainter(partsUntil(routes, progress), starts ?? routeStarts(routes), proj, c.mapLand, c.mapWater, c.routeStroke, c.routeCasing, c.borderSubtle, progress))),
         for (final (i, count) in _grouped(proj))
           Builder(builder: (_) {
             final o = proj(clusters[i].pos);
@@ -148,8 +154,9 @@ class _Projector {
 }
 
 class _MapPainter extends CustomPainter {
-  _MapPainter(this.routes, this.proj, this.land, this.water, this.stroke, this.casing, this.grid, this.progress);
+  _MapPainter(this.routes, this.starts, this.proj, this.land, this.water, this.stroke, this.casing, this.grid, this.progress);
   final List<List<LatLng>> routes;
+  final List<LatLng> starts;
   final _Projector proj;
   final Color land, water, stroke, casing, grid;
   final double progress;
@@ -178,9 +185,8 @@ class _MapPainter extends CustomPainter {
     c.drawPath(sea, Paint()..color = water);
     for (final route in routes) {
       if (route.length < 2) continue;
-      final n = max(2, (route.length * progress).round());
       final path = Path()..moveTo(proj(route.first).dx, proj(route.first).dy);
-      for (final p in route.take(n).skip(1)) {
+      for (final p in route.skip(1)) {
         final o = proj(p);
         path.lineTo(o.dx, o.dy);
       }
@@ -196,9 +202,10 @@ class _MapPainter extends CustomPainter {
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round);
-      final start = proj(route.first);
-      c.drawCircle(start, 6, Paint()..color = casing);
-      c.drawCircle(start, 4, Paint()..color = stroke);
+    }
+    for (final p in starts) {
+      c.drawCircle(proj(p), 6, Paint()..color = casing);
+      c.drawCircle(proj(p), 4, Paint()..color = stroke);
     }
   }
 

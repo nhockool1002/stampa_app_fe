@@ -16,6 +16,30 @@ int seedOf(String? id) => (id ?? '').codeUnits.fold(7, (a, c) => (a * 31 + c) & 
 /// route_preview / polyline của API: mảng [[lat,lng],...] (bản import có thể là {"encoded":...}).
 List<LatLng> routeOf(Object? v) => v is List ? [for (final p in v) if (p is List && p.length >= 2) LatLng.fromList(p)] : const [];
 
+/// `route.segments`: các đoạn rời nhau, bị cắt ở chỗ tạm dừng hoặc vùng ẩn quanh nhà.
+List<List<LatLng>> segmentsOf(Object? v) => v is List ? [for (final s in v.map(routeOf)) if (s.length > 1) s] : const [];
+
+/// Cắt [track] (replay_track, một dải liền) tại các chỗ ngắt giữa [segments].
+/// Không tìm được chỗ ngắt tương ứng (lệch quá ~1 km) thì trả thẳng [segments].
+List<List<LatLng>> cutTrack(List<LatLng> track, List<List<LatLng>> segments) {
+  if (segments.length < 2) return [track];
+  double d(LatLng a, LatLng b) => (a.lat - b.lat).abs() + (a.lng - b.lng).abs();
+  final out = <List<LatLng>>[];
+  var from = 0;
+  for (var s = 0; s + 1 < segments.length; s++) {
+    final end = segments[s].last, next = segments[s + 1].first;
+    var best = -1, gap = .01;
+    for (var i = from; i + 1 < track.length; i++) {
+      final g = d(track[i], end) + d(track[i + 1], next);
+      if (g < gap) (best, gap) = (i, g);
+    }
+    if (best < 0) return segments;
+    out.add(track.sublist(from, best + 1));
+    from = best + 1;
+  }
+  return [...out, track.sublist(from)];
+}
+
 class LatLng {
   const LatLng(this.lat, this.lng);
   final double lat, lng;
@@ -184,7 +208,7 @@ class TripDay {
 /// LIST_MY_TRIPS / GET_TRIP_DETAIL
 class Trip {
   const Trip(
-      {required this.id, required this.title, required this.visibility, required this.startedAt, required this.endedAt, required this.days, required this.distanceKm, required this.movingSeconds, required this.stamps, required this.likes, required this.comments, required this.route, required this.dayDetails, required this.photosCount, required this.coverSeed, this.isMine = true, this.isLocal = false, this.coverUrl});
+      {required this.id, required this.title, required this.visibility, required this.startedAt, required this.endedAt, required this.days, required this.distanceKm, required this.movingSeconds, required this.stamps, required this.likes, required this.comments, required this.route, required this.dayDetails, required this.photosCount, required this.coverSeed, this.isMine = true, this.isLocal = false, this.coverUrl, this._parts});
   final String? coverUrl;
   final String id, title, visibility;
   final bool isMine; // chuyến của tài khoản đang đăng nhập
@@ -194,12 +218,16 @@ class Trip {
   final double distanceKm;
   final List<String> stamps;
   final List<LatLng> route;
+  final List<List<LatLng>>? _parts;
+
+  /// [route] chia thành các đoạn rời để vẽ; nối lại thì đúng bằng [route].
+  List<List<LatLng>> get parts => _parts ?? [route];
   final List<TripDay> dayDetails;
 
   Trip copyWith({List<TripDay>? dayDetails, int? photosCount}) => Trip(
       id: id, title: title, visibility: visibility, startedAt: startedAt, endedAt: endedAt, days: days, distanceKm: distanceKm, movingSeconds: movingSeconds,
       stamps: stamps, likes: likes, comments: comments, route: route, dayDetails: dayDetails ?? this.dayDetails, photosCount: photosCount ?? this.photosCount,
-      coverSeed: coverSeed, isMine: isMine, isLocal: isLocal, coverUrl: coverUrl);
+      coverSeed: coverSeed, isMine: isMine, isLocal: isLocal, coverUrl: coverUrl, parts: _parts);
 
   factory Trip.fromJson(Json j) => Trip(
         id: j['trip_id'],
@@ -248,6 +276,13 @@ class Trip {
     final route = j['route'] as Map? ?? const {};
     final replay = j['replay_track'];
     final days = j['days'] as List? ?? const [];
+    final track = [if (replay is List) for (final p in replay) if (p is List && p.length >= 3) LatLng(_d(p[1]), _d(p[2]))];
+    final segments = segmentsOf(route['segments']);
+    final parts = segments.isEmpty
+        ? [track.isNotEmpty ? track : routeOf(route['z14'] ?? route['z10'] ?? route['z6'])]
+        : track.isEmpty
+            ? segments
+            : cutTrack(track, segments);
     return Trip(
       id: _s(j['trip_id']),
       title: _s(j['title']).isEmpty ? 'Hành trình' : _s(j['title']),
@@ -260,9 +295,8 @@ class Trip {
       stamps: [for (final s in (j['stamps'] as List? ?? const [])) s is Map ? _s(s['slug']) : '$s'],
       likes: _i(j['likes_count']),
       comments: _i(j['comments_count']),
-      route: replay is List && replay.isNotEmpty
-          ? [for (final p in replay) if (p is List && p.length >= 3) LatLng(_d(p[1]), _d(p[2]))]
-          : routeOf(route['z14'] ?? route['z10'] ?? route['z6']),
+      route: parts.length == 1 ? parts.single : [for (final p in parts) ...p],
+      parts: parts,
       dayDetails: [
         for (final d in days)
           TripDay(_i(d['day']), _dt(d['date']) ?? start, _d(d['distance_km']), [

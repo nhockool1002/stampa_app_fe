@@ -229,7 +229,8 @@ class _ReplayFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.sc;
     final route = trip.route;
-    final head = route.isEmpty ? null : routeUntil(route, progress).last;
+    // Tuyến một điểm thì không có đoạn nào để vẽ.
+    final head = route.isEmpty ? null : partsUntil(trip.parts, progress).lastOrNull?.last ?? route.first;
     final passed = [for (var i = 0; i < clusters.length; i++) if (clusters[i].t <= progress + 1e-6) i];
     int? active;
     if (passed.isNotEmpty && progress - clusters[passed.last].t < .12) active = passed.last;
@@ -237,7 +238,8 @@ class _ReplayFrame extends StatelessWidget {
     return Stack(children: [
         Positioned.fill(
           child: StampaMap(
-            routes: [route],
+            routes: trip.parts,
+            starts: [?route.firstOrNull],
             interactive: false,
             // Đang phát hoặc tua giữa chừng: bám đầu tuyến; đầu và cuối: thấy toàn tuyến.
             follow: progress > 0 && progress < 1 ? head : null,

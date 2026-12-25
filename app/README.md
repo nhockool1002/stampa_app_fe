@@ -8,7 +8,7 @@ lib/
   core/      tokens.dart (semantic color tokens Night Atlas / Giấy Hộ chiếu, màu vùng, mực con dấu), theme.dart, format.dart
   data/      models.dart (khớp API order), repository.dart (Mock ↔ API), providers.dart (Riverpod)
   data/local database.dart (drift/SQLite: LocalTrips, TrackPoints, StampClaims, WishlistItems, SyncQueue, KvCache), offline_store.dart
-  widgets/   StampView, RouteMap (bản đồ giả thay Mapbox), VnDotMap, TripCard, StatTile, PillSegment, TopicChip, PhotoBox…
+  widgets/   StampView, StampaMap (bản đồ MapLibre dùng chung), RouteMap (bản vẽ sẵn khi không tải được bản đồ), VnDotMap, TripCard, StatTile, PillSegment, TopicChip, PhotoBox…
   features/  onboarding · passport · map · explore · activity · settings · share · pro · system
 assets/
   stamps/    con dấu SVG mẫu (63 tỉnh VN × 4 khuôn + 238 dấu quốc gia) — template §INK§ §ACC§ §DATE§
@@ -91,7 +91,7 @@ flutter run --dart-define-from-file=env/dev.json
 
 ## Phần còn giả lập / chờ backend
 
-- **Bản đồ:** `RouteMap` tự vẽ. Bước tiếp: `mapbox_maps_flutter` + access token.
+- **Ranh giới tỉnh:** app đóng sẵn `assets/map/vn_boundaries.geojson.gz` (dựng bằng `maps/boundaries.py`) để tô màu tỉnh đã đến; server có bản mới hơn (`GET_BOUNDARY_PACK`) thì tải ngầm, dùng từ lần mở sau. Chưa dùng để nhận tỉnh khi check-in.
 - **GPS nền:** điểm GPS giả, nhưng lưu thật vào SQLite và đồng bộ thật. Bước tiếp: module native lấy vị trí nền.
 - **Ảnh:** ảnh thêm từ máy được xoay, thu nhỏ, **xoá EXIF** rồi vào hàng đợi (`UPLOAD_TRIP_PHOTO` = `REQUEST_MEDIA_UPLOAD` → PUT → `ATTACH_TRIP_PHOTOS`).
   Ảnh từ server là URL presigned hết hạn sau 1 giờ; `cached_network_image` lưu theo đường dẫn (bỏ chữ ký) và bị xoá khi đăng xuất. Ảnh trên máy được ưu tiên, tải lỗi thì vẽ ảnh giữ chỗ.

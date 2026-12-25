@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import 'models.dart';
+import '../core/map/boundaries.dart';
 import 'province_set.dart';
 
 /// SVG con dấu: [template] = true nếu là template đóng gói (còn §INK§/§ACC§/§DATE§), false = SVG hoàn chỉnh từ R2.
@@ -30,6 +31,9 @@ abstract class StampaRepository {
 
   /// GET_APP_CONFIG (bản demo: cấu hình giả).
   Future<Json> appConfig();
+
+  /// Ranh giới tỉnh Việt Nam (GET_BOUNDARY_PACK).
+  Future<BoundaryPack> boundaries();
   Future<Profile> me();
   Future<PassportSummary> passportSummary({required bool world});
   Future<List<Destination>> destinations(String country);
@@ -63,6 +67,12 @@ class MockStampaRepository implements StampaRepository {
   Future<Json> appConfig() async => {
         'province_sets': {'VN': provinceSet},
       };
+
+  @override
+  Future<BoundaryPack> boundaries() async {
+    final d = await rootBundle.load(BoundaryPack.bundledAsset);
+    return BoundaryPack.parse(d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes), version: BoundaryPack.bundledVersion);
+  }
 
   final _cache = <String, dynamic>{};
 

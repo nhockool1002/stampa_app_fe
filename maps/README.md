@@ -46,3 +46,13 @@ maps/build.sh 20261223 http://localhost:5198 && python3 maps/serve.py 5198
 ```
 
 Chạy app với `--dart-define=STAMPA_MAP_BASE=http://localhost:5198`. Dựng lại gói thì phải khởi động lại `serve.py`.
+
+## Ranh giới tỉnh
+
+`boundaries.py` dựng gói ranh giới đóng sẵn trong app từ tệp của `GET_BOUNDARY_PACK` (nguồn [geoBoundaries](https://www.geoboundaries.org/), bắt buộc ghi nguồn). Gói gốc đặt lệch các đảo ở Hoàng Sa và thiếu phần lớn Trường Sa, nên script thay bằng vùng bán kính 3 km quanh 62 đảo, đá đã duyệt trong `archipelagos.json`.
+
+```bash
+python3 maps/boundaries.py VN.geojson.gz app/assets/map/vn_boundaries.geojson.gz
+```
+
+Khi dựng từ bản mới của server, sửa `BoundaryPack.bundledVersion` cho khớp `boundaries_version`.

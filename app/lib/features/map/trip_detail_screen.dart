@@ -157,7 +157,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
           child: Stack(children: [
             Positioned.fill(
               child: StampaMap(
-                routes: [t.route],
+                routes: t.parts, starts: [?t.route.firstOrNull],
                 clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)],
                 insets: EdgeInsets.fromLTRB(48, MediaQuery.paddingOf(ctx).top + 64, 48, MediaQuery.paddingOf(ctx).bottom + 48),
                 attributionInsets: EdgeInsets.fromLTRB(Space.sm, 0, Space.sm, MediaQuery.paddingOf(ctx).bottom + 6),
@@ -259,7 +259,7 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
                 child: Stack(children: [
                   Positioned.fill(
                     child: ExcludeSemantics(
-                      child: StampaMap(interactive: false, attributionInsets: const EdgeInsets.fromLTRB(6, 0, 56, 6), routes: [t.route], clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)], padding: 36),
+                      child: StampaMap(interactive: false, attributionInsets: const EdgeInsets.fromLTRB(6, 0, 56, 6), routes: t.parts, starts: [?t.route.firstOrNull], clusters: [for (final cl in tripClusters(t)) (pos: cl.pos, count: cl.count, seed: cl.seed)], padding: 36),
                     ),
                   ),
                   Positioned(

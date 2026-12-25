@@ -2,7 +2,7 @@
 
 > **Sản phẩm:** Stampa — Your E-Passport Memories  
 > **Phiên bản tài liệu:** v1.0 (MVP Việt Nam + Nền tảng Mở rộng Quốc tế)  
-> **Nền tảng:** iOS & Android (Flutter + Native GPS Module + Mapbox Maps SDK)  
+> **Nền tảng:** iOS & Android (Flutter + Native GPS Module + MapLibre)  
 > **Ngôn ngữ thiết kế:** Chế độ tối mặc định (*Night Atlas*) & Chế độ sáng (*Giấy Hộ chiếu*)  
 > **Đối tượng sử dụng tài liệu:** Product Owner, UI/UX Designer (Figma), Mobile Dev (Flutter), QA
 
@@ -25,7 +25,7 @@ Stampa App
 │   └── SCR-06: [Modal] Khoảnh khắc Đóng dấu (Animation 400ms)
 │
 ├── [TAB 2] Bản đồ (Map) ────────────────────────────────────
-│   ├── SCR-07: Bản đồ Hành trình Chính (Mapbox + Cụm ảnh + Thẻ ngày)
+│   ├── SCR-07: Bản đồ Hành trình Chính (MapLibre + Cụm ảnh + Thẻ ngày)
 │   ├── SCR-08: [Sheet] Ghi Hành trình GPS Nền (Live / Offline)
 │   ├── SCR-09: Phát lại Hành trình (3D Flyover) & Xuất Video 9:16
 │   └── SCR-10: Chi tiết Chuyến đi (Timeline ngày, Ảnh, Nhập EXIF)
@@ -92,7 +92,7 @@ Stampa hỗ trợ đầy đủ **2 chế độ giao diện** theo thiết lập 
 | `brand.accent` | `#7CC49A` (`mint-trail`) | `#1F4D36` (`forest-stamp`) | Tuyến đường, số liệu nổi bật, icon đang chọn |
 | `brand.celebrate` | `#D9553F` (`ink-red`) | `#D9553F` (`ink-red`) | **Tối đa 1 chỗ/màn hình:** Dấu mới, ăn mừng, CTA ghi hình |
 | `state.unvisited` | `#3A3F3B` + Grayscale 100% | `#C9C3B6` + Grayscale 100% | Tỉnh/quốc gia/ảnh chưa đến |
-| `map.route.stroke` | `#7CC49A` (dày 4pt, viền `#121412`) | `#1F4D36` (dày 4pt, viền `#F4EFE4`) | Tuyến đường GPS trên bản đồ Mapbox |
+| `map.route.stroke` | `#7CC49A` (dày 4pt, viền `#121412`) | `#1F4D36` (dày 4pt, viền `#F4EFE4`) | Tuyến đường GPS trên bản đồ |
 | `map.region.fill` | Màu vùng Pastel (Opacity `60%`) | Màu vùng Pastel (Opacity `55%`) | Tô màu vùng/tỉnh/châu lục đã đến |
 | `scrim.overlay` | `rgba(12, 14, 12, 0.72)` | `rgba(24, 28, 25, 0.48)` | Lớp phủ nền phía sau Modal / Bottom Sheet |
 
@@ -204,8 +204,8 @@ Stampa hỗ trợ đầy đủ **2 chế độ giao diện** theo thiết lập 
 
 #### `SCR-07`: Bản đồ Hành trình Chính *(Tab Root)*
 - **Mục tiêu:** Kể lại các chuyến đi bằng hình ảnh trực quan ngay trên bản đồ vệ tinh/địa hình.
-- **Thành phần (Full-bleed Mapbox):**
-  - **Bản đồ Mapbox tuỳ biến:** Tự động đổi giữa *Mapbox Dark Atlas Style* (Dark Mode) và *Mapbox Paper Topo Style* (Light Mode).
+- **Thành phần (Full-bleed MapLibre):**
+  - **Bản đồ MapLibre tuỳ biến:** Tự động đổi giữa style Night Atlas (Dark Mode) và Paper Topo (Light Mode); tỉnh đã đến được tô theo màu vùng.
   - **Tuyến đường:** Đường vẽ `mint-trail` (`#7CC49A` trên tối, `#1F4D36` trên sáng) dày `4 pt` có viền tương phản.
   - **Cụm ảnh tròn (`Map Photo Cluster Pin`):** Ảnh cắt tròn `48×48 pt`, viền nổi, kèm badge số đếm ảnh ở góc trên phải.
   - **Cụm điều khiển nổi (Floating Controls — góc phải):**
@@ -231,7 +231,7 @@ Stampa hỗ trợ đầy đủ **2 chế độ giao diện** theo thiết lập 
 #### `SCR-09`: Phát lại Hành trình & Xuất Video 9:16
 - **Mục tiêu:** Biến chuyến đi thành câu chuyện chuyển động dễ chia sẻ lên TikTok / Reels / Stories.
 - **Thành phần:**
-  - Camera Mapbox 3D tự động bay dọc theo tuyến đường `mint-trail`.
+  - Camera tự động bay dọc theo tuyến đường `mint-trail`.
   - Khi đi qua các cụm ảnh, ảnh bật lên (pop-up) tại đúng vị trí trên bản đồ kèm tên địa danh & số km tăng dần theo thời gian thực.
   - Thanh điều khiển dưới cùng: Nút Play/Pause, tốc độ (`1×` / `2×`), chọn tỷ lệ xuất (`9:16 Dọc` | `1:1 Vuông`), nút `Xuất Video` (gắn watermark con dấu Stampa).
 
@@ -386,7 +386,7 @@ Tất cả các component tuân thủ lưới `4 pt`, icon nét `1.5 pt` đầu 
 ### 4.8. `Draggable Bottom Sheet`
 - **Cấu trúc:** Bo góc trên `24 pt`, có thanh kéo (`grab handle` `36×4 pt`, màu `border.subtle`) chính giữa phía trên.
 - **3 điểm dừng (Detents):** `Peek (18%)`, `Half (50%)`, `Full (90%)`.
-- **Dark / Light:** Nền `bg.surface` với viền trên `1 pt border.subtle` để tách biệt rõ khỏi bản đồ Mapbox phía dưới.
+- **Dark / Light:** Nền `bg.surface` với viền trên `1 pt border.subtle` để tách biệt rõ khỏi bản đồ phía dưới.
 
 ### 4.9. `FAQ Accordion`
 - **Cấu trúc:** Danh sách thẻ bo góc `16 pt`, mỗi mục gồm câu hỏi (`15 pt SemiBold`) + icon mũi tên xoay `180°` trong `200 ms` khi mở, phần trả lời dùng `Body 15–16 pt` màu `text.secondary`.
@@ -419,5 +419,5 @@ Tất cả các component tuân thủ lưới `4 pt`, icon nét `1.5 pt` đầu 
 - [ ] Xuất đủ 2 bộ **Figma Variables** (`Dark / Night Atlas` và `Light / Paper`) đồng bộ tên token sang file `theme_tokens.dart`.
 - [ ] Thiết kế đầy đủ **20 màn hình** ở cả 2 chế độ Sáng / Tối kèm các trạng thái Empty & Offline.
 - [ ] Đóng gói file **Lottie / Rive** cho animation đóng dấu `400 ms` và âm thanh `.wav/.ogg` tiếng `"cộp"`.
-- [ ] Cấu hình 2 style bản đồ trên **Mapbox Studio** (`stampa-dark-atlas` và `stampa-light-paper`) với đầy đủ Hoàng Sa & Trường Sa cho thị trường Việt Nam.
+- [x] Dựng 2 style bản đồ MapLibre (`maps/styles/v1/dark.json` và `light.json`) với đầy đủ Hoàng Sa & Trường Sa cho thị trường Việt Nam.
 - [ ] Dựng Prototype bấm được cho luồng chính (`Onboarding → Bản đồ → Ghi hành trình → Đóng dấu → Hộ chiếu`) để kiểm thử với 20 người dùng ở Giai đoạn 0 (mục tiêu $\ge 70\%$ hiểu ngay ẩn dụ con dấu).

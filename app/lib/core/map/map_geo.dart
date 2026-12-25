@@ -26,6 +26,20 @@ GeoBox? boundsOf(Iterable<LatLng> pts, {double minSpan = .02}) {
 /// Toàn Việt Nam, gồm Hoàng Sa và Trường Sa.
 const vietnamPoints = [LatLng(8.3, 102.1), LatLng(23.4, 114.4)];
 
+/// Như [routeUntil] cho tuyến gồm nhiều đoạn rời: tiến độ tính trên cả tuyến, chỗ ngắt thì nhảy qua chứ không vẽ đường nối.
+List<List<LatLng>> partsUntil(List<List<LatLng>> parts, double progress) {
+  if (progress >= 1) return parts;
+  final x = progress.clamp(0.0, 1.0) * (parts.fold(0, (s, p) => s + p.length) - 1);
+  final out = <List<LatLng>>[];
+  var start = 0;
+  for (final p in parts) {
+    if (start > x) break;
+    if (p.length > 1) out.add(routeUntil(p, (x - start) / (p.length - 1)));
+    start += p.length;
+  }
+  return out;
+}
+
 /// Phần tuyến đã đi ở tiến độ 0..1, điểm cuối nội suy để chuyển động mượt.
 List<LatLng> routeUntil(List<LatLng> route, double progress) {
   if (route.length < 2 || progress >= 1) return route;

@@ -176,13 +176,13 @@ const S=[
 ['P3','API','Giới hạn 10 check-in thủ công/ngày','Đóng dấu thủ công 11 lần trong ngày','Lần 11 bị từ chối, app báo nhẹ nhàng','CLAIM_STAMP'],
 ]},
 {c:'SCR-07',n:'Bản đồ Hành trình',g:'Tab Bản đồ',r:'/map',t:[
-['P1','Chức năng','Hiện tuyến các chuyến đã đi','Đăng nhập có chuyến;Mở tab Bản đồ','Tuyến mint dày 4 pt, có viền; mỗi chuyến một cụm ảnh','LIST_MY_TRIPS, GET_MAP_OVERVIEW','Bản đồ đang là RouteMap tự vẽ, chưa có Mapbox'],
+['P1','Chức năng','Hiện tuyến các chuyến đã đi','Đăng nhập có chuyến;Mở tab Bản đồ','Tuyến mint dày 4 pt, có viền; mỗi chuyến một cụm ảnh','LIST_MY_TRIPS, GET_MAP_OVERVIEW','Bản đồ thật bằng MapLibre; chi tiết ở nghiem_thu_ban_do.md'],
 ['P1','Chức năng','Lọc 1 chuyến','Chọn một chuyến ở thanh lọc trên','Chỉ hiện tuyến chuyến đó, bản đồ fit vào tuyến'],
 ['P2','UI','Tuyến không bị bottom sheet che','Mở sheet nửa màn','Tuyến được canh trong vùng nhìn thấy phía trên sheet'],
 ['P2','Chức năng','Nút Phát lại','Bấm Play','Mở SCR-09 của chuyến đang chọn'],
 ['P2','Skeleton','Danh sách chuyến trong sheet','Mở khi mạng chậm','Danh sách shimmer thay vì vòng xoay'],
 ['P2','Chức năng','Trạng thái rỗng','Tài khoản mới','Hiện trạng thái trống kèm CTA Ghi hành trình'],
-['P3','Chức năng','Lớp bản đồ & định vị','Đổi lớp Vệ tinh/Địa hình/Tối giản;Bấm định vị','Đổi style; camera về vị trí hiện tại','','Chờ Mapbox'],
+['P3','Chức năng','Lớp bản đồ & định vị','Đổi lớp Vệ tinh/Địa hình/Tối giản;Bấm định vị','Đổi style; camera về vị trí hiện tại','','Lớp Vệ tinh, Địa hình đang ẩn theo quyết định PM; định vị chờ GPS thật'],
 ]},
 {c:'SCR-08',n:'Ghi Hành trình GPS',g:'Tab Bản đồ',r:'/map (sheet)',t:[
 ['P1','Chức năng','Bắt đầu ghi','Bấm FAB Ghi hành trình','FAB thành viên thuốc đỏ nhấp nháy; chỉ số km, thời gian, độ cao chạy','START_TRIP','GPS đang mô phỏng, chưa có module nền native'],

@@ -248,6 +248,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     final topInset = MediaQuery.paddingOf(context).top, sheet = MediaQuery.sizeOf(context).height * _peek;
     final map = StampaMap(
       routes: routes,
+      areas: ref.watch(visitedAreasProvider).value ?? const [],
       clusters: clusters,
       current: current,
       insets: EdgeInsets.fromLTRB(40, topInset + 72, 76, sheet + 96),

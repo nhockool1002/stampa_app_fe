@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform, debugPrint;
 
+import '../core/map/boundaries.dart';
+import '../core/tokens.dart';
 import 'api/api_client.dart';
 import 'api/api_repository.dart';
 import 'api/session_store.dart';
@@ -229,6 +231,21 @@ final mapHttpProvider = Provider<http.Client>((ref) {
   final c = http.Client();
   ref.onDispose(c.close);
   return c;
+});
+
+final boundariesProvider = FutureProvider<BoundaryPack>((ref) => ref.watch(repoProvider).boundaries());
+
+/// Tỉnh đã có con dấu, tô theo màu vùng như bản đồ ở Hộ chiếu. Gói ranh giới của bộ danh mục khác thì không tô.
+final visitedAreasProvider = FutureProvider<List<MapArea>>((ref) async {
+  final stamped = {for (final s in await ref.watch(myStampsProvider.future)) s.slug};
+  if (stamped.isEmpty) return const [];
+  final pack = await ref.watch(boundariesProvider.future);
+  if (pack.provinceSet != (await ref.watch(provinceCatalogProvider.future)).set) return const [];
+  return [
+    for (final r in await ref.watch(vnRegionsProvider.future))
+      if ([for (final p in r.provinces) if (stamped.contains(p.slug)) ...?pack.shapes[p.slug]] case final shapes when shapes.isNotEmpty)
+        (color: RegionColors.forVnRegion(r.code), shapes: shapes),
+  ];
 });
 
 /// Bản đồ chờ GET_APP_CONFIG tối đa chừng này.

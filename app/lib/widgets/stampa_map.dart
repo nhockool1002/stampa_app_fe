@@ -7,6 +7,7 @@ import 'package:maplibre/maplibre.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/map/boundaries.dart';
 import '../core/map/map_geo.dart';
 import '../core/map/map_style.dart';
 import '../core/theme.dart';
@@ -22,6 +23,8 @@ class StampaMap extends ConsumerStatefulWidget {
   const StampaMap({
     super.key,
     required this.routes,
+    this.starts,
+    this.areas = const [],
     this.clusters = const [],
     this.current,
     this.padding = 32,
@@ -38,6 +41,12 @@ class StampaMap extends ConsumerStatefulWidget {
   });
 
   final List<List<LatLng>> routes;
+
+  /// Điểm xuất phát được đánh dấu; null = đầu mỗi tuyến (xem [RouteMap.starts]).
+  final List<LatLng>? starts;
+
+  /// Vùng tô màu dưới nhãn (tỉnh đã đến).
+  final List<MapArea> areas;
   final List<MapCluster> clusters;
   final LatLng? current;
   final double padding;
@@ -176,6 +185,7 @@ class _StampaMapState extends ConsumerState<StampaMap> {
         Positioned.fill(
           child: RouteMap(
             routes: widget.routes,
+            starts: widget.starts,
             clusters: widget.clusters,
             current: widget.current,
             padding: widget.padding,
@@ -200,9 +210,9 @@ class _StampaMapState extends ConsumerState<StampaMap> {
       ]);
 
   Widget _real(BuildContext context, String json) {
-    final c = context.sc;
-    final lines = [for (final r in widget.routes) if (r.length > 1) toLine(routeUntil(r, widget.progress))];
-    final starts = [for (final r in widget.routes) if (r.length > 1) Feature(geometry: Point(toGeo(r.first)))];
+    final c = context.sc, dark = context.isDark;
+    final lines = [for (final r in partsUntil(widget.routes, widget.progress)) if (r.length > 1) toLine(r)];
+    final starts = [for (final p in widget.starts ?? routeStarts(widget.routes)) Feature(geometry: Point(toGeo(p)))];
     if (!_ready) _watchdog ??= Timer(const Duration(seconds: 15), () => _fail('quá 15 giây chưa vẽ được'));
 
     Widget map = MapLibreMap(
@@ -237,6 +247,8 @@ class _StampaMapState extends ConsumerState<StampaMap> {
         if (!_ready && const {MapErrorKind.style, MapErrorKind.styleParse, MapErrorKind.render}.contains(e.kind)) _fail('${e.kind}: ${e.message}');
       },
       layers: [
+        for (final a in widget.areas)
+          PolygonLayer(polygons: a.shapes, color: .literal(a.color), opacity: .literal(dark ? .34 : .28), outlineColor: .literal(a.color), anchor: const .belowLabels()),
         PolylineLayer(polylines: lines, color: .literal(c.routeCasing), width: const .literal(7)),
         PolylineLayer(polylines: lines, color: .literal(c.routeStroke), width: const .literal(4)),
         CircleLayer(points: starts, color: .literal(c.routeStroke), radius: const .literal(4), strokeColor: .literal(c.routeCasing), strokeWidth: const .literal(2)),
@@ -296,7 +308,7 @@ class _StampaMapState extends ConsumerState<StampaMap> {
         left: widget.attributionInsets.left,
         right: widget.attributionInsets.right,
         bottom: widget.attributionInsets.bottom,
-        child: Align(alignment: Alignment.centerLeft, child: _Attribution(mapAttributionFor(json, ref.watch(appConfigProvider).value?.mapAttribution))),
+        child: Align(alignment: Alignment.centerLeft, child: _Attribution([mapAttributionFor(json, ref.watch(appConfigProvider).value?.mapAttribution), if (widget.areas.isNotEmpty) boundaryAttribution].join(' · '))),
       ),
     ]);
   }
