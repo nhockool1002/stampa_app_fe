@@ -91,6 +91,17 @@ void main() {
     expect(() => prepareMapStyle('{}', dark: false), throwsFormatException);
   });
 
+  test('Ghi công theo nguồn đang hiển thị, kể cả khi server ghi thiếu', () {
+    String of(Map<String, dynamic> extra) => prepareMapStyle(jsonEncode(_style()..addAll(extra)), dark: false);
+    const server = '© OpenStreetMap contributors · openstreetmap.org/copyright';
+    final ofm = of({'glyphs': 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'});
+    expect(mapAttributionFor(ofm, server), 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap');
+    expect(mapAttributionFor(ofm, stampaMapAttribution), defaultMapAttribution);
+    expect(mapAttributionFor(of({'metadata': {'stampa:schema': 'protomaps-4'}}), server), 'Protomaps © OpenStreetMap');
+    expect(mapAttributionFor(of({'glyphs': 'https://khac.vn/{fontstack}/{range}.pbf'}), server), server);
+    expect(mapAttributionFor(of({'glyphs': 'https://khac.vn/{fontstack}/{range}.pbf'}), null), defaultMapAttribution);
+  });
+
   group('Tải style', () {
     final urls = AppConfig.fromJson({'map_styles': {'light': 'https://srv/a.json', 'dark': 'mapbox://x'}}).stylesFor(dark: false);
 

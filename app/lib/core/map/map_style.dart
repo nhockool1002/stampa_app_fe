@@ -8,6 +8,16 @@ const defaultMapStyles = _mapBase == ''
     : (light: '$_mapBase/styles/v1/light.json', dark: '$_mapBase/styles/v1/dark.json');
 const defaultMapAttribution = 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap';
 
+const stampaMapAttribution = 'Protomaps © OpenStreetMap';
+
+/// Dòng ghi công bắt buộc theo giấy phép của nguồn **đang hiển thị**: app có thể đang dùng style dự phòng,
+/// nên với hai nguồn đã biết thì không lấy theo `map_attribution` của server.
+String mapAttributionFor(String style, String? fromServer) => style.contains('"stampa:schema"')
+    ? stampaMapAttribution
+    : style.contains('tiles.openfreemap.org')
+        ? defaultMapAttribution
+        : fromServer ?? defaultMapAttribution;
+
 /// MapLibre chỉ mở được style qua https (server cũ trả `mapbox://`).
 String? httpsStyle(Object? v) => v is String && v.startsWith('https://') ? v : null;
 

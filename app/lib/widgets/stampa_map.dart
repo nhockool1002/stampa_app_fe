@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/map/map_geo.dart';
+import '../core/map/map_style.dart';
 import '../core/theme.dart';
 import '../core/tokens.dart';
 import '../data/models.dart';
@@ -291,7 +292,7 @@ class _StampaMapState extends ConsumerState<StampaMap> {
         left: widget.attributionInsets.left,
         right: widget.attributionInsets.right,
         bottom: widget.attributionInsets.bottom,
-        child: Align(alignment: Alignment.centerLeft, child: _Attribution(ref.watch(appConfigProvider).value?.mapAttribution)),
+        child: Align(alignment: Alignment.centerLeft, child: _Attribution(mapAttributionFor(json, ref.watch(appConfigProvider).value?.mapAttribution))),
       ),
     ]);
   }
@@ -326,11 +327,10 @@ class _MapLoading extends StatelessWidget {
 /// Ghi nguồn — bắt buộc theo giấy phép dữ liệu OpenStreetMap (ODbL).
 class _Attribution extends StatelessWidget {
   const _Attribution(this.text);
-  final String? text;
+  final String text;
   @override
   Widget build(BuildContext context) {
     final c = context.sc;
-    if (text == null) return const SizedBox.shrink();
     return Semantics(
       link: true,
       child: GestureDetector(
@@ -338,7 +338,7 @@ class _Attribution extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(color: c.surface.withValues(alpha: .8), borderRadius: BorderRadius.circular(Radii.small)),
-          child: Text(text!, style: context.tt.labelSmall?.copyWith(fontSize: 9, letterSpacing: 0, color: c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
+          child: Text(text, style: context.tt.labelSmall?.copyWith(fontSize: 9, letterSpacing: 0, color: c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
         ),
       ),
     );
